@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
+import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
 import { Shirt, Scissors, Sparkles, Flower2 } from "lucide-react";
 import {
@@ -97,6 +98,7 @@ export default function HomePage() {
   return (
     <>
     <PromotionalBanner />
+    <BannerSlideshow />
       <section className="home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">

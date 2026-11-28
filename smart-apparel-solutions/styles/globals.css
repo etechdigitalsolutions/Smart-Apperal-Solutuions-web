@@ -6780,3 +6780,79 @@ body .auth-field-input {
     height: 7px;
   }
 }
+
+
+/* ============================================================
+   Banner Slideshow (homepage – under the navbar)
+   ============================================================ */
+
+.banner-slideshow {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Stack all slides on top of each other.
+   The active slide drives the container height. */
+.banner-track {
+  position: relative;
+  width: 100%;
+}
+
+.banner-slide {
+  /* Inactive slides are hidden but kept in flow so the
+     container doesn't collapse to 0 height */
+  display: none;
+}
+
+.banner-slide.is-active {
+  display: block;
+  animation: bannerFadeIn 600ms ease forwards;
+}
+
+@keyframes bannerFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The image fills the full width, height is natural */
+.banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Dot navigation */
+.banner-dots {
+  position: absolute;
+  z-index: 10;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.45rem;
+}
+
+.banner-dots button {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: width 240ms ease, background 240ms ease;
+}
+
+.banner-dots button.is-active {
+  width: 1.7rem;
+  background: #fff;
+  border-color: #fff;
+}
+
+/* ── Mobile (< 768 px) ─────────────────────────────────────── */
+@media (max-width: 767px) {
+  .banner-dots {
+    bottom: 0.6rem;
+  }
+}

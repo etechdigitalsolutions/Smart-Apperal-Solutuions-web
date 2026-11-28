@@ -36,7 +36,7 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
     >
       {slides.map((slide, index) => (
         <Image
-          key={slide.image}
+          key={`slide-img-${index}`}
           src={slide.image}
           alt={slide.alt}
           fill
@@ -52,7 +52,7 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
       <div className="hero-slide-controls" aria-label="Hero slideshow controls">
         {slides.map((slide, index) => (
           <button
-            key={slide.image}
+            key={`slide-btn-${index}`}
             type="button"
             className={index === activeIndex ? "is-active" : ""}
             aria-label={`Show slide ${index + 1}: ${slide.title}`}
