@@ -1880,3 +1880,22 @@
     animation: none;
   }
 }
+
+
+/* Fix login card width and remove extra white space */
+.auth-layout {
+  width: min(100%, 1080px);
+  grid-template-columns: 0.92fr 1fr;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
