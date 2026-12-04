@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
+import { useIsMobileViewport } from "@/hooks/useIsMobileViewport";
 import type { ManagedPromotion } from "@/services/imageService";
 
 export default function BannerSlideshow({ promotions }: { promotions: ManagedPromotion[] }) {
-  const slides = promotions.filter((promotion) => promotion.category === "hero_banner");
+  const isMobile = useIsMobileViewport();
+  const slides = promotions.filter(
+    (promotion) =>
+      promotion.category === "hero_banner" &&
+      (isMobile ? promotion.mobile : promotion.desktop),
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -29,13 +35,10 @@ export default function BannerSlideshow({ promotions }: { promotions: ManagedPro
     >
       <div className="banner-track">
         {slides.map((slide, index) => {
-          const picture = (
-            <picture>
-              {slide.mobile !== slide.desktop ? (
-                <source media="(max-width: 767px)" srcSet={slide.mobile} />
-              ) : null}
+          const imageSource = isMobile ? slide.mobile : slide.desktop;
+          const image = (
               <img
-                src={slide.desktop}
+                src={imageSource || FALLBACK_IMAGE_URL}
                 alt={slide.alt}
                 className="banner-img"
                 loading={index === 0 ? "eager" : "lazy"}
@@ -44,7 +47,6 @@ export default function BannerSlideshow({ promotions }: { promotions: ManagedPro
                   event.currentTarget.src = FALLBACK_IMAGE_URL;
                 }}
               />
-            </picture>
           );
           return (
             <div
@@ -53,8 +55,8 @@ export default function BannerSlideshow({ promotions }: { promotions: ManagedPro
               aria-hidden={index !== selectedIndex}
             >
               {slide.href ? (
-                <a href={slide.href} aria-label={slide.name}>{picture}</a>
-              ) : picture}
+                <a href={slide.href} aria-label={slide.name}>{image}</a>
+              ) : image}
             </div>
           );
         })}

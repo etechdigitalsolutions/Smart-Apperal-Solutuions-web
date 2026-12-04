@@ -45,8 +45,8 @@ type OptimizedImage = {
 export type ManagedPromotion = {
   id: string;
   name: string;
-  desktop: string;
-  mobile: string;
+  desktop: string | null;
+  mobile: string | null;
   alt: string;
   href: string;
   category: "hero_banner" | "promotional";

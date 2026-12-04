@@ -48,16 +48,15 @@ export async function GET() {
   const data = [...groups.entries()].map(([id, variants]) => {
     const all = variants.find((variant) => variant.device_variant === "all");
     const desktop = variants.find((variant) => variant.device_variant === "desktop") || all;
-    const mobile = variants.find((variant) => variant.device_variant === "mobile") || all || desktop;
+    const mobile = variants.find((variant) => variant.device_variant === "mobile") || all;
     const primary = desktop || mobile || variants[0];
     const desktopPath = stringValue(desktop?.storage_path || desktop?.image_path);
     const mobilePath = stringValue(mobile?.storage_path || mobile?.image_path);
-    const imagePath = stringValue(primary?.storage_path || primary?.image_path);
     return {
       id,
       name: stringValue(primary?.caption) || stringValue(primary?.alt_text) || "Promotion",
-      desktop: getPublicImageUrl(desktopPath || imagePath),
-      mobile: getPublicImageUrl(mobilePath || desktopPath || imagePath),
+      desktop: desktopPath ? getPublicImageUrl(desktopPath) : null,
+      mobile: mobilePath ? getPublicImageUrl(mobilePath) : null,
       alt: stringValue(primary?.alt_text) || stringValue(primary?.caption) || "Promotion",
       href: stringValue(primary?.link_url),
       category: stringValue(primary?.category),

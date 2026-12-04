@@ -2,11 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
+import { useIsMobileViewport } from "@/hooks/useIsMobileViewport";
 import type { ManagedPromotion } from "@/services/imageService";
 
 export default function PromotionalBanner({ promotions }: { promotions: ManagedPromotion[] }) {
+  const isMobile = useIsMobileViewport();
   const visiblePromotions = promotions.filter(
-    (promotion) => promotion.category === "promotional" && promotion.desktop,
+    (promotion) =>
+      promotion.category === "promotional" &&
+      (isMobile ? promotion.mobile : promotion.desktop),
   );
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -22,13 +26,11 @@ export default function PromotionalBanner({ promotions }: { promotions: ManagedP
 
   const selectedIndex = activeSlide % visiblePromotions.length;
   const banner = visiblePromotions[selectedIndex];
+  const imageSource = isMobile ? banner.mobile : banner.desktop;
   const image = (
-    <picture>
-      {banner.mobile ? (
-        <source media="(max-width: 767px)" srcSet={banner.mobile} />
-      ) : null}
+    <>
       <img
-        src={banner.desktop}
+        src={imageSource || FALLBACK_IMAGE_URL}
         alt={banner.alt}
         className="promo-slider-image"
         loading="eager"
@@ -37,7 +39,7 @@ export default function PromotionalBanner({ promotions }: { promotions: ManagedP
           event.currentTarget.src = FALLBACK_IMAGE_URL;
         }}
       />
-    </picture>
+    </>
   );
 
   return (
