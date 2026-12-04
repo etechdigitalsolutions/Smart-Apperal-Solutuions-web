@@ -172,6 +172,7 @@ export default function HomePage() {
                 >
                   <ManagedImage
                     src={
+                      homepageImages.find((image) => image.entity_id === String(index + 1))?.public_url ||
                       homepageImages.find((image) => image.entity_id === application.tag)?.public_url ||
                       liveProducts.find((product) => toCategorySlug(product.category) === application.tag)?.images[0] ||
                       FALLBACK_IMAGE_URL

@@ -23,6 +23,13 @@ const CATEGORY_OPTIONS: Array<{ value: ImageCategory; label: string }> = [
   { value: "misc", label: "Miscellaneous" },
 ];
 
+const HOMEPAGE_SECTIONS = [
+  { id: "1", label: "01 - Sewing & Construction" },
+  { id: "2", label: "02 - Cutting & Preparation" },
+  { id: "3", label: "03 - Finishing & Pressing" },
+  { id: "4", label: "04 - Embroidery & Detail" },
+];
+
 const DEFAULT_ENTITY_TYPE: Record<ImageCategory, string> = {
   product: "product",
   product_gallery: "product",
@@ -208,8 +215,20 @@ export default function EntityImageManager({
           <input value={entityType} onChange={(event) => setEntityType(event.target.value)} />
         </label>
         <label>
-          Entity ID / section key
-          <input value={entityId} onChange={(event) => setEntityId(event.target.value)} />
+          {category === "homepage" ? "Homepage section / tile" : "Entity ID / section key"}
+          {category === "homepage" ? (
+            <select value={entityId} onChange={(event) => setEntityId(event.target.value)}>
+              <option value="">Select a homepage tile</option>
+              {entityId && !HOMEPAGE_SECTIONS.some((section) => section.id === entityId) ? (
+                <option value={entityId}>Existing section ({entityId})</option>
+              ) : null}
+              {HOMEPAGE_SECTIONS.map((section) => (
+                <option key={section.id} value={section.id}>{section.label}</option>
+              ))}
+            </select>
+          ) : (
+            <input value={entityId} onChange={(event) => setEntityId(event.target.value)} />
+          )}
         </label>
         <label>
           Image category
@@ -217,6 +236,9 @@ export default function EntityImageManager({
             value={category}
             onChange={(event) => {
               const nextCategory = event.target.value as ImageCategory;
+              if (nextCategory === "homepage" && category !== "homepage") {
+                setEntityId("");
+              }
               setCategory(nextCategory);
               setEntityType(DEFAULT_ENTITY_TYPE[nextCategory]);
             }}
