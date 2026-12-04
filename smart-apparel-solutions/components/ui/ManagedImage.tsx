@@ -12,7 +12,10 @@ export default function ManagedImage({ src, alt, ...props }: Props) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const imageSource = src || FALLBACK_IMAGE_URL;
   const unoptimized = props.unoptimized ??
-    /^(?:blob:|data:)|\.(?:gif|svg)(?:[?#]|$)/i.test(imageSource);
+    (
+      /\/storage\/v1\/object\/public\/website-images\//i.test(imageSource) ||
+      /^(?:blob:|data:)|\.(?:gif|svg)(?:[?#]|$)/i.test(imageSource)
+    );
 
   return (
     <Image

@@ -76,19 +76,32 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetchPromotions(),
-      listImages({ category: "homepage", perPage: 100 }),
-      listImages({ category: "brand", perPage: 100 }),
-    ])
-      .then(([nextPromotions, nextHomepageImages, nextBrandImages]) => {
-        if (!active) return;
-        setPromotions(nextPromotions);
-        setHomepageImages(nextHomepageImages);
-        setBrandImages(nextBrandImages);
+    fetchPromotions()
+      .then((items) => {
+        if (active) setPromotions(items);
       })
       .catch((error: unknown) => {
-        console.error(error instanceof Error ? error.message : "Unable to load managed images.");
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load promotions.");
+        }
+      });
+    listImages({ category: "homepage", perPage: 100 })
+      .then((items) => {
+        if (active) setHomepageImages(items);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load homepage images.");
+        }
+      });
+    listImages({ category: "brand", perPage: 100 })
+      .then((items) => {
+        if (active) setBrandImages(items);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load brand images.");
+        }
       });
     return () => { active = false; };
   }, []);
