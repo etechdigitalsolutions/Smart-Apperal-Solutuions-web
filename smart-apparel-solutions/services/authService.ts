@@ -8,6 +8,7 @@ interface AuthUser {
   name?: string;
   full_name?: string;
   email?: string;
+  account_kind?: string;
   user?: AuthUser;
 }
 
@@ -19,6 +20,12 @@ export const authService = {
     apiFetch<ApiResponse<AuthUser>>("/auth", {
       method: "POST",
       body: JSON.stringify({ action: "login", ...credentials }),
+    }),
+
+  loginAdmin: (credentials: { email: string; password: string }) =>
+    apiFetch<ApiResponse<AuthUser>>("/auth", {
+      method: "POST",
+      body: JSON.stringify({ action: "admin-login", ...credentials }),
     }),
 
   register: (data: {
@@ -75,7 +82,7 @@ export function toAuthUser(value: AuthUser): User {
     id: String(id),
     name: String(record.full_name ?? record.name ?? record.email ?? ""),
     email: String(record.email ?? ""),
-    role: "customer",
+    role: record.account_kind === "staff" ? "admin" : "customer",
     createdAt: "",
   };
 }

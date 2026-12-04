@@ -12,6 +12,8 @@ export default function MobileBottomNav() {
   const { itemCount } = useCart();
   const { user } = useAuth();
   const { t } = useLanguage();
+  if (pathname.startsWith("/admin")) return null;
+
   const items = [
     { href: "/", label: t("home"), icon: Home, active: pathname === "/" },
     { href: "/categories", label: t("categories"), icon: Grid2X2, active: pathname.startsWith("/categories") || pathname.startsWith("/products") },

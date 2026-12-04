@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { formatKokoInstallment } from "@/lib/utils/koko";
+import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -39,14 +40,14 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <div className="product-media">
         <Link href={`/products/${product.slug}`} aria-label={product.name}>
-          <Image
+          <ManagedImage
             src={mediaImage}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           />
           {product.images[1] ? (
-            <Image
+            <ManagedImage
               src={product.images[1]}
               alt=""
               fill

@@ -1,8 +1,1 @@
-import { NextResponse } from "next/server";
-
-export async function POST() {
-  return NextResponse.json(
-    { success: false, message: "File upload API is not implemented." },
-    { status: 501 },
-  );
-}
+export { POST } from "@/app/api/images/route";

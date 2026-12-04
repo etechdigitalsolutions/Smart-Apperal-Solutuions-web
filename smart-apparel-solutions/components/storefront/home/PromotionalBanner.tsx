@@ -1,56 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
+import type { ManagedPromotion } from "@/services/imageService";
 
-interface Promotion {
-  id: string;
-  name: string;
-  desktop: string;
-  mobile: string;
-  alt: string;
-  href: string;
-}
-
-export default function PromotionalBanner() {
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
+export default function PromotionalBanner({ promotions }: { promotions: ManagedPromotion[] }) {
+  const visiblePromotions = promotions.filter(
+    (promotion) => promotion.category === "promotional" && promotion.desktop,
+  );
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/promotions", { cache: "no-store" })
-      .then(async (response) => {
-        const result = (await response.json()) as {
-          success?: boolean;
-          data?: Promotion[];
-          message?: string;
-        };
-        if (!response.ok || !result.success || !Array.isArray(result.data)) {
-          throw new Error(result.message || "Unable to load promotions.");
-        }
-        if (active) setPromotions(result.data.filter((promotion) => promotion.desktop));
-      })
-      .catch((error: unknown) => {
-        console.error(
-          error instanceof Error ? error.message : "Unable to load promotions.",
-        );
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (promotions.length < 2) return;
+    if (visiblePromotions.length < 2) return;
     const interval = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % promotions.length);
+      setActiveSlide((current) => (current + 1) % visiblePromotions.length);
     }, 5000);
     return () => window.clearInterval(interval);
-  }, [promotions.length]);
+  }, [visiblePromotions.length]);
 
-  if (promotions.length === 0) return null;
+  if (visiblePromotions.length === 0) return null;
 
-  const banner = promotions[activeSlide % promotions.length];
+  const selectedIndex = activeSlide % visiblePromotions.length;
+  const banner = visiblePromotions[selectedIndex];
   const image = (
     <picture>
       {banner.mobile ? (
@@ -60,6 +31,11 @@ export default function PromotionalBanner() {
         src={banner.desktop}
         alt={banner.alt}
         className="promo-slider-image"
+        loading="eager"
+        decoding="async"
+        onError={(event) => {
+          event.currentTarget.src = FALLBACK_IMAGE_URL;
+        }}
       />
     </picture>
   );
@@ -75,16 +51,16 @@ export default function PromotionalBanner() {
           image
         )}
 
-        {promotions.length > 1 ? (
+        {visiblePromotions.length > 1 ? (
           <div className="promo-slider-dots" aria-label="Choose promotion">
-            {promotions.map((item, index) => (
+            {visiblePromotions.map((item, index) => (
               <button
                 key={item.id}
                 type="button"
-                className={`promo-slider-dot${index === activeSlide ? " active" : ""}`}
+                className={`promo-slider-dot${index === selectedIndex ? " active" : ""}`}
                 onClick={() => setActiveSlide(index)}
                 aria-label={`Show ${item.name} banner`}
-                aria-current={index === activeSlide ? "true" : undefined}
+                aria-current={index === selectedIndex ? "true" : undefined}
               />
             ))}
           </div>

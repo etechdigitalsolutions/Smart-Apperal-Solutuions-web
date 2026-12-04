@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 import type { CartItem as CartItemType } from "@/types";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 interface CartItemProps {
   item: CartItemType;
@@ -37,14 +37,12 @@ export default function CartItem({ item }: CartItemProps) {
         className="cart-item-media"
         aria-label={product.name}
       >
-        {product.images[0] ? (
-          <Image
-            src={product.images[0]}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 96px, 140px"
-          />
-        ) : null}
+        <ManagedImage
+          src={product.images[0]}
+          alt={product.name}
+          fill
+          sizes="(max-width: 768px) 96px, 140px"
+        />
       </Link>
 
       <div className="cart-item-info">

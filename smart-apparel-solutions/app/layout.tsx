@@ -4,6 +4,7 @@ import { CartProvider } from "@/hooks/useCart";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
 import "@/styles/auth-account.css";
+import "@/styles/admin.css";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/context/LanguageContext";

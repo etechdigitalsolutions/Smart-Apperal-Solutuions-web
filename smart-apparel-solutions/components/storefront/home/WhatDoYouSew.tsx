@@ -17,13 +17,13 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
-  Search,
   RotateCcw,
 } from "lucide-react";
 
 import { sewingApplications } from "@/data/sewingCustomization";
 import { fetchProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 const applicationIcons = [
   Shirt,
@@ -356,16 +356,12 @@ export default function WhatDoYouSew() {
                             className="what-sew-product"
                             key={product.id}
                           >
-                            {productImage(product) ? (
-                              <img
-                                src={productImage(product)}
-                                alt={product.name}
-                              />
-                            ) : (
-                              <div className="what-sew-product-placeholder">
-                                <Search size={25} />
-                              </div>
-                            )}
+                            <ManagedImage
+                              src={productImage(product)}
+                              alt={product.name}
+                              width={85}
+                              height={85}
+                            />
 
                             <div className="what-sew-product-info">
                               <span>{product.brand}</span>

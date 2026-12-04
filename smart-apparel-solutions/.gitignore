@@ -10,11 +10,13 @@
 !.yarn/releases
 !.yarn/versions
 
+
 # testing
 /coverage
 
 # next.js
 /.next/
+/.next-admin-check/
 /out/
 
 # production

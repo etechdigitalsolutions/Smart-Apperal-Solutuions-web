@@ -5,12 +5,19 @@ import { Camera, UserRound } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { customerService } from "@/services/customerService";
+import { deleteImage, listImages, replaceImage, uploadImage } from "@/services/imageService";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 export default function ProfilePage() {
   const { user } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [avatarImageId, setAvatarImageId] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
+  const [avatarSuccess, setAvatarSuccess] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [avatarError, setAvatarError] = useState("");
   const [initialName, setInitialName] = useState(user?.name ?? "");
@@ -34,6 +41,24 @@ export default function ProfilePage() {
         setInitialName(profileName);
         setPhone(profilePhone);
         setInitialPhone(profilePhone);
+        const existingAvatar = profile.avatar_url ?? profile.avatar;
+        if (typeof existingAvatar === "string" && existingAvatar) setAvatar(existingAvatar);
+        const customerId = String(profile.website_customer_id ?? user.id);
+        void listImages({
+          category: "user_avatar",
+          entityType: "user",
+          entityId: customerId,
+          perPage: 10,
+        }).then((images) => {
+          if (!active || !images.length) return;
+          const current = images[0];
+          setAvatarImageId(current.image_id);
+          setAvatar(current.public_url || null);
+        }).catch((error: unknown) => {
+          if (active) {
+            setAvatarError(error instanceof Error ? error.message : "Unable to load your profile photo.");
+          }
+        });
       })
       .catch((error: unknown) => {
         if (active) {
@@ -46,6 +71,10 @@ export default function ProfilePage() {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => () => {
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -78,23 +107,61 @@ export default function ProfilePage() {
   function onAvatarChange(file: File | null) {
     if (!file) return;
     setAvatarError("");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setAvatarError("Choose a JPG, PNG or WEBP image.");
+    setAvatarSuccess("");
+    if (!file.type.startsWith("image/")) {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+      setAvatarFile(null);
+      setAvatarPreview(null);
+      setAvatarError("Choose a valid image file.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setAvatarError("The image must be 5 MB or smaller.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") setAvatar(reader.result);
-    };
-    reader.readAsDataURL(file);
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
   }
 
-  function removeAvatar() {
-    setAvatar(null);
+  async function saveAvatar() {
+    if (!avatarFile || isSavingAvatar) return;
+    setIsSavingAvatar(true);
+    setAvatarError("");
+    setAvatarSuccess("");
+    try {
+      const saved = avatarImageId
+        ? await replaceImage(avatarImageId, avatarFile)
+        : await uploadImage(avatarFile, { category: "user_avatar", entityType: "user" });
+      setAvatarImageId(saved.image_id);
+      setAvatar(saved.public_url || null);
+      setAvatarFile(null);
+      setAvatarPreview(null);
+      setAvatarSuccess("Profile photo saved.");
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : "Unable to save your profile photo.");
+    } finally {
+      setIsSavingAvatar(false);
+    }
+  }
+
+  async function removeAvatar() {
+    if (avatarFile) {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+      setAvatarPreview(null);
+      setAvatarFile(null);
+      return;
+    }
+    if (!avatarImageId || !window.confirm("Remove your profile photo?")) return;
+    setIsSavingAvatar(true);
+    setAvatarError("");
+    setAvatarSuccess("");
+    try {
+      await deleteImage(avatarImageId);
+      setAvatarImageId(null);
+      setAvatar(null);
+      setAvatarSuccess("Profile photo removed.");
+    } catch (error) {
+      setAvatarError(error instanceof Error ? error.message : "Unable to remove your profile photo.");
+    } finally {
+      setIsSavingAvatar(false);
+    }
   }
 
   const dirty = name !== initialName || phone !== initialPhone;
@@ -108,9 +175,8 @@ export default function ProfilePage() {
         <div className="profile-hero">
           <div className="profile-avatar-wrap">
             <div className="account-avatar large" aria-hidden>
-              {avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt="" />
+              {avatarPreview || avatar ? (
+                <ManagedImage src={avatarPreview || avatar} alt="" width={96} height={96} />
               ) : (
                 <UserRound size={25} />
               )}
@@ -121,14 +187,21 @@ export default function ProfilePage() {
               <input
                 type="file"
                 accept="image/*"
+                disabled={isSavingAvatar}
                 onChange={(event) => onAvatarChange(event.target.files?.[0] ?? null)}
               />
             </label>
-            <small>Preview only; profile photo upload is unavailable.</small>
+            <small>Choose a photo and save it to your account.</small>
+            {avatarFile ? (
+              <button type="button" className="btn btn-small-outline" onClick={() => void saveAvatar()} disabled={isSavingAvatar}>
+                {isSavingAvatar ? "Saving photo..." : "Save photo"}
+              </button>
+            ) : null}
             {avatarError ? <p className="form-error-text" role="alert">{avatarError}</p> : null}
-            {avatar ? (
-              <button type="button" className="profile-avatar-remove" onClick={removeAvatar}>
-                Remove photo
+            {avatarSuccess ? <p className="form-success-text" role="status">{avatarSuccess}</p> : null}
+            {avatarImageId || avatarFile ? (
+              <button type="button" className="profile-avatar-remove" onClick={() => void removeAvatar()} disabled={isSavingAvatar}>
+                {avatarFile && !avatarImageId ? "Cancel photo" : "Remove photo"}
               </button>
             ) : null}
           </div>

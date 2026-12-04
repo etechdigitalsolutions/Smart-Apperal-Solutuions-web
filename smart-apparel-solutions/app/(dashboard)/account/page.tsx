@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, Heart, Package, Settings, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import AccountPanel from "@/components/account/AccountPanel";
@@ -9,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { fetchProducts } from "@/lib/api/catalog";
 import { formatCurrency } from "@/lib/utils/helpers";
+import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
 export default function DashboardPage() {
@@ -100,7 +100,7 @@ export default function DashboardPage() {
             <div className="mini-product-list">
               {savedProducts.slice(0, 3).map((product) => (
                 <Link href={`/products/${product.slug}`} key={product.id}>
-                  <Image src={product.images[0]} alt="" width={54} height={54} />
+                  <ManagedImage src={product.images[0]} alt="" width={54} height={54} />
                   <span>
                     <strong>{product.name}</strong>
                     <small>{formatCurrency(product.price)}</small>

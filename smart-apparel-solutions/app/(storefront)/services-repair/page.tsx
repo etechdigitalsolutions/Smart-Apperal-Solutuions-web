@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   Wrench,
@@ -11,7 +11,9 @@ import {
   ArrowRight,
   Headset,
 } from "lucide-react";
-import Image from "next/image";
+import ManagedImage from "@/components/ui/ManagedImage";
+import { listImages } from "@/services/imageService";
+import type { ImageRecord } from "@/types/images";
 
 const services = [
   {
@@ -53,6 +55,19 @@ export default function ServicesRepairPage() {
   const [images, setImages] = useState<string[]>([]);
   const [imageError, setImageError] = useState("");
   const [submissionError, setSubmissionError] = useState(false);
+  const [serviceImages, setServiceImages] = useState<ImageRecord[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    listImages({ category: "homepage", perPage: 100 })
+      .then((records) => {
+        if (active) setServiceImages(records);
+      })
+      .catch((error: unknown) => {
+        console.error(error instanceof Error ? error.message : "Unable to load service images.");
+      });
+    return () => { active = false; };
+  }, []);
 
   function handleImages(event: ChangeEvent<HTMLInputElement>) {
     setImageError("");
@@ -181,8 +196,8 @@ export default function ServicesRepairPage() {
 
   <div className="services-updates-grid">
     <article className="services-update-card">
-      <Image
-        src="/images/service-hotline.jpeg"
+      <ManagedImage
+        src={serviceImages.find((image) => image.entity_id === "service-hotline")?.public_url}
         alt="Smart Apparel Solutions service hotline and contact information"
         width={1536}
         height={1024}
@@ -198,8 +213,8 @@ export default function ServicesRepairPage() {
     </article>
 
     <article className="services-update-card">
-      <Image
-        src="/images/experience-center.jpeg"
+      <ManagedImage
+        src={serviceImages.find((image) => image.entity_id === "experience-center")?.public_url}
         alt="Smart Apparel Solutions Experience Center"
         width={1536}
         height={1536}
@@ -241,7 +256,7 @@ export default function ServicesRepairPage() {
               <div className="inquiry-previews">
                 {images.map((image, index) => (
                   <div key={`${index}-${image.slice(-12)}`}>
-                    {/* eslint-disable-next-next-line @next/next/no-img-element */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image} alt={`Upload preview ${index + 1}`} />
                     <button type="button" onClick={() => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
                   </div>

@@ -11,10 +11,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { formatKokoInstallment } from "@/lib/utils/koko";
+import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
 export default function ProductDetailPanel({ product }: { product: Product }) {
-  const [activeImage, setActiveImage] = useState(product.images[0] || "/images/logo/smart-apperal-logo.png");
+  const [selectedImage, setSelectedImage] = useState<{ productId: string; src: string } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
   const { user } = useAuth();
@@ -22,6 +23,9 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const router = useRouter();
   const isOutOfStock = product.stockStatus === "out_of_stock";
   const isWishlisted = wishlist.includes(product.id);
+  const activeImage = selectedImage?.productId === product.id
+    ? selectedImage.src
+    : product.images[0] || "/images/logo/smart-apperal-logo.png";
 
   return (
     <main className="page-shell">
@@ -29,8 +33,8 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
         <div className="breadcrumbs"><Link href="/products">Products</Link><span>/</span><span>{product.name}</span></div>
         <div className="product-detail-shell">
           <section className="gallery-panel">
-            <div className="gallery-main"><Image src={activeImage} alt={product.name} fill sizes="(max-width: 980px) 100vw, 60vw" /></div>
-            <div className="gallery-thumbs">{product.images.map((image) => <button key={image} type="button" className={`gallery-thumb ${activeImage === image ? "gallery-thumb-active" : ""}`} onClick={() => setActiveImage(image)}><Image src={image} alt="" width={180} height={120} /></button>)}</div>
+            <div className="gallery-main"><ManagedImage src={activeImage} alt={product.name} fill sizes="(max-width: 980px) 100vw, 60vw" /></div>
+            <div className="gallery-thumbs">{product.images.map((image) => <button key={image} type="button" className={`gallery-thumb ${activeImage === image ? "gallery-thumb-active" : ""}`} onClick={() => setSelectedImage({ productId: product.id, src: image })}><ManagedImage src={image} alt="" width={180} height={120} /></button>)}</div>
           </section>
           <aside className="buy-box">
             <p className="eyebrow">{product.brand} · {product.modelCode}</p>

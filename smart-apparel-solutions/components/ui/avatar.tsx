@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   name: string;
@@ -12,7 +13,7 @@ export function Avatar({ name, src, size = "sm", className = "", ...props }: Ava
 
   return (
     <div className={classes} aria-hidden={!src} {...props}>
-      {src ? <img src={src} alt="" /> : initial}
+      {src ? <ManagedImage src={src} alt="" width={size === "lg" ? 68 : 40} height={size === "lg" ? 68 : 40} /> : initial}
     </div>
   );
 }

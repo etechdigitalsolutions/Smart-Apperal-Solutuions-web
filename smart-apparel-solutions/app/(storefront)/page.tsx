@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -16,7 +15,11 @@ PackageSearch,
   ArrowUpRight,
 } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
+import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
+import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
 import type { Category, Product } from "@/types";
+import type { ImageRecord } from "@/types/images";
+import ManagedImage from "@/components/ui/ManagedImage";
 import PromotionalBanner from "@/components/storefront/home/PromotionalBanner";
 
 const applications = [
@@ -24,53 +27,37 @@ const applications = [
     title: "Sewing & Construction",
     copy: "Single needle, overlock and interlock systems.",
     tag: "sewing-machines",
-    image: "/images/products/0025_08-BP.jpg",
     icon: Shirt,
   },
   {
     title: "Cutting & Preparation",
     copy: "Tools that keep every cut accurate and efficient.",
     tag: "cutting",
-    image: "/images/products/GOLDEN_EAGLE.jpg",
     icon: Scissors,
   },
   {
     title: "Finishing & Pressing",
     copy: "A polished finish for every production line.",
     tag: "ironing-finishing",
-    image: "/images/products/Iron-Steam.jpg",
     icon: Sparkles,
   },
   {
     title: "Embroidery & Detail",
     copy: "Bring precision and personality to every piece.",
     tag: "embroidery",
-    image: "/images/products/golden-eagle.png",
     icon: Flower2,
   },
 ];
 
-const categoryImages: Record<string, string> = {
-  "sewing-machines": "/images/products/jack_f5.jpg",
-  cutting: "/images/products/GOLDEN_EAGLE.jpg",
-  "ironing-finishing": "/images/products/Iron-Steam.jpg",
-  embroidery: "/images/products/golden-eagle.png",
-  "spare-parts": "/images/products/jack_f5.jpg",
-};
-
-const brandLogos = [
-  { name: "Worlden", src: "/images/brand-logos/slazzer-preview-xy5r7.png" },
-  { name: "Jack", src: "/images/brand-logos/jack.webp" },
-  { name: "Silverstar", src: "/images/brand-logos/silverstar-removebg-preview.png" },
-  { name: "Singer", src: "/images/brand-logos/singer-logo.webp" },
-  { name: "Golden Eagle", src: "/images/brand-logos/golden-eagle.webp" },
-  { name: "Zoje", src: "/images/brand-logos/slazzer-preview-ebz95.png" },
-  { name: "Shengtian", src: "/images/brand-logos/sheng-removebg-preview.png" },
-];
+const toCategorySlug = (value: string) =>
+  value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export default function HomePage() {
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [liveCategories, setLiveCategories] = useState<Category[]>([]);
+  const [promotions, setPromotions] = useState<ManagedPromotion[]>([]);
+  const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
+  const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
   const [catalogError, setCatalogError] = useState("");
 
   useEffect(() => {
@@ -87,6 +74,25 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchPromotions(),
+      listImages({ category: "homepage", perPage: 100 }),
+      listImages({ category: "brand", perPage: 100 }),
+    ])
+      .then(([nextPromotions, nextHomepageImages, nextBrandImages]) => {
+        if (!active) return;
+        setPromotions(nextPromotions);
+        setHomepageImages(nextHomepageImages);
+        setBrandImages(nextBrandImages);
+      })
+      .catch((error: unknown) => {
+        console.error(error instanceof Error ? error.message : "Unable to load managed images.");
+      });
+    return () => { active = false; };
+  }, []);
+
   const heroSlides = liveProducts.slice(0, 3).map((product, index) => ({
     image: product.images[0] || "/images/logo/smart-apperal-logo.png",
     alt: product.name,
@@ -97,8 +103,8 @@ export default function HomePage() {
 
   return (
     <>
-    <PromotionalBanner />
-    <BannerSlideshow />
+    <PromotionalBanner promotions={promotions} />
+    <BannerSlideshow promotions={promotions} />
       <section className="home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
@@ -151,8 +157,12 @@ export default function HomePage() {
                   href={`/products?category=${application.tag}`}
                   className="application-card"
                 >
-                  <Image
-                    src={application.image}
+                  <ManagedImage
+                    src={
+                      homepageImages.find((image) => image.entity_id === application.tag)?.public_url ||
+                      liveProducts.find((product) => toCategorySlug(product.category) === application.tag)?.images[0] ||
+                      FALLBACK_IMAGE_URL
+                    }
                     alt=""
                     fill
                     sizes="(max-width: 640px) 50vw, 25vw"
@@ -287,8 +297,7 @@ export default function HomePage() {
           <div className="section-intro"><div><p className="eyebrow">The right tools, together</p><h2>Build your line</h2></div><p>From first stitch to final press, explore the equipment families that make a complete workshop.</p></div>
           <div className="collection-grid">
             {collections.map((category) => {
-              const image = category.image || categoryImages[category.slug] || "/images/logo/smart-apperal-logo.png";
-              return <Link href={`/categories/${category.slug}`} key={category.slug} className="collection-card"><Image src={image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" /><div><p>{category.description}</p><h3>{category.name}</h3><span className="text-link">View collection ↗</span></div></Link>;
+              return <Link href={`/categories/${category.slug}`} key={category.slug} className="collection-card"><ManagedImage src={category.image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" /><div><p>{category.description}</p><h3>{category.name}</h3><span className="text-link">View collection ↗</span></div></Link>;
             })}
           </div>
           {catalogError ? <p className="form-error-text" role="alert">Live catalogue data is unavailable: {catalogError}</p> : null}
@@ -301,7 +310,7 @@ export default function HomePage() {
       </section>
 
       <section className="section home-section brand-section">
-        <div className="container"><div className="section-header"><div><p className="eyebrow">Brands we stand behind</p><h2>Made to work hard</h2></div></div><div className="brand-grid">{brandLogos.map((brand) => <div className="brand-wordmark" key={brand.name}><Image src={brand.src} alt={brand.name} width={190} height={72} /></div>)}</div></div>
+        {brandImages.length ? <div className="container"><div className="section-header"><div><p className="eyebrow">Brands we stand behind</p><h2>Made to work hard</h2></div></div><div className="brand-grid">{brandImages.map((brand) => <div className="brand-wordmark" key={brand.image_id}><ManagedImage src={brand.public_url} alt={brand.alt_text || brand.entity_id || "Brand"} width={190} height={72} /></div>)}</div></div> : null}
       </section>
     </>
   );

@@ -1,10 +1,9 @@
 
 "use client";
 
-import Image from "next/image";
-
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 export default function CheckoutSummary() {
   const { items, itemCount, subtotal } = useCart();
@@ -32,14 +31,12 @@ export default function CheckoutSummary() {
             >
               <div className="co-thumb">
                 <div className="co-thumb-img">
-                  {product.images[0] ? (
-                    <Image
-                      src={product.images[0]}
-                      alt={product.name}
-                      fill
-                      sizes="64px"
-                    />
-                  ) : null}
+                  <ManagedImage
+                    src={product.images[0]}
+                    alt={product.name}
+                    fill
+                    sizes="64px"
+                  />
                 </div>
                 <span className="co-qty" aria-label={`Quantity ${item.quantity}`}>
                   {item.quantity}

@@ -1,37 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
+import type { ManagedPromotion } from "@/services/imageService";
 
-type BannerSlide = {
-  desktopSrc: string;
-  mobileSrc: string;
-  alt: string;
-};
-
-const slides: BannerSlide[] = [
-  {
-    desktopSrc: "/images/banners/bruce-desktop.jpeg",
-    mobileSrc: "/images/banners/bruce-mobile.jpeg",
-    alt: "Bruce Banner",
-  },
-  {
-    desktopSrc: "/images/banners/worlden-desktop.jpeg",
-    mobileSrc: "/images/banners/worlden-mobile.jpeg",
-    alt: "Worlden Banner",
-  },
-];
-
-export default function BannerSlideshow() {
+export default function BannerSlideshow({ promotions }: { promotions: ManagedPromotion[] }) {
+  const slides = promotions.filter((promotion) => promotion.category === "hero_banner");
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     if (isPaused || slides.length < 2) return;
     const id = window.setInterval(() => {
-      setActiveIndex((i) => (i + 1) % slides.length);
+      setActiveIndex((index) => (index + 1) % slides.length);
     }, 4500);
     return () => window.clearInterval(id);
-  }, [isPaused]);
+  }, [isPaused, slides.length]);
+
+  if (!slides.length) return null;
+  const selectedIndex = activeIndex % slides.length;
 
   return (
     <section
@@ -41,38 +28,51 @@ export default function BannerSlideshow() {
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="banner-track">
-        {slides.map((slide, index) => (
-          <div
-            key={`banner-${index}`}
-            className={`banner-slide${index === activeIndex ? " is-active" : ""}`}
-            aria-hidden={index !== activeIndex}
-          >
-            {/* <picture> swaps desktop ↔ mobile automatically */}
+        {slides.map((slide, index) => {
+          const picture = (
             <picture>
-              <source media="(max-width: 767px)" srcSet={slide.mobileSrc} />
+              {slide.mobile !== slide.desktop ? (
+                <source media="(max-width: 767px)" srcSet={slide.mobile} />
+              ) : null}
               <img
-                src={slide.desktopSrc}
+                src={slide.desktop}
                 alt={slide.alt}
                 className="banner-img"
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.src = FALLBACK_IMAGE_URL;
+                }}
               />
             </picture>
-          </div>
-        ))}
+          );
+          return (
+            <div
+              key={slide.id}
+              className={`banner-slide${index === selectedIndex ? " is-active" : ""}`}
+              aria-hidden={index !== selectedIndex}
+            >
+              {slide.href ? (
+                <a href={slide.href} aria-label={slide.name}>{picture}</a>
+              ) : picture}
+            </div>
+          );
+        })}
       </div>
-
-      {/* Dot controls */}
-      <div className="banner-dots" aria-label="Slideshow controls">
-        {slides.map((slide, index) => (
-          <button
-            key={`banner-dot-${index}`}
-            type="button"
-            className={index === activeIndex ? "is-active" : ""}
-            aria-label={`Show slide ${index + 1}: ${slide.alt}`}
-            aria-pressed={index === activeIndex}
-            onClick={() => setActiveIndex(index)}
-          />
-        ))}
-      </div>
+      {slides.length > 1 ? (
+        <div className="banner-dots" aria-label="Slideshow controls">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              className={index === selectedIndex ? "is-active" : ""}
+              aria-label={`Show slide ${index + 1}: ${slide.alt}`}
+              aria-pressed={index === selectedIndex}
+              onClick={() => setActiveIndex(index)}
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -19,6 +19,25 @@ export async function GET() {
     return authError("Supabase is not configured.", 503);
   }
 
+  const supabase = await createSupabaseServerClient();
+  const [{ data: userData, error: userError }, { data: sessionData, error: sessionError }] =
+    await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
+  if (!userError && !sessionError && userData.user && sessionData.session) {
+    if (userData.user.app_metadata?.account_kind === "staff") {
+      return NextResponse.json({
+        success: true,
+        data: {
+          id: userData.user.id,
+          user_id: userData.user.id,
+          name: userData.user.user_metadata?.full_name || userData.user.email || "",
+          full_name: userData.user.user_metadata?.full_name || userData.user.email || "",
+          email: userData.user.email || "",
+          account_kind: "staff",
+        },
+      });
+    }
+  }
+
   const customer = await getCustomerSession();
     return NextResponse.json({
       success: true,
@@ -38,6 +57,37 @@ export async function POST(request: NextRequest) {
   const body = parsed.body;
   const action = typeof body.action === "string" ? body.action : "login";
   const supabase = await createSupabaseServerClient();
+
+  if (action === "admin-login") {
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!email || !password) {
+      return authError("Email and password are required.");
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error || !data.user || !data.session) {
+      return authError("Unable to sign in with those credentials.", 401);
+    }
+    if (data.user.app_metadata?.account_kind !== "staff") {
+      await supabase.auth.signOut();
+      return authError("This account is not authorized to access the admin portal.", 403);
+    }
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: data.user.id,
+        user_id: data.user.id,
+        name: data.user.user_metadata?.full_name || data.user.email || "",
+        full_name: data.user.user_metadata?.full_name || data.user.email || "",
+        email: data.user.email || "",
+        account_kind: "staff",
+      },
+    });
+  }
 
   if (action === "register") {
     const email = typeof body.email === "string" ? body.email.trim() : "";

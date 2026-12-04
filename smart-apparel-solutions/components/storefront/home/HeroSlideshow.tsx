@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
+import ManagedImage from "@/components/ui/ManagedImage";
 
 type HeroSlide = {
   image: string;
@@ -35,7 +35,7 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
       onBlur={() => setIsPaused(false)}
     >
       {slides.map((slide, index) => (
-        <Image
+        <ManagedImage
           key={`slide-img-${index}`}
           src={slide.image}
           alt={slide.alt}

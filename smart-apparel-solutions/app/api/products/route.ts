@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured, supabaseFetch } from "@/lib/supabase-server";
+import { getPublicImageUrl, resolveImageUrl } from "@/lib/image-url";
 
 function slugify(value: string) {
   return value
@@ -26,7 +27,16 @@ function mapProduct(row: Record<string, unknown>) {
       row.actual_stock ??
       0,
   );
-  const imageUrl = typeof row.image_url === "string" ? row.image_url : "";
+  const primaryImage = resolveImageUrl(
+    typeof row.image_path === "string" ? row.image_path : null,
+    typeof row.image_url === "string" ? row.image_url : null,
+  );
+  const gallery = Array.isArray(row.gallery_paths)
+    ? row.gallery_paths
+        .filter((path): path is string => typeof path === "string" && path.length > 0)
+        .map(getPublicImageUrl)
+    : [];
+  const images = [...new Set([primaryImage, ...gallery])];
 
   return {
     id: String(row.item_id ?? row.id ?? ""),
@@ -35,7 +45,7 @@ function mapProduct(row: Record<string, unknown>) {
     description: String(row.description ?? ""),
     price,
     comparePrice: Number(row.compare_price ?? row.comparePrice ?? price),
-    images: imageUrl ? [imageUrl] : [],
+    images,
     category: String(row.category_name ?? row.category ?? "Equipment"),
     condition: "brand_new" as const,
     tags: [],

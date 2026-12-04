@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured, supabaseFetch } from "@/lib/supabase-server";
+import { resolveImageUrl } from "@/lib/image-url";
 
 function slugify(value: string) {
   return value
@@ -30,18 +31,18 @@ export async function GET() {
   const rows = (await upstream.json()) as Record<string, unknown>[];
   const categories = rows.map((row) => {
     const name = String(row.category_name ?? row.name ?? "Category");
-    const image =
+    const image = resolveImageUrl(
+      typeof row.image_path === "string" ? row.image_path : null,
       typeof row.image_url === "string"
         ? row.image_url
-        : typeof row.banner_url === "string"
-          ? row.banner_url
-          : undefined;
+        : typeof row.banner_url === "string" ? row.banner_url : null,
+    );
     return {
       id: String(row.category_id ?? row.id ?? ""),
       name,
       slug: slugify(name),
       description: String(row.description ?? ""),
-      ...(image ? { image } : {}),
+      image,
       children: [],
     };
   });
