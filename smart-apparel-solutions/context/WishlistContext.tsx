@@ -41,7 +41,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     if (!isHydrated) return;
     let active = true;
 
-    if (!user) {
+    if (user?.role !== "customer") {
       Promise.resolve()
         .then(readGuestWishlist)
         .then((items) => {
@@ -114,7 +114,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (user) {
+      if (user?.role === "customer") {
         const result = shouldAdd
           ? await customerService.addWishlistItem(itemId)
           : await customerService.removeWishlistItem(itemId);
