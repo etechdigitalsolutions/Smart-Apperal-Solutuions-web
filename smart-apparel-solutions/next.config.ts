@@ -17,6 +17,7 @@ const supabaseImagePattern = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     remotePatterns: [
       {
