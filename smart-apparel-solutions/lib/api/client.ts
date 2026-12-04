@@ -9,6 +9,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+// get Request URL based on the endpoint and the base URL
 
 function getRequestUrl(endpoint: string): string {
   const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
