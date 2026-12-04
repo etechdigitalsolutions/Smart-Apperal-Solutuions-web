@@ -6038,6 +6038,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-accent); o
   color: var(--color-accent);
 }
 
+.what-sew-input-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #777;
+}
+
 /* Responsive */
 
 @media (max-width: 900px) {
