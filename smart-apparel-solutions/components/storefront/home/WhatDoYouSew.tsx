@@ -18,6 +18,7 @@ import {
   ArrowLeft,
   Check,
   RotateCcw,
+  CornerDownLeft,
 } from "lucide-react";
 
 import { sewingApplications } from "@/data/sewingCustomization";
@@ -78,18 +79,20 @@ export default function WhatDoYouSew() {
       )
     : [];
 
-  const handleApplicationSelect = (id: string) => {
-    setSelectedApplication(id);
-    setSelectedProductType("");
-    setSelectedOperation("");
-    setCustomProductType("");
-    setCustomOperation("");
-  };
+    const handleApplicationSelect = (id: string) => {
+      setSelectedApplication(id);
+      setSelectedProductType("");
+      setSelectedOperation("");
+      setCustomProductType("");
+      setCustomOperation("");
+      setStep(2);
+    };
 
   const handleProductTypeSelect = (id: string) => {
     setSelectedProductType(id);
     setSelectedOperation("");
     setCustomOperation("");
+    setStep(3);
   };
 
   const resetCustomization = () => {
@@ -272,7 +275,16 @@ export default function WhatDoYouSew() {
                       setSelectedProductType("");
                       setSelectedOperation("");
                     }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && customProductType.trim()) {
+                        setStep(3);
+                      }
+                    }}
                   />
+                 <p className="what-sew-input-hint">
+                  <CornerDownLeft size={13} />
+                  Type your operation above and press Enter
+                </p>
                 </div>
               </>
             )}
@@ -447,17 +459,7 @@ export default function WhatDoYouSew() {
                 </button>
               )}
 
-              {step < 3 ? (
-                <button
-                  type="button"
-                  className="what-sew-continue-button"
-                  disabled={!canContinue}
-                  onClick={() => setStep((current) => current + 1)}
-                >
-                  Continue
-                  <ArrowRight size={17} />
-                </button>
-              ) : (
+              {step === 3 && (
                 <button
                   type="button"
                   className="what-sew-reset-button"
