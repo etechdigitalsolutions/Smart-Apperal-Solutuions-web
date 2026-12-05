@@ -1,31 +1,88 @@
-// Auth service - handles authentication API calls
 import { apiFetch } from "@/lib/api/client";
-import type { User, ApiResponse } from "@/types";
+import type { ApiResponse, User } from "@/types";
+
+interface AuthUser {
+  id?: string;
+  user_id?: string | number;
+  website_customer_id?: string | number;
+  name?: string;
+  full_name?: string;
+  email?: string;
+  account_kind?: string;
+  user?: AuthUser;
+}
 
 export const authService = {
+  getSession: () =>
+    apiFetch<ApiResponse<AuthUser | null>>("/auth", { cache: "no-store" }),
+
   login: (credentials: { email: string; password: string }) =>
-    apiFetch<ApiResponse<{ user: User; token: string }>>("/api/auth/login", {
+    apiFetch<ApiResponse<AuthUser>>("/auth", {
       method: "POST",
-      body: JSON.stringify(credentials),
+      body: JSON.stringify({ action: "login", ...credentials }),
     }),
 
-  register: (data: { name: string; email: string; password: string }) =>
-    apiFetch<ApiResponse<{ user: User; token: string }>>("/api/auth/register", {
+  loginAdmin: (credentials: { email: string; password: string }) =>
+    apiFetch<ApiResponse<AuthUser>>("/auth", {
       method: "POST",
-      body: JSON.stringify(data),
+      body: JSON.stringify({ action: "admin-login", ...credentials }),
     }),
 
-  logout: () => apiFetch<ApiResponse<null>>("/api/auth/logout", { method: "POST" }),
+  register: (data: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }) =>
+    apiFetch<ApiResponse<unknown>>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        fullName: data.name,
+        email: data.email,
+        password: data.password,
+        phone: data.phone ?? "",
+      }),
+    }),
 
-  forgotPassword: (email: string) =>
-    apiFetch<ApiResponse<null>>("/api/auth/forgot-password", {
+  resetPasswordForEmail: (email: string) =>
+    apiFetch<ApiResponse<unknown>>("/auth/forgot-password", {
       method: "POST",
       body: JSON.stringify({ email }),
     }),
 
-  resetPassword: (token: string, password: string) =>
-    apiFetch<ApiResponse<null>>("/api/auth/reset-password", {
+  updatePassword: (password: string) =>
+    apiFetch<ApiResponse<unknown>>("/auth", {
       method: "POST",
-      body: JSON.stringify({ token, password }),
+      body: JSON.stringify({ action: "update-password", password }),
     }),
+
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    apiFetch<ApiResponse<unknown>>("/auth", {
+      method: "POST",
+      body: JSON.stringify({ action: "change-password", ...data }),
+    }),
+
+  logout: () =>
+    apiFetch<ApiResponse<unknown>>("/auth", { method: "DELETE" }),
 };
+
+function unwrapAuthRecord(value: AuthUser | AuthUser[]): AuthUser {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw?.user && typeof raw.user === "object") return raw.user;
+  return raw ?? {};
+}
+
+export function toAuthUser(value: AuthUser): User {
+  const record = unwrapAuthRecord(value);
+  const id = record.user_id ?? record.id ?? record.website_customer_id;
+  if (typeof id !== "string" && typeof id !== "number") {
+    throw new Error("The authentication response did not include a user ID.");
+  }
+  return {
+    id: String(id),
+    name: String(record.full_name ?? record.name ?? record.email ?? ""),
+    email: String(record.email ?? ""),
+    role: record.account_kind === "staff" ? "admin" : "customer",
+    createdAt: "",
+  };
+}

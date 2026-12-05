@@ -1,5 +1,1 @@
-import { NextResponse } from "next/server";
-
-export async function POST() {
-  return NextResponse.json({ url: "" });
-}
+export { POST } from "@/app/api/images/route";
