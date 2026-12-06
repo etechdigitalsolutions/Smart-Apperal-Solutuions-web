@@ -6,8 +6,8 @@ import ManagedImage from "@/components/ui/ManagedImage";
 type HeroSlide = {
   image: string;
   alt: string;
-  eyebrow: string;
-  title: string;
+  eyebrow?: string;
+  title?: string;
 };
 
 export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
@@ -47,7 +47,13 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
       ))}
       <div className="hero-image-note" aria-live="polite">
         <span>{String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
-        <strong>{activeSlide.eyebrow}<br />{activeSlide.title}</strong>
+        {(activeSlide.eyebrow || activeSlide.title) && (
+        <strong>
+          {activeSlide.eyebrow}
+          {activeSlide.eyebrow && activeSlide.title && <br />}
+          {activeSlide.title}
+        </strong>
+      )}
       </div>
       <div className="hero-slide-controls" aria-label="Hero slideshow controls">
         {slides.map((slide, index) => (
