@@ -106,20 +106,12 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
-const heroSlides = [
-  {
-    image: "/images/advertisement/advertisement1.jpeg",
-    alt: "Smart Apparel machines, parts and accessories",
-  },
-  {
-    image: "/images/advertisement/advertisement2.jpeg",
-    alt: "Smart Apparel promotional offer",
-  },
-  {
-    image: "/images/advertisement/advertisement3.jpeg",
-    alt: "Smart Apparel promotional campaign",
-  },
-];
+  const heroSlides = liveProducts.slice(0, 3).map((product, index) => ({
+    image: product.images[0] || "/images/logo/smart-apperal-logo.png",
+    alt: product.name,
+    eyebrow: index === 0 ? "Featured" : "Available now",
+    title: product.name,
+  }));
   const collections = liveCategories.slice(0, 5);
 
   return (
@@ -138,7 +130,14 @@ const heroSlides = [
             </div>
             <div className="hero-proof"><span>01</span><p>Trusted machines<br />for serious makers</p></div>
           </div>
-        <HeroSlideshow slides={heroSlides} />
+          <HeroSlideshow
+            slides={heroSlides.length ? heroSlides : [{
+              image: "/images/logo/smart-apperal-logo.png",
+              alt: "Smart Apparel Solutions",
+              eyebrow: "Equipment catalogue",
+              title: "the right tools for your workshop.",
+            }]}
+          />
         </div>
       </section>
 
