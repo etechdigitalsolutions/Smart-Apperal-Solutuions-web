@@ -374,7 +374,7 @@ export default function ServicesRepairPage() {
   </div>
 </section>
 
-        <section className="services-inquiry-section">
+        <section id="service-inquiry" className="services-inquiry-section">
           <div className="services-section-heading">
             <div>
               <p className="eyebrow">REQUEST ASSISTANCE</p>
@@ -387,7 +387,12 @@ export default function ServicesRepairPage() {
             {isHydrated && !customerSignedIn ? (
               <div className="form-feedback form-error" role="status">
                 <p>Sign in with a customer account to submit an inquiry. Guest submissions are not enabled.</p>
-                <Link className="btn btn-small-outline" href="/login">Sign in</Link>
+                <Link
+                  className="btn btn-small-outline"
+                  href="/login?returnTo=%2Fservices-repair%23service-inquiry"
+                >
+                  Sign in
+                </Link>
               </div>
             ) : null}
             <div className="form-grid">
