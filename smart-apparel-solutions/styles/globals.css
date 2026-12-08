@@ -9821,6 +9821,7 @@ body .auth-field-input {
   }
 }
 
+
 .services-updates {
   margin-top: 48px;
 }
@@ -9828,10 +9829,14 @@ body .auth-field-input {
 .services-updates-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 24px;
 }
 
 .services-update-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
   border: 1px solid var(--border-color, #dbeafe);
   border-radius: 14px;
@@ -9841,11 +9846,15 @@ body .auth-field-input {
 .services-update-image {
   display: block;
   width: 100%;
-  height: auto;
+  height: 360px;
   object-fit: contain;
+  background: #f8fafc;
 }
 
 .services-update-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   padding: 20px;
 }
 
@@ -9857,11 +9866,21 @@ body .auth-field-input {
   margin: 0 0 16px;
 }
 
+.services-update-content .services-card-link {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 @media (max-width: 700px) {
   .services-updates-grid {
     grid-template-columns: 1fr;
   }
+
+  .services-update-image {
+    height: 260px;
+  }
 }
+
 
 .promo-slider {
   width: 100%;
@@ -10166,3 +10185,5 @@ body .auth-field-input {
     grid-template-columns: 6rem 1fr;
   }
 }
+
+
