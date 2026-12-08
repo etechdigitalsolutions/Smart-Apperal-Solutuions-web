@@ -21,8 +21,11 @@ Apply migrations in order:
 
 1. `supabase/migrations/20261128000000_dynamic_image_management.sql`
 2. `supabase/migrations/20261129000000_dynamic_image_management.sql`
+3. `supabase/migrations/20261208215500_service_repair_inquiries.sql` (after the backend has created `public.inquiries` and `public.inquiry_images`)
 
 The second migration aligns the earlier `website_images` columns and policies with the documented API contract, creates the public `website-images` bucket and private `inquiry-images` bucket, and enforces the documented 5 MB MIME-type limits.
+
+The service inquiry migration does not create or alter inquiry columns. It verifies the documented tables/ownership columns and auth helper functions exist, then enables RLS with customer ownership and staff access policies. It also permits authenticated customers to clean up inquiry image files only inside their own `inquiry-images/{auth.uid()}/` folder. If the external database schema differs from the Postman collection, stop and reconcile the migration with the actual schema before applying it.
 
 The public storefront also requires the backend-provided `web_categories` and `web_catalogue` views described in `IMAGE_MANAGEMENT_API_DOCUMENTATION.md`. They are not created by these image-only migrations; ensure they exist in the target Supabase project before deployment.
 
@@ -42,3 +45,4 @@ The public storefront also requires the backend-provided `web_categories` and `w
 4. As staff, upload, replace, deactivate, activate and delete a banner from `/admin/banners`.
 5. As a customer, upload and remove an avatar from `/account/profile`.
 6. Confirm anonymous writes and cross-user avatar paths are rejected by RLS.
+7. As an authenticated customer, submit a Service & Repair inquiry with and without images, then verify the inquiry and `inquiry_images` rows as that customer and as staff.

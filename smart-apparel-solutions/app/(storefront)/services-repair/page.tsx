@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   Wrench,
@@ -12,8 +18,15 @@ import {
   Headset,
 } from "lucide-react";
 import ManagedImage from "@/components/ui/ManagedImage";
+import { ApiError } from "@/lib/api/client";
 import { listImages } from "@/services/imageService";
+import { submitServiceInquiry } from "@/services/inquiryService";
 import type { ImageRecord } from "@/types/images";
+
+type SelectedImage = { file: File; previewUrl: string };
+const MAX_INQUIRY_IMAGES = 5;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 const services = [
   {
@@ -51,11 +64,21 @@ const services = [
 ];
 
 export default function ServicesRepairPage() {
-  const { user } = useAuth();
-  const [images, setImages] = useState<string[]>([]);
+  const { user, isHydrated } = useAuth();
+  const [attachments, setAttachments] = useState<SelectedImage[]>([]);
   const [imageError, setImageError] = useState("");
-  const [submissionError, setSubmissionError] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [name, setName] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState<string | null>(null);
+  const [model, setModel] = useState("");
+  const [message, setMessage] = useState("");
   const [serviceImages, setServiceImages] = useState<ImageRecord[]>([]);
+  const referenceRef = useRef<string | null>(null);
+  const previewUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
     let active = true;
@@ -69,34 +92,154 @@ export default function ServicesRepairPage() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => () => {
+    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrlsRef.current.clear();
+  }, []);
+
   function handleImages(event: ChangeEvent<HTMLInputElement>) {
     setImageError("");
     const files = Array.from(event.target.files ?? []);
-    if (files.length + images.length > 5) {
-      setImageError("You can upload up to 5 images.");
+    event.currentTarget.value = "";
+    if (attachments.length + files.length > MAX_INQUIRY_IMAGES) {
+      setImageError(`You can attach up to ${MAX_INQUIRY_IMAGES} images.`);
       return;
     }
-    files.forEach((file) => {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        setImageError("Only JPG, JPEG, PNG and WEBP files are supported.");
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        setImageError("Each image must be 5 MB or smaller.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") setImages((current) => [...current, reader.result as string]);
-      };
-      reader.readAsDataURL(file);
+    if (files.some((file) => !ALLOWED_IMAGE_TYPES.has(file.type))) {
+      setImageError("Use JPEG, PNG, or WebP images.");
+      return;
+    }
+    if (files.some((file) => file.size < 1 || file.size > MAX_IMAGE_SIZE)) {
+      setImageError("Each image must be between 1 byte and 5 MB.");
+      return;
+    }
+    const additions = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrlsRef.current.add(previewUrl);
+      return { file, previewUrl };
     });
+    setAttachments((current) => [...current, ...additions]);
+    setSubmitError("");
+    setSuccessMessage("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmissionError(true);
+  function removeAttachment(index: number) {
+    const attachment = attachments[index];
+    if (attachment) {
+      URL.revokeObjectURL(attachment.previewUrl);
+      previewUrlsRef.current.delete(attachment.previewUrl);
+    }
+    setAttachments((current) =>
+      current.filter((_, currentIndex) => currentIndex !== index),
+    );
   }
+
+  function validateFields(): Record<string, string> {
+    const errors: Record<string, string> = {};
+    const trimmedName = nameValue.trim();
+    const trimmedEmail = emailValue.trim();
+    const trimmedPhone = phone.trim();
+    const trimmedModel = model.trim();
+    const trimmedMessage = message.trim();
+    const phoneDigits = trimmedPhone.match(/\d/g)?.length ?? 0;
+
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      errors.name = "Enter your name (2 to 120 characters).";
+    }
+    if (
+      trimmedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+    ) {
+      errors.email = "Enter a valid email address.";
+    }
+    if (
+      trimmedPhone.length > 32 ||
+      phoneDigits < 7 ||
+      phoneDigits > 15 ||
+      !/^[+0-9\s().-]+$/.test(trimmedPhone)
+    ) {
+      errors.phone = "Enter a valid phone number, including area or country code.";
+    }
+    if (trimmedModel.length > 120) {
+      errors.model = "Machine or product model must be 120 characters or fewer.";
+    }
+    if (trimmedMessage.length < 10 || trimmedMessage.length > 5000) {
+      errors.message = "Describe the issue in 10 to 5,000 characters.";
+    }
+    return errors;
+  }
+
+  function createReference(): string {
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const random = crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    return `INQ-${date}-${random}`;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setSubmitError("");
+    setSuccessMessage("");
+    if (!isHydrated || user?.role !== "customer") {
+      setSubmitError("Sign in with a customer account before submitting an inquiry.");
+      return;
+    }
+
+    const errors = validateFields();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) {
+      setSubmitError("Please check the highlighted fields.");
+      return;
+    }
+
+    if (!referenceRef.current) referenceRef.current = createReference();
+    setIsSubmitting(true);
+    try {
+      await submitServiceInquiry({
+        reference: referenceRef.current,
+        name: nameValue.trim(),
+        email: emailValue.trim(),
+        phone: phone.trim(),
+        model: model.trim(),
+        message: message.trim(),
+        images: attachments.map(({ file }) => file),
+      });
+
+      attachments.forEach(({ previewUrl }) => {
+        URL.revokeObjectURL(previewUrl);
+        previewUrlsRef.current.delete(previewUrl);
+      });
+      setAttachments([]);
+      setName(null);
+      setEmail(null);
+      setPhone("");
+      setModel("");
+      setMessage("");
+      setFieldErrors({});
+      referenceRef.current = null;
+      setSuccessMessage(
+        "Your service inquiry has been submitted successfully. Our team will contact you soon.",
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setSubmitError("Your sign-in has expired. Sign in again, then retry your inquiry.");
+      } else if (error instanceof ApiError && error.status === 403) {
+        setSubmitError("A customer account is required to submit a service inquiry.");
+      } else {
+        setSubmitError(
+          error instanceof Error
+            ? error.message
+            : "Unable to submit your inquiry. Please try again.",
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const customerSignedIn = isHydrated && user?.role === "customer";
+  const nameValue = name ?? (customerSignedIn ? user.name : "");
+  const emailValue = email ?? (customerSignedIn ? user.email : "");
 
   return (
     <main className="page-shell services-page">
@@ -236,41 +379,137 @@ export default function ServicesRepairPage() {
             <div>
               <p className="eyebrow">REQUEST ASSISTANCE</p>
               <h2>Submit a Service or Repair Inquiry</h2>
-              <p>Guest submissions are welcome. Add photos to help our technicians understand the issue.</p>
+              <p>Sign in to link your request to your customer account. Add photos to help our technicians understand the issue.</p>
             </div>
           </div>
-          <form className="services-inquiry-form page-card" onSubmit={handleSubmit}>
+          <form className="services-inquiry-form page-card" onSubmit={handleSubmit} noValidate>
+            {!isHydrated ? <p role="status">Checking your sign-in...</p> : null}
+            {isHydrated && !customerSignedIn ? (
+              <div className="form-feedback form-error" role="status">
+                <p>Sign in with a customer account to submit an inquiry. Guest submissions are not enabled.</p>
+                <Link className="btn btn-small-outline" href="/login">Sign in</Link>
+              </div>
+            ) : null}
             <div className="form-grid">
-              <label>Name<input required name="name" defaultValue={user?.name ?? ""} placeholder="Your name" /></label>
-              <label>Phone<input required name="phone" type="tel" placeholder="07x xxx xxxx" /></label>
-              <label className="form-span-two">Email<input required name="email" type="email" defaultValue={user?.email ?? ""} placeholder="you@example.com" /></label>
-              <label className="form-span-two">Describe the issue<textarea required name="message" rows={5} placeholder="Machine model, symptoms and preferred support" /></label>
+              <label>
+                Name
+                <input
+                  required
+                  name="name"
+                  value={nameValue}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setFieldErrors((current) => ({ ...current, name: "" }));
+                  }}
+                  placeholder="Your name"
+                  autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "service-name-error" : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.name ? <small id="service-name-error" className="form-error-text">{fieldErrors.name}</small> : null}
+              </label>
+              <label>
+                Phone
+                <input
+                  required
+                  name="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setFieldErrors((current) => ({ ...current, phone: "" }));
+                  }}
+                  placeholder="+94 77 123 4567"
+                  autoComplete="tel"
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby={fieldErrors.phone ? "service-phone-error" : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.phone ? <small id="service-phone-error" className="form-error-text">{fieldErrors.phone}</small> : null}
+              </label>
+              <label className="form-span-two">
+                Email
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  value={emailValue}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setFieldErrors((current) => ({ ...current, email: "" }));
+                  }}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "service-email-error" : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.email ? <small id="service-email-error" className="form-error-text">{fieldErrors.email}</small> : null}
+              </label>
+              <label className="form-span-two">
+                Machine / product model <span>(optional)</span>
+                <input
+                  name="model"
+                  value={model}
+                  onChange={(event) => {
+                    setModel(event.target.value);
+                    setFieldErrors((current) => ({ ...current, model: "" }));
+                  }}
+                  placeholder="e.g. Juki DDL-8700"
+                  aria-invalid={Boolean(fieldErrors.model)}
+                  aria-describedby={fieldErrors.model ? "service-model-error" : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.model ? <small id="service-model-error" className="form-error-text">{fieldErrors.model}</small> : null}
+              </label>
+              <label className="form-span-two">
+                Describe the issue
+                <textarea
+                  required
+                  name="message"
+                  rows={5}
+                  value={message}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    setFieldErrors((current) => ({ ...current, message: "" }));
+                  }}
+                  placeholder="Describe the symptoms and when the issue started."
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? "service-message-error" : undefined}
+                  disabled={isSubmitting}
+                />
+                {fieldErrors.message ? <small id="service-message-error" className="form-error-text">{fieldErrors.message}</small> : null}
+              </label>
             </div>
             <label className="inquiry-upload">
               <strong>Upload images</strong>
-              <span>Preview only; files cannot be submitted until an upload API is available.</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImages} />
+              <span>Up to {MAX_INQUIRY_IMAGES} JPEG, PNG, or WebP images; 5 MB each.</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleImages}
+                disabled={isSubmitting || !customerSignedIn}
+              />
             </label>
             {imageError ? <p className="form-error-text" role="alert">{imageError}</p> : null}
-            {images.length ? (
+            {attachments.length ? (
               <div className="inquiry-previews">
-                {images.map((image, index) => (
-                  <div key={`${index}-${image.slice(-12)}`}>
+                {attachments.map(({ file, previewUrl }, index) => (
+                  <div key={`${file.name}-${file.lastModified}-${index}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={image} alt={`Upload preview ${index + 1}`} />
-                    <button type="button" onClick={() => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+                    <img src={previewUrl} alt={`Upload preview ${index + 1}`} />
+                    <button type="button" onClick={() => removeAttachment(index)} disabled={isSubmitting}>Remove</button>
                   </div>
                 ))}
               </div>
             ) : null}
-            <button type="submit" className="btn btn-primary">Submit inquiry</button>
-            {submissionError ? (
-              <div className="form-feedback form-error" role="alert">
-                The service inquiry could not be submitted because no backend
-                inquiry endpoint is implemented. Your details and image
-                previews have not been saved.
-              </div>
-            ) : null}
+            <button type="submit" className="btn btn-primary" disabled={isSubmitting || !customerSignedIn}>
+              {isSubmitting ? "Submitting inquiry..." : "Submit inquiry"}
+            </button>
+            {submitError ? <div className="form-feedback form-error" role="alert">{submitError}</div> : null}
+            {successMessage ? <div className="form-feedback form-success" role="status">{successMessage}</div> : null}
           </form>
         </section>
 
