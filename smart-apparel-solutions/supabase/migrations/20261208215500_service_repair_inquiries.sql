@@ -1,5 +1,6 @@
 -- Secure customer-owned service inquiries and their private image metadata.
 -- The inquiry tables are part of the backend schema and are not created here.
+-- Trying to create them here would break the migration if they already exist, and would
 BEGIN;
 
 DO $$
