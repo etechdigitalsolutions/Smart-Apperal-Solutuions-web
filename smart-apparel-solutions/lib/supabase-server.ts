@@ -125,6 +125,7 @@ export async function customerSessionFromAuth(
   session: AuthSessionLike,
 ): Promise<CustomerSession | null> {
   const claims = decodeJwtPayload(session.access_token) ?? {};
+  if (firstId(claims.sub) !== user.id) return null;
   const appMetadata = user.app_metadata ?? {};
   const accountKind = claims.account_kind ?? appMetadata.account_kind;
   if (accountKind === "staff") return null;
@@ -133,8 +134,7 @@ export async function customerSessionFromAuth(
   const customerId =
     firstId(claims.website_customer_id) ??
     firstId(appMetadata.website_customer_id) ??
-    profile.customerId ??
-    (accountKind === "customer" || !accountKind ? user.id : null);
+    profile.customerId;
 
   if (!customerId) return null;
 
@@ -163,14 +163,29 @@ export function customerAuthPayload(customer: CustomerSession) {
   };
 }
 
-export async function getCustomerSession(): Promise<CustomerSession | null> {
+export async function getCustomerSessionResult(): Promise<{
+  authenticated: boolean;
+  customer: CustomerSession | null;
+}> {
   const supabase = await createSupabaseServerClient();
   const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) return null;
+  if (userError || !userData.user) {
+    return { authenticated: false, customer: null };
+  }
   const { data: sessionData, error: sessionError } =
     await supabase.auth.getSession();
-  if (sessionError || !sessionData.session) return null;
-  return customerSessionFromAuth(userData.user, sessionData.session);
+  if (sessionError || !sessionData.session) {
+    return { authenticated: false, customer: null };
+  }
+  return {
+    authenticated: true,
+    customer: await customerSessionFromAuth(userData.user, sessionData.session),
+  };
+}
+
+export async function getCustomerSession(): Promise<CustomerSession | null> {
+  const result = await getCustomerSessionResult();
+  return result.customer;
 }
 
 export async function supabaseFetch(
