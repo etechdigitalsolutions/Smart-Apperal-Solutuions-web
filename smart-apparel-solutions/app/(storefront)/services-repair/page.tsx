@@ -242,7 +242,7 @@ export default function ServicesRepairPage() {
           <form className="services-inquiry-form page-card" onSubmit={handleSubmit}>
             <div className="form-grid">
               <label>Name<input required name="name" defaultValue={user?.name ?? ""} placeholder="Your name" /></label>
-              <label>Phone<input required name="phone" type="tel" placeholder="07x xxx xxxx" /></label>
+              <label>Phone<input required name="phone" type="tel" inputMode="numeric" placeholder="07XXXXXXXX" pattern="07[0-9]{8}" maxLength={10} minLength={10} title="Please enter a valid phone number." onChange={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 10); }} onInvalid={(e) => e.currentTarget.setCustomValidity("Please enter a valid phone number.")} onInput={(e) => e.currentTarget.setCustomValidity("")} /></label>
               <label className="form-span-two">Email<input required name="email" type="email" defaultValue={user?.email ?? ""} placeholder="you@example.com" /></label>
               <label className="form-span-two">Describe the issue<textarea required name="message" rows={5} placeholder="Machine model, symptoms and preferred support" /></label>
             </div>
