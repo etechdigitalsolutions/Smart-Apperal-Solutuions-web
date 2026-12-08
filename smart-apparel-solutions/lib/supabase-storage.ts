@@ -297,6 +297,64 @@ export async function createInquirySignedUrl(
   return `${getSupabaseUrl()}/storage/v1${body.signedURL}`;
 }
 
+export function getInquiryStoragePath(
+  authUserId: string,
+  reference: string,
+  contentHash: string,
+  mimeType: string,
+): string {
+  const extensionByMimeType: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+  const extension = extensionByMimeType[mimeType];
+  if (!extension) throw new SupabaseImageError("Unsupported inquiry image type.", 422);
+  if (!/^[0-9a-f]{64}$/.test(contentHash)) {
+    throw new SupabaseImageError("Invalid inquiry image fingerprint.", 400);
+  }
+  const safeReference = reference.replace(/[^A-Z0-9-]/gi, "").slice(0, 64);
+  if (!safeReference) throw new SupabaseImageError("Invalid inquiry reference.", 400);
+  return `${authUserId}/${safeReference}/${contentHash}.${extension}`;
+}
+
+export async function uploadInquiryImage(
+  fileBuffer: ArrayBuffer,
+  storagePath: string,
+  mimeType: string,
+  accessToken: string,
+): Promise<void> {
+  const response = await fetch(
+    `${getSupabaseUrl()}/storage/v1/object/${INQUIRY_BUCKET}/${encodeStoragePath(storagePath)}`,
+    {
+      method: "POST",
+      headers: supabaseHeaders(accessToken, {
+        "Content-Type": mimeType,
+        "x-upsert": "true",
+      }),
+      body: fileBuffer,
+    },
+  );
+  if (!response.ok) await responseError(response, "Inquiry image upload");
+}
+
+export async function deleteInquiryImage(
+  storagePath: string,
+  accessToken: string,
+): Promise<void> {
+  const response = await fetch(
+    `${getSupabaseUrl()}/storage/v1/object/${INQUIRY_BUCKET}`,
+    {
+      method: "DELETE",
+      headers: supabaseHeaders(accessToken, { "Content-Type": "application/json" }),
+      body: JSON.stringify({ prefixes: [storagePath] }),
+    },
+  );
+  if (!response.ok && response.status !== 404) {
+    await responseError(response, "Inquiry image cleanup");
+  }
+}
+
 export function withPublicUrl(record: ImageRecord): ImageRecord {
   return { ...record, public_url: getPublicUrl(record.storage_path) };
 }

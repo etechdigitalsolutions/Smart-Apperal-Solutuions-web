@@ -38,6 +38,7 @@ const navigation = [
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Categories", href: "/admin/categories", icon: FolderKanban },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Inquiries", href: "/admin/inquiries", icon: CircleHelp },
   { label: "Customers", href: "/admin/users", icon: UsersRound },
   { label: "Inventory", href: "/admin/inventory", icon: Warehouse },
   { label: "Banners", href: "/admin/banners", icon: PanelsTopLeft },
