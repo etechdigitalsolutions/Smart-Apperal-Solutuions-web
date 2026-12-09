@@ -331,6 +331,10 @@ async function handleCustomerRequest(
   }
 
   if (upstream.status === 204) {
+    return NextResponse.json({ success: true, data: null });
+  }
+
+  if (upstream.status === 204) {
     return new NextResponse(null, { status: 204 });
   }
 

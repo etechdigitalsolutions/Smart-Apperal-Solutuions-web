@@ -121,10 +121,13 @@ export default function AddressesPage() {
       ) : null}
       {isLoading ? <p role="status">Loading saved addresses...</p> : null}
       {!isLoading && addresses.length ? (
-        <div className="account-card">
+        <div className="saved-address-list">
           {addresses.map((address) => (
-            <article key={String(address.address_id)} className="account-form-grid">
-              <div>
+            <article
+              key={String(address.address_id)}
+              className="saved-address-card"
+            >
+              <div className="saved-address-details">
                 <h2>{String(address.address_name ?? "Saved address")}</h2>
                 <p>{String(address.recipient_name ?? "")}</p>
                 <p>{String(address.address_line_1 ?? "")}</p>
@@ -138,7 +141,7 @@ export default function AddressesPage() {
               </div>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn address-remove-button"
                 onClick={() => void removeAddress(address)}
               >
                 Remove
