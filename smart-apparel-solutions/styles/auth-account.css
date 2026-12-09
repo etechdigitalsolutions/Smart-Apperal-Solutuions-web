@@ -1061,6 +1061,51 @@
   padding: clamp(1.1rem, 3vw, 1.5rem);
 }
 
+.saved-address-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.saved-address-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.saved-address-details h2 {
+  margin: 0 0 0.4rem;
+  color: var(--color-heading);
+  font-size: 1rem;
+}
+
+.saved-address-details p {
+  margin: 0.2rem 0;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+}
+
+.address-remove-button {
+  justify-self: end;
+  min-height: 32px;
+  padding: 0.35rem 0.6rem;
+  border-color: #fecaca;
+  background: #fff;
+  color: #b42318;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.address-remove-button:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
 .account-section-heading {
   display: flex;
   align-items: start;
