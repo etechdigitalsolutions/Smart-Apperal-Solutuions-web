@@ -320,11 +320,18 @@ async function handleCustomerRequest(
       code:
         typeof errorData?.code === "string" ? errorData.code : undefined,
       message,
+      details:
+        typeof errorData?.details === "string" ? errorData.details : undefined,
+      hint: typeof errorData?.hint === "string" ? errorData.hint : undefined,
     });
     return NextResponse.json(
       { success: false, message, data },
       { status: upstream.status },
     );
+  }
+
+  if (upstream.status === 204) {
+    return new NextResponse(null, { status: 204 });
   }
 
   return NextResponse.json(
