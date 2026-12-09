@@ -141,7 +141,6 @@ export default function ServicesRepairPage() {
     const trimmedPhone = phone.trim();
     const trimmedModel = model.trim();
     const trimmedMessage = message.trim();
-    const phoneDigits = trimmedPhone.match(/\d/g)?.length ?? 0;
 
     if (trimmedName.length < 2 || trimmedName.length > 120) {
       errors.name = "Enter your name (2 to 120 characters).";
@@ -152,13 +151,8 @@ export default function ServicesRepairPage() {
     ) {
       errors.email = "Enter a valid email address.";
     }
-    if (
-      trimmedPhone.length > 32 ||
-      phoneDigits < 7 ||
-      phoneDigits > 15 ||
-      !/^[+0-9\s().-]+$/.test(trimmedPhone)
-    ) {
-      errors.phone = "Enter a valid phone number, including area or country code.";
+    if (!/^07[0-9]{8}$/.test(trimmedPhone)) {
+      errors.phone = "Please enter a valid phone number.";
     }
     if (trimmedModel.length > 120) {
       errors.model = "Machine or product model must be 120 characters or fewer.";
@@ -396,6 +390,7 @@ export default function ServicesRepairPage() {
               </div>
             ) : null}
             <div className="form-grid">
+
               <label>
                 Name
                 <input
@@ -412,27 +407,46 @@ export default function ServicesRepairPage() {
                   aria-describedby={fieldErrors.name ? "service-name-error" : undefined}
                   disabled={isSubmitting}
                 />
-                {fieldErrors.name ? <small id="service-name-error" className="form-error-text">{fieldErrors.name}</small> : null}
+                {fieldErrors.name ? (
+                  <small id="service-name-error" className="form-error-text">
+                    {fieldErrors.name}
+                  </small>
+                ) : null}
               </label>
+
               <label>
                 Phone
                 <input
                   required
                   name="phone"
                   type="tel"
+                  inputMode="numeric"
                   value={phone}
                   onChange={(event) => {
-                    setPhone(event.target.value);
+                    const value = event.target.value
+                      .replace(/[^0-9]/g, "")
+                      .slice(0, 10);
+
+                    setPhone(value);
                     setFieldErrors((current) => ({ ...current, phone: "" }));
                   }}
-                  placeholder="+94 77 123 4567"
+                  placeholder="07XXXXXXXX"
+                  pattern="07[0-9]{8}"
+                  maxLength={10}
+                  minLength={10}
+                  title="Please enter a valid phone number."
                   autoComplete="tel"
                   aria-invalid={Boolean(fieldErrors.phone)}
                   aria-describedby={fieldErrors.phone ? "service-phone-error" : undefined}
                   disabled={isSubmitting}
                 />
-                {fieldErrors.phone ? <small id="service-phone-error" className="form-error-text">{fieldErrors.phone}</small> : null}
+                {fieldErrors.phone ? (
+                  <small id="service-phone-error" className="form-error-text">
+                    {fieldErrors.phone}
+                  </small>
+                ) : null}
               </label>
+
               <label className="form-span-two">
                 Email
                 <input
@@ -450,8 +464,13 @@ export default function ServicesRepairPage() {
                   aria-describedby={fieldErrors.email ? "service-email-error" : undefined}
                   disabled={isSubmitting}
                 />
-                {fieldErrors.email ? <small id="service-email-error" className="form-error-text">{fieldErrors.email}</small> : null}
+                {fieldErrors.email ? (
+                  <small id="service-email-error" className="form-error-text">
+                    {fieldErrors.email}
+                  </small>
+                ) : null}
               </label>
+
               <label className="form-span-two">
                 Machine / product model <span>(optional)</span>
                 <input
@@ -466,8 +485,13 @@ export default function ServicesRepairPage() {
                   aria-describedby={fieldErrors.model ? "service-model-error" : undefined}
                   disabled={isSubmitting}
                 />
-                {fieldErrors.model ? <small id="service-model-error" className="form-error-text">{fieldErrors.model}</small> : null}
+                {fieldErrors.model ? (
+                  <small id="service-model-error" className="form-error-text">
+                    {fieldErrors.model}
+                  </small>
+                ) : null}
               </label>
+
               <label className="form-span-two">
                 Describe the issue
                 <textarea
@@ -484,8 +508,13 @@ export default function ServicesRepairPage() {
                   aria-describedby={fieldErrors.message ? "service-message-error" : undefined}
                   disabled={isSubmitting}
                 />
-                {fieldErrors.message ? <small id="service-message-error" className="form-error-text">{fieldErrors.message}</small> : null}
+                {fieldErrors.message ? (
+                  <small id="service-message-error" className="form-error-text">
+                    {fieldErrors.message}
+                  </small>
+                ) : null}
               </label>
+
             </div>
             <label className="inquiry-upload">
               <strong>Upload images</strong>
