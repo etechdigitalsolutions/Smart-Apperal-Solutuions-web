@@ -87,12 +87,14 @@ export const customerService = {
       { item_id: itemId },
     ),
 
-  removeWishlistItem: (itemId: number) =>
-    request<unknown>(
+  removeWishlistItem: async (itemId: number) => {
+    const result = await request<unknown>(
       "customer_wishlist_items",
       "DELETE",
       { item_id: `eq.${itemId}` },
-    ),
+    );
+    return result ?? { success: true, data: null };
+  },
 
   getCart: () =>
     request<Record<string, unknown>[]>("carts", "GET", {
