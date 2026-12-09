@@ -59,13 +59,13 @@ export default function AddressesPage() {
     setError("");
     try {
       const result = await customerService.createAddress({
-        label: "Saved address",
+        address_name: "Saved address",
         recipient_name: recipientName.trim(),
         phone: phone.trim(),
-        address_line1: line1.trim(),
+        address_line_1: line1.trim(),
         city: city.trim(),
-        postal_code: postalCode.trim(),
-        country,
+        postcode: postalCode.trim(),
+        country_code: country,
         is_default: addresses.length === 0,
       });
       if (!result.success) {
@@ -125,11 +125,11 @@ export default function AddressesPage() {
           {addresses.map((address) => (
             <article key={String(address.address_id)} className="account-form-grid">
               <div>
-                <h2>{String(address.label ?? "Saved address")}</h2>
+                <h2>{String(address.address_name ?? "Saved address")}</h2>
                 <p>{String(address.recipient_name ?? "")}</p>
-                <p>{String(address.address_line1 ?? "")}</p>
+                <p>{String(address.address_line_1 ?? "")}</p>
                 <p>
-                  {[address.city, address.postal_code, address.country]
+                  {[address.city, address.postcode, address.country_code]
                     .filter(Boolean)
                     .join(", ")}
                 </p>
