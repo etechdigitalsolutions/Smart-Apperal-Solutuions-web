@@ -123,6 +123,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -145,8 +146,8 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
 
   function validateFields(): Record<string, string> {
     const next: Record<string, string> = {};
-    if (mode === "register" && name.trim().length < 2) {
-      next.name = "Please enter your full name.";
+    if ((mode === "register" || mode === "reset") && password !== confirm) {
+      next.confirm = "Passwords do not match.";
     }
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(email.trim())) {
       next.email = "Enter a valid email address.";
@@ -434,20 +435,35 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                 </div>
               ) : null}
 
-              {mode === "reset" ? (
+              {mode === "register" || mode === "reset" ? (
                 <Field
                   id="confirm"
-                  label="Confirm new password"
+                  label={mode === "reset" ? "Confirm new password" : "Confirm password"}
                   icon={<LockKeyhole size={17} />}
                   error={fieldErrors.confirm}
+                  trailing={
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      aria-pressed={showConfirmPassword}
+                      className="auth-password-toggle"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff size={17} aria-hidden />
+                      ) : (
+                        <Eye size={17} aria-hidden />
+                      )}
+                    </button>
+                  }
                 >
                   {(cls) => (
                     <input
                       id="confirm"
                       name="confirm"
-                      type={showPassword ? "text" : "password"}
+                      type={showConfirmPassword ? "text" : "password"}
                       autoComplete="new-password"
-                      placeholder="Repeat your password"
+                      placeholder="Re-enter your password"
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
                       onBlur={onBlurValidate}
