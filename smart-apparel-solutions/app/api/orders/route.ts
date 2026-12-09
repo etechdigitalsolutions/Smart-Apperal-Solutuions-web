@@ -201,10 +201,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const validation = await supabaseFetch("/rpc/public_validate_cart", {
-    method: "POST",
-    body: JSON.stringify({ p_items: submitted.items }),
-  });
+  const validation = await supabaseFetch(
+    "/rpc/public_validate_cart",
+    {
+      method: "POST",
+      body: JSON.stringify({ p_items: submitted.items }),
+    },
+    customer.accessToken,
+  );
   const validationData = await readJson(validation);
   if (!validation.ok || isRejectedResult(validationData)) {
     const details = recordFrom(validationData);
