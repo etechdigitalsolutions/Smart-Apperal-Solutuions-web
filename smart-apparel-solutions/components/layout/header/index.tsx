@@ -180,13 +180,6 @@ export default function Header() {
 
           
           <div className="header-meta">
-            <label className="language-select" aria-label="Language">
-              <select value={language} onChange={(event) => setLanguage(event.target.value as "en" | "si" | "ta")}>
-                <option value="en">EN</option>
-                <option value="si">සිං</option>
-                <option value="ta">தமிழ்</option>
-              </select>
-            </label>
             <Link href={user ? "/account/wishlist" : "/login?returnTo=%2Faccount"} className="header-action">
               <Heart size={18} aria-hidden="true" />
               <span className="header-action-label">Wishlist</span>
@@ -204,6 +197,13 @@ export default function Header() {
               <UserRound size={18} />
               <span>Account</span>
             </Link>
+            <label className="language-select" aria-label="Language">
+              <select value={language} onChange={(event) => setLanguage(event.target.value as "en" | "si" | "ta")}>
+                <option value="en">EN</option>
+                <option value="si">සිං</option>
+                <option value="ta">தமிழ்</option>
+              </select>
+            </label>
           </div>
 
         </div>
