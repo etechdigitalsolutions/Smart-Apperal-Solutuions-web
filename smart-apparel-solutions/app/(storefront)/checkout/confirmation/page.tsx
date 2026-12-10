@@ -92,15 +92,14 @@ export default function OrderConfirmationPage() {
               />
             </svg>
           </div>
-
-          <p className="eyebrow">Thank you</p>
-          <h1>Your request is with our team.</h1>
+          <p className="eyebrow">Order confirmed</p>
+          <h1>Thank you for your order!</h1>
           <p>
-            Your order has been recorded. Our team will contact you to confirm
-            availability, delivery timing and payment arrangements.
+            Your order has been placed successfully and is being processed.
+            Our team will contact you with updates about delivery and payment.
           </p>
           <div className="co-order-reference">
-            <span>Order reference</span>
+            <span>Order reference:</span>
             <strong>{orderReference}</strong>
           </div>
 
@@ -140,11 +139,9 @@ export default function OrderConfirmationPage() {
           </div>
 
           <p className="co-confirm-note">
-            The current order service records the items, quantities, email and
-            notes. Shipping and payment preferences are shown for this
-            confirmation only and are not yet stored with the order.
+            Thank you for choosing Smart Apparel Solutions. We appreciate
+            your order and look forward to serving you.
           </p>
-
           <Link href="/products" className="btn btn-primary">
             Browse more equipment
           </Link>
