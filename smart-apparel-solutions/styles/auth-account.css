@@ -2088,6 +2088,129 @@
   }
 }
 
+.order-details-card {
+  padding: 1.5rem;
+}
+
+.order-details-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.order-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.order-reference span {
+  color: var(--color-text-secondary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.order-reference strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.order-details-header .status-pill {
+  flex-shrink: 0;
+}
+
+.status-pill.pending {
+  background: #fff4d4;
+  color: #8a5a00;
+}
+
+.status-pill.completed,
+.status-pill.delivered {
+  background: #e9f9f2;
+  color: #0a8f5c;
+}
+
+.status-pill.cancelled,
+.status-pill.rejected {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.order-history-section {
+  margin-top: 1.5rem;
+}
+
+.order-history-section h3 {
+  margin: 0 0 1.2rem;
+  font-size: 1rem;
+}
+
+.order-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.order-history-item {
+  position: relative;
+  padding: 0 0 1.5rem 1.8rem;
+  margin-left: 0.35rem;
+  border-left: 2px solid var(--color-border);
+}
+
+.order-history-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.order-history-item::before {
+  content: "";
+  position: absolute;
+  left: -0.42rem;
+  top: 0.15rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid white;
+}
+
+.order-history-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.order-history-content strong {
+  font-size: 0.9rem;
+}
+
+.order-history-content p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.order-history-content time {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .order-details-header {
+    flex-direction: column;
+  }
+}
+
 .profile-photo-controls {
   position: static;
   display: flex;
