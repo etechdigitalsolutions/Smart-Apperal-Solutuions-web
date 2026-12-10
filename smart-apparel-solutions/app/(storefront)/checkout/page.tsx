@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import CheckoutForm, {
   type CheckoutFormData,
+  type DeliveryMethod,
 } from "@/components/storefront/checkout/CheckoutForm";
 import CheckoutSummary from "@/components/storefront/checkout/CheckoutSummary";
 import { useCart } from "@/hooks/useCart";
@@ -13,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 import { orderService } from "@/services/orderService";
 import { customerService } from "@/services/customerService";
+
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -23,6 +25,7 @@ export default function CheckoutPage() {
   const shellRef = useRef<HTMLElement>(null);
   const orderKeyRef = useRef("");
   const hasItems = items.length > 0;
+  const [delivery, setDelivery] = useState<DeliveryMethod>("ship");
 
 
   // Keeps the fixed summary just below the header: it starts under the
@@ -196,21 +199,24 @@ async function handleCheckout(data: CheckoutFormData) {
             </div>
           ) : null}
 
-          <CheckoutForm
-            onSubmit={handleCheckout}
-            isSubmitting={isSubmitting}
-            customerEmail={user.email}
-          />
+        <CheckoutForm
+          onSubmit={handleCheckout}
+          isSubmitting={isSubmitting}
+          customerEmail={user.email}
+          delivery={delivery}
+          onDeliveryChange={setDelivery}
+        />
         </div>
       </div>
 
       <aside className="checkout-aside">
         <div className="checkout-aside-inner">
-          <CheckoutSummary
-          />
+          <CheckoutSummary delivery={delivery} />
           <p className="co-aside-note">
-            Delivery and final pricing will be confirmed by the sales team.
-          </p>
+          {delivery === "pickup"
+            ? "Free store pickup at our Maharagama showroom."
+            : "Delivery and final pricing will be confirmed by the sales team."}
+        </p>
         </div>
       </aside>
     </main>
