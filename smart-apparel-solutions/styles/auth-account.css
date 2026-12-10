@@ -2043,6 +2043,34 @@
   box-shadow: none;
 }
 
+.cart-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+  background: #e9f9f2;
+  color: #087647;
+  border: 1px solid #b7ebd2;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cart-toast button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+  margin-left: auto;
+}
+
 .order-card {
   width: 100%;
   min-width: 0;

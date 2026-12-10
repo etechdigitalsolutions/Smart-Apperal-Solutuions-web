@@ -16,6 +16,26 @@ export default function WishlistPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cartToast, setCartToast] = useState("");
+
+  const handleAddToCart = (product: Product) => {
+  addItem({
+    productId: product.id,
+    product,
+    quantity: 1,
+  });
+
+  setCartToast(`${product.name} added to cart.`);
+  };
+  useEffect(() => {
+    if (!cartToast) return;
+
+    const timer = window.setTimeout(() => {
+      setCartToast("");
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
+  }, [cartToast]);
 
   useEffect(() => {
     let active = true;
@@ -27,11 +47,13 @@ export default function WishlistPage() {
   }, []);
 
   const savedProducts = products.filter((product) => wishlist.includes(product.id));
-  return <AccountPanel title="My wishlist" description="Your carefully selected shortlist for the next workshop upgrade.">
+  return <AccountPanel title="My wishlist" description="Your carefully selected shortlist for the next workshop upgrade.">{cartToast && (<div className="cart-toast" role="status"><ShoppingBag size={18} /><span>{cartToast}</span><button type="button" onClick={() => setCartToast("")} aria-label="Dismiss notification">×</button></div>)}
     {wishlistError ? <p className="form-feedback form-error" role="alert">{wishlistError}</p> : null}
     {isLoading ? <div className="empty-state" role="status">Loading current product details...</div> : null}
     {error ? <div className="empty-state" role="alert">{error}</div> : null}
     {!isLoading && !error && !savedProducts.length ? <div className="account-empty"><span className="empty-icon"><Heart size={28} /></span><h2>{wishlist.length ? "Saved products are unavailable" : "Your wishlist is waiting"}</h2><p>{wishlist.length ? "Some saved product IDs are no longer in the live catalogue." : "Save machines, accessories and parts while you compare the right fit for your workshop."}</p><Link href="/products" className="btn btn-primary">Browse equipment</Link></div> : null}
-    {!isLoading && !error && savedProducts.length ? <div className="wishlist-products">{savedProducts.map((product) => <article className="wishlist-product" key={product.id}><Link href={`/products/${product.slug}`} className="wishlist-product-image"><ManagedImage src={product.images[0]} alt={product.name} fill sizes="160px" /></Link><div className="wishlist-product-info"><span className="product-brand">{product.brand}</span><h2><Link href={`/products/${product.slug}`}>{product.name}</Link></h2><strong>{formatCurrency(product.price)}</strong><span className={`availability ${product.stockStatus === "in_stock" ? "available" : ""}`}>{product.stockStatus === "in_stock" ? "In stock" : product.stockStatus === "pre_order" ? "Available for pre-order" : "Currently unavailable"}</span><div className="wishlist-product-actions"><Link href={`/products/${product.slug}`} className="btn btn-small-outline">View product</Link><button type="button" className="btn btn-primary btn-small" disabled={product.stockStatus === "out_of_stock"} onClick={() => addItem({ productId: product.id, product, quantity: 1 })}><ShoppingBag size={15} /> Add to cart</button></div></div><button type="button" className="wishlist-remove" onClick={() => remove(product.id)} aria-label={`Remove ${product.name}`}><Trash2 size={18} /></button></article>)}</div> : null}
+    {!isLoading && !error && savedProducts.length ? <div className="wishlist-products">{savedProducts.map((product) => <article className="wishlist-product" key={product.id}><Link href={`/products/${product.slug}`} className="wishlist-product-image"><ManagedImage src={product.images[0]} alt={product.name} fill sizes="160px" /></Link><div className="wishlist-product-info"><span className="product-brand">{product.brand}</span><h2><Link href={`/products/${product.slug}`}>{product.name}</Link></h2><strong>{formatCurrency(product.price)}</strong><span className={`availability ${product.stockStatus === "in_stock" ? "available" : ""}`}>{product.stockStatus === "in_stock" ? "In stock" : product.stockStatus === "pre_order" ? "Available for pre-order" : "Currently unavailable"}</span><div className="wishlist-product-actions"><Link href={`/products/${product.slug}`} className="btn btn-small-outline">View product</Link><button type="button" className="btn btn-primary btn-small" disabled={product.stockStatus === "out_of_stock"} onClick={() => handleAddToCart(product)}><ShoppingBag size={15} /> Add to cart</button></div></div><button type="button" className="wishlist-remove" onClick={() => remove(product.id)} aria-label={`Remove ${product.name}`}><Trash2 size={18} /></button></article>)}</div> : null}
   </AccountPanel>;
 }
+
+
