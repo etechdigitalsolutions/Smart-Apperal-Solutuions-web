@@ -45,21 +45,35 @@ export default function InquiriesPage() {
         </div>
       ) : null}
       <div className="account-inquiry-list">
-        {inquiries.map((inquiry) => (
-          <article className="page-card" key={inquiry.inquiry_id}>
-            <div className="section-header">
-              <div>
-                <p className="eyebrow">{inquiry.inquiry_type}</p>
-                <h2>{inquiry.reference}</h2>
-                <small>{new Date(inquiry.created_at).toLocaleString()}</small>
-              </div>
-              <strong>{inquiry.status || "Pending"}</strong>
+        
+      {inquiries.map((inquiry) => (
+        <article className="page-card account-inquiry-card" key={inquiry.inquiry_id}>
+          <div className="account-inquiry-header">
+            <div className="account-inquiry-title">
+              <p className="eyebrow">{inquiry.inquiry_type}</p>
+
+              <h2>{inquiry.model || inquiry.inquiry_type}</h2>
+
+              <small className="account-inquiry-reference">
+                Reference: {inquiry.reference}
+              </small>
+
+              <small>
+                {new Date(inquiry.created_at).toLocaleString()}
+              </small>
             </div>
-            {inquiry.model ? <p><strong>Machine / model:</strong> {inquiry.model}</p> : null}
-            <p>{inquiry.message}</p>
-            <InquiryAttachments images={inquiry.inquiry_images} />
-          </article>
-        ))}
+
+            <span className={`account-inquiry-status status-${(inquiry.status || "Pending").toLowerCase()}`}>
+              {inquiry.status || "Pending"}
+            </span>
+          </div>
+
+          <p>{inquiry.message}</p>
+
+          <InquiryAttachments images={inquiry.inquiry_images} />
+        </article>
+      ))}
+
       </div>
     </AccountPanel>
   );
