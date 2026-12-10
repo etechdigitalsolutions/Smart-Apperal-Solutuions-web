@@ -1,17 +1,68 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import config from "@/config";
+import { ApiError } from "@/lib/api/client";
+import { useAuth } from "@/hooks/useAuth";
+import { submitServiceInquiry } from "@/services/inquiryService";
 
 export default function ContactPage() {
-  const [status, setStatus] = useState<"success" | "error" | null>(null);
+  const { user, isHydrated } = useAuth();
+  const [submissionError, setSubmissionError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const referenceRef = useRef<string | null>(null);
+  const customerSignedIn = isHydrated && user?.role === "customer";
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function createReference(): string {
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const random = crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    return `INQ-${date}-${random}`;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("error");
+    if (isSubmitting) return;
+    setSubmissionError("");
+    setSuccessMessage("");
+    if (!customerSignedIn) {
+      setSubmissionError("Sign in with a customer account before sending an enquiry.");
+      return;
+    }
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    if (!referenceRef.current) referenceRef.current = createReference();
+    setIsSubmitting(true);
+    try {
+      await submitServiceInquiry({
+        reference: referenceRef.current,
+        name: String(fields.get("name") ?? "").trim(),
+        email: String(fields.get("email") ?? "").trim(),
+        phone: String(fields.get("phone") ?? "").trim(),
+        model: "",
+        message: String(fields.get("message") ?? "").trim(),
+        images: [],
+      });
+      form.reset();
+      referenceRef.current = null;
+      setSuccessMessage("Your enquiry has been sent. Our team will contact you soon.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setSubmissionError("Your sign-in has expired. Sign in again, then retry your enquiry.");
+      } else if (error instanceof ApiError && error.status === 403) {
+        setSubmissionError("A customer account is required to send an enquiry.");
+      } else {
+        setSubmissionError(
+          error instanceof Error ? error.message : "Unable to send your enquiry. Please try again.",
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -32,23 +83,35 @@ export default function ContactPage() {
 
         <div className="contact-layout">
           <form className="page-card contact-form" onSubmit={handleSubmit}>
+            {!isHydrated ? <p role="status">Checking your sign-in...</p> : null}
+            {isHydrated && !customerSignedIn ? (
+              <div className="form-feedback form-error" role="status">
+                <p>Sign in with a customer account to send an enquiry. Guest submissions are not enabled.</p>
+                <Link className="btn btn-small-outline" href="/login?returnTo=%2Fcontact">
+                  Sign in
+                </Link>
+              </div>
+            ) : null}
             <div className="form-grid">
               <label>
                 Name
-                <input required placeholder="Your name" />
+                <input required name="name" placeholder="Your name" autoComplete="name" maxLength={120} />
               </label>
 
               <label>
                 Phone
-                <input required type="tel" placeholder="07x xxx xxxx" />
+                <input required name="phone" type="tel" placeholder="07x xxx xxxx" autoComplete="tel" maxLength={32} />
               </label>
 
               <label className="form-span-two">
                 Email
                 <input
+                  name="email"
                   type="email"
                   required
                   placeholder="you@example.com"
+                  autoComplete="email"
+                  maxLength={254}
                 />
               </label>
 
@@ -56,25 +119,20 @@ export default function ContactPage() {
                 How can we help?
                 <textarea
                   required
+                  name="message"
                   placeholder="Machine, spare part, service or quotation question"
+                  minLength={10}
+                  maxLength={5000}
                 />
               </label>
             </div>
 
-            <button
-              className="btn btn-primary"
-              type="submit"
-            >
-              Send enquiry
+            <button className="btn btn-primary" type="submit" disabled={!customerSignedIn || isSubmitting}>
+              {isSubmitting ? "Sending enquiry..." : "Send enquiry"}
             </button>
 
-            {status === "error" && (
-              <div className="form-feedback form-error" role="alert">
-                Inquiry submission is unavailable because no backend endpoint
-                is implemented. Please contact our team using the details
-                beside this form.
-              </div>
-            )}
+            {submissionError ? <div className="form-feedback form-error" role="alert">{submissionError}</div> : null}
+            {successMessage ? <div className="form-feedback form-success" role="status">{successMessage}</div> : null}
           </form>
 
           <aside className="page-card contact-aside">
