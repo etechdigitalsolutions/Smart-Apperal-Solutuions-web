@@ -10,12 +10,16 @@ import { fetchProducts } from "@/lib/api/catalog";
 import { formatCurrency } from "@/lib/utils/helpers";
 import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
+import { customerService } from "@/services/customerService";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { wishlist } = useWishlist();
   const [products, setProducts] = useState<Product[]>([]);
   const [productError, setProductError] = useState("");
+  const [orders, setOrders] = useState<Record<string, unknown>[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState("");
   useEffect(() => {
     let active = true;
     fetchProducts()
@@ -24,7 +28,58 @@ export default function DashboardPage() {
     return () => { active = false; };
   }, []);
   const savedProducts = products.filter((product) => wishlist.includes(product.id));
+  const getOrderStatus = (order: Record<string, unknown>) =>
+  String(order.status ?? "Pending");
+
+const formatOrderStatus = (status: string) =>
+  status.replace(/[_-]/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+
+const activeOrders = orders.filter((order) => {
+  const status = getOrderStatus(order).toLowerCase().replace(/[_\s-]+/g, " ");
+
+  return !["completed", "delivered", "cancelled", "canceled", "rejected"].includes(status);
+});
+
+const recentOrders = [...orders]
+  .sort(
+    (a, b) =>
+      new Date(String(b.created_at ?? 0)).getTime() -
+      new Date(String(a.created_at ?? 0)).getTime(),
+  )
+  .slice(0, 3);
   const firstName = user?.name.split(" ")[0] ?? "there";
+
+  useEffect(() => {
+  let active = true;
+
+  customerService
+    .getOrders()
+    .then((result) => {
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error(result.message || "Unable to load your orders.");
+      }
+
+      if (active) {
+        setOrders(result.data);
+      }
+    })
+    .catch((loadError: unknown) => {
+      if (active) {
+        setOrdersError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Unable to load your orders.",
+        );
+      }
+    })
+    .finally(() => {
+      if (active) setOrdersLoading(false);
+    });
+
+  return () => {
+    active = false;
+  };
+}, []);
 
   return (
     <AccountPanel
@@ -47,9 +102,15 @@ export default function DashboardPage() {
           <span className="stat-icon blue" aria-hidden>
             <Package size={19} />
           </span>
-          <strong>—</strong>
+          <strong>{ordersLoading ? "—" : ordersError ? "—" : activeOrders.length}</strong>
           <span>Active orders</span>
-          <small>Order history is unavailable</small>
+          <small>
+            {ordersError
+              ? "Unable to load orders"
+              : ordersLoading
+                ? "Loading orders..."
+                : `${activeOrders.length} currently active`}
+          </small>
         </div>
         <div className="account-stat-card">
           <span className="stat-icon pink" aria-hidden>
@@ -80,10 +141,60 @@ export default function DashboardPage() {
               View all <ArrowUpRight size={15} aria-hidden />
             </Link>
           </div>
+          {ordersLoading ? (
+          <div className="compact-empty" role="status">
+            <p>Loading your recent orders...</p>
+          </div>
+        ) : ordersError ? (
+          <div className="compact-empty" role="alert">
+            <Package size={22} aria-hidden />
+            <p>We couldn't load your recent orders. Please try again later.</p>
+          </div>
+        ) : recentOrders.length > 0 ? (
+          <div className="mini-product-list">
+            {recentOrders.map((order) => {
+              const id = String(
+                order.website_order_id ?? order.order_id ?? order.id ?? "",
+              );
+
+              const reference = String(
+                order.order_reference ?? order.reference ?? id,
+              );
+
+              const status = getOrderStatus(order);
+
+              return (
+                <Link
+                  href={`/account/orders/${encodeURIComponent(id)}`}
+                  key={id}
+                >
+                  <span className="stat-icon blue">
+                    <Package size={19} />
+                  </span>
+
+                  <span>
+                    <strong>Order #{reference}</strong>
+                    <small>
+                      {order.created_at
+                        ? new Date(String(order.created_at)).toLocaleDateString()
+                        : "Date unavailable"}
+                      {" · "}
+                      {formatOrderStatus(status)}
+                    </small>
+                  </span>
+
+                  <ArrowUpRight size={15} aria-hidden />
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
           <div className="compact-empty" role="status">
             <Package size={22} aria-hidden />
-            <p>The backend does not provide customer order history or delivery status.</p>
+            <p>You haven't placed any orders yet.</p>
+            <Link href="/products">Browse products</Link>
           </div>
+        )}
         </section>
 
         <section className="account-card">
