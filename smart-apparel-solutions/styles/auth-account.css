@@ -2043,6 +2043,51 @@
   box-shadow: none;
 }
 
+.order-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.order-card-main h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.order-card-top {
+  justify-content: flex-start;
+}
+
+.order-total {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.order-total .order-view-button {
+  width: auto;
+  min-width: 110px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .order-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .order-card-main {
+    flex: 1 1 calc(100% - 4rem);
+  }
+
+  .order-total {
+    width: 100%;
+    margin-left: 3.6rem;
+    justify-items: start;
+  }
+}
+
 .profile-photo-controls {
   position: static;
   display: flex;
