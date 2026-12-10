@@ -172,15 +172,23 @@ export default function ProfilePage() {
       description="Keep your contact details current for faster quotations and delivery updates."
     >
       <form className="account-card account-form" onSubmit={save}>
-        <div className="profile-hero">
+        
+      <div className="profile-hero">
+        <div className="profile-photo-section">
           <div className="profile-avatar-wrap">
-            <div className="account-avatar large" aria-hidden>
+            <div className="account-avatar large profile-avatar-preview">
               {avatarPreview || avatar ? (
-                <ManagedImage src={avatarPreview || avatar} alt="" width={96} height={96} />
+                <ManagedImage
+                  src={avatarPreview || avatar}
+                  alt="Profile photo"
+                  width={96}
+                  height={96}
+                />
               ) : (
                 <UserRound size={25} />
               )}
             </div>
+
             <label className="profile-avatar-action" title="Change photo">
               <Camera size={14} aria-hidden />
               <span className="sr-only">Upload profile photo</span>
@@ -188,28 +196,63 @@ export default function ProfilePage() {
                 type="file"
                 accept="image/*"
                 disabled={isSavingAvatar}
-                onChange={(event) => onAvatarChange(event.target.files?.[0] ?? null)}
+                onChange={(event) =>
+                  onAvatarChange(event.target.files?.[0] ?? null)
+                }
               />
             </label>
-            <small>Choose a photo and save it to your account.</small>
-            {avatarFile ? (
-              <button type="button" className="btn btn-small-outline" onClick={() => void saveAvatar()} disabled={isSavingAvatar}>
-                {isSavingAvatar ? "Saving photo..." : "Save photo"}
-              </button>
-            ) : null}
-            {avatarError ? <p className="form-error-text" role="alert">{avatarError}</p> : null}
-            {avatarSuccess ? <p className="form-success-text" role="status">{avatarSuccess}</p> : null}
-            {avatarImageId || avatarFile ? (
-              <button type="button" className="profile-avatar-remove" onClick={() => void removeAvatar()} disabled={isSavingAvatar}>
-                {avatarFile && !avatarImageId ? "Cancel photo" : "Remove photo"}
-              </button>
-            ) : null}
           </div>
-          <div>
-            <h2>Personal information</h2>
-            <p>Your profile is loaded and saved securely to your customer account.</p>
+
+          <div className="profile-photo-controls">
+            <small>Choose a photo and save it to your account.</small>
+
+            {avatarFile ? (
+              <div className="profile-photo-buttons">
+                <button
+                  type="button"
+                  className="btn btn-small-outline"
+                  onClick={() => void saveAvatar()}
+                  disabled={isSavingAvatar}
+                >
+                  {isSavingAvatar ? "Saving photo..." : "Save photo"}
+                </button>
+
+                <button
+                  type="button"
+                  className="profile-avatar-remove"
+                  onClick={() => void removeAvatar()}
+                  disabled={isSavingAvatar}
+                >
+                  Cancel photo
+                </button>
+              </div>
+            ) : avatarImageId ? (
+              <button
+                type="button"
+                className="profile-avatar-remove"
+                onClick={() => void removeAvatar()}
+                disabled={isSavingAvatar}
+              >
+                Remove photo
+              </button>
+            ) : null}
+
+            {avatarError ? (
+              <p className="form-error-text" role="alert">{avatarError}</p>
+            ) : null}
+
+            {avatarSuccess ? (
+              <p className="form-success-text" role="status">{avatarSuccess}</p>
+            ) : null}
           </div>
         </div>
+
+        <div className="profile-information-heading">
+          <h2>Personal information</h2>
+          <p>Your profile is loaded and saved securely to your customer account.</p>
+        </div>
+      </div>
+
 
         <div className="account-form-grid">
           <label htmlFor="profile-name">
