@@ -1944,3 +1944,74 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+
+
+.account-inquiry-card {
+  padding: 1.4rem;
+}
+
+.account-inquiry-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.account-inquiry-title {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.account-inquiry-title .eyebrow {
+  margin: 0;
+}
+
+.account-inquiry-title h2 {
+  margin: 0.2rem 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.account-inquiry-reference {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.account-inquiry-title > small:last-child {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.account-inquiry-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #fff4d4;
+  color: #8a5a00;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.account-inquiry-status.status-completed {
+  background: #e9f9f2;
+  color: #0a8f5c;
+}
+
+.account-inquiry-status.status-rejected,
+.account-inquiry-status.status-cancelled {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+@media (max-width: 480px) {
+  .account-inquiry-header {
+    flex-direction: column;
+  }
+}
