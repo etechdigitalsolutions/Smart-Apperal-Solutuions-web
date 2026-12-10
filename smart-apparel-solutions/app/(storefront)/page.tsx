@@ -311,7 +311,7 @@ export default function HomePage() {
           <div className="section-intro"><div><p className="eyebrow">The right tools, together</p><h2>Build your line</h2></div><p>From first stitch to final press, explore the equipment families that make a complete workshop.</p></div>
           <div className="collection-grid">
             {collections.map((category) => {
-              return <Link href={`/categories/${category.slug}`} key={category.slug} className="collection-card"><ManagedImage src={category.image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" /><div><p>{category.description}</p><h3>{category.name}</h3><span className="text-link">View collection ↗</span></div></Link>;
+              return <Link href={`/products?category=${category.slug}`} key={category.slug} className="collection-card"><ManagedImage src={category.image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" /><div><p>{category.description}</p><h3>{category.name}</h3><span className="text-link">View collection ↗</span></div></Link>;
             })}
           </div>
           {catalogError ? <p className="form-error-text" role="alert">Live catalogue data is unavailable: {catalogError}</p> : null}
