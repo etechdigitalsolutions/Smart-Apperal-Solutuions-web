@@ -208,29 +208,6 @@ export default function HomePage() {
       {/* Product customization - What do you sew? */}
       <WhatDoYouSew />
 
-      <section className="section production-process-section">
-        <div className="container">
-          <div className="section-intro">
-            <div><p className="eyebrow">Production process</p><h2>What Are We Making?</h2></div>
-            <p>From prepared fabric to a finished product, our process keeps every production stage clear and controlled.</p>
-          </div>
-          <div className="production-timeline">
-            {[
-              { number: "01", title: "Cutting and Preparation", icon: Scissors },
-              { number: "02", title: "Embroidery and Detail", icon: Flower2 },
-              { number: "03", title: "Sewing and Construction", icon: Shirt },
-              { number: "04", title: "Finishing and Pressing", icon: Sparkles },
-            ].map(({ number, title, icon: Icon }) => (
-              <article className="production-step" key={title}>
-                <span className="production-number">{number}</span>
-                <span className="production-icon"><Icon size={25} /></span>
-                <h3>{title}</h3>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="section home-section home-dashboard-section">
         <div className="container">
 
