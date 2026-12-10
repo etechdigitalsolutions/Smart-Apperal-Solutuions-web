@@ -24,28 +24,28 @@ import PromotionalBanner from "@/components/storefront/home/PromotionalBanner";
 
 const applications = [
   {
-    title: "Sewing & Construction",
-    copy: "Single needle, overlock and interlock systems.",
-    tag: "sewing-machines",
-    icon: Shirt,
-  },
-  {
     title: "Cutting & Preparation",
     copy: "Tools that keep every cut accurate and efficient.",
     tag: "cutting",
     icon: Scissors,
   },
   {
-    title: "Finishing & Pressing",
-    copy: "A polished finish for every production line.",
-    tag: "ironing-finishing",
-    icon: Sparkles,
+    title: "Sewing & Construction",
+    copy: "Single needle, overlock and interlock systems.",
+    tag: "sewing-machines",
+    icon: Shirt,
   },
   {
     title: "Embroidery & Detail",
     copy: "Bring precision and personality to every piece.",
     tag: "embroidery",
     icon: Flower2,
+  },
+  {
+    title: "Finishing & Pressing",
+    copy: "A polished finish for every production line.",
+    tag: "ironing-finishing",
+    icon: Sparkles,
   },
 ];
 
