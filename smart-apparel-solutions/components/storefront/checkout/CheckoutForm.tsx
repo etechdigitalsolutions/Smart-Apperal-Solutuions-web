@@ -45,6 +45,8 @@ interface CheckoutFormProps {
   onSubmit: (data: CheckoutFormData) => void;
   isSubmitting?: boolean;
   customerEmail: string;
+  delivery: DeliveryMethod;
+  onDeliveryChange: (delivery: DeliveryMethod) => void;
 }
 
 /* ------------------------------------------------------------------ */
@@ -179,12 +181,14 @@ export default function CheckoutForm({
   onSubmit,
   isSubmitting = false,
   customerEmail,
+  delivery,
+  onDeliveryChange,
 }: CheckoutFormProps) {
   const { items } = useCart();
 
   const [website, setWebsite] = useState(""); // honeypot
 
-  const [delivery, setDeliveryState] = useState<DeliveryMethod>("ship");
+  //const [delivery, setDeliveryState] = useState<DeliveryMethod>("ship");
 
   const [address, setAddress] = useState<AddressData>(EMPTY_ADDRESS); // shipping (or billing when pickup)
   const [billing, setBilling] = useState<AddressData>(EMPTY_ADDRESS); // only used if "same as shipping" is off
@@ -206,8 +210,8 @@ export default function CheckoutForm({
   ];
 
   function setDelivery(next: DeliveryMethod) {
-    setDeliveryState(next);
-    // keep the cash option in sync with the delivery method
+    onDeliveryChange(next);
+
     setPayment((p) =>
       p === "Cash on delivery" || p === "Cash on pickup"
         ? next === "pickup"

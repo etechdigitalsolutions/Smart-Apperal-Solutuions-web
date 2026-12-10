@@ -4,8 +4,15 @@
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 import ManagedImage from "@/components/ui/ManagedImage";
+import type { DeliveryMethod } from "@/components/storefront/checkout/CheckoutForm";
 
-export default function CheckoutSummary() {
+interface CheckoutSummaryProps {
+  delivery: DeliveryMethod;
+}
+
+export default function CheckoutSummary({
+  delivery,
+}: CheckoutSummaryProps) {
   const { items, itemCount, subtotal } = useCart();
 
   const savings = items.reduce((sum, item) => {
@@ -75,10 +82,11 @@ export default function CheckoutSummary() {
         </div>
 
         <div className="co-row co-row-muted">
-          <span>Shipping</span>
-          <span>Confirmed by our sales team</span>
+          <span>{delivery === "pickup" ? "Pickup" : "Shipping"}</span>
+          <span>
+            {delivery === "pickup" ? "FREE" : "Confirmed by our sales team"}
+          </span>
         </div>
-
         <div className="co-row co-row-total">
           <strong>Total</strong>
           <strong>{formatCurrency(subtotal)}</strong>
