@@ -10187,3 +10187,15 @@ body .auth-field-input {
 }
 
 
+.co-order-reference {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.co-order-reference strong {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
