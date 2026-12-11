@@ -10199,3 +10199,455 @@ body .auth-field-input {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+
+
+/* =========================================
+   ABOUT US PAGE
+========================================= */
+
+.about-page {
+  padding-block: 3.5rem 5rem;
+}
+
+/* Scroll reveal */
+
+.about-page [data-about-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 650ms ease,
+    transform 650ms ease;
+}
+
+.about-page [data-about-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hero */
+
+.about-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 3rem;
+  margin-bottom: 6rem;
+}
+
+.about-hero-copy {
+  max-width: 620px;
+}
+
+.about-hero-copy h1 {
+  max-width: 600px;
+  margin-block: 0.65rem 1.25rem;
+  font-size: clamp(2.3rem, 4.2vw, 3.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.about-hero-lede {
+  margin-bottom: 0.85rem;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.about-hero-support {
+  margin-bottom: 1.6rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
+}
+
+.about-hero-cta {
+  display: inline-flex;
+  width: fit-content;
+  gap: 0.75rem;
+}
+
+.about-hero-image {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-surface-2);
+  box-shadow: var(--shadow-lg);
+}
+
+.about-hero-image img {
+  object-fit: cover;
+  object-position: left center;
+  transition: transform 650ms ease;
+}
+
+.about-hero-image:hover img {
+  transform: scale(1.035);
+}
+
+.about-image-caption {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(11, 31, 58, 0.78);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+/* Shared section heading */
+
+.about-section-heading {
+  max-width: 700px;
+  margin-bottom: 2rem;
+}
+
+.about-section-heading h2,
+.about-offer-section h2 {
+  margin-block: 0.4rem 0.8rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.about-section-heading > p:last-child {
+  max-width: 600px;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+/* Company story */
+
+.about-story {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 3rem;
+  padding-block: 3rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-story-copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.about-story-copy p,
+.about-offer-copy p {
+  font-size: 0.96rem;
+  line-height: 1.85;
+}
+
+/* Mission and vision */
+
+.about-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-block: 2rem 6rem;
+}
+
+.about-purpose-card {
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-purpose-label {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.about-purpose-card h2 {
+  max-width: 400px;
+  margin-bottom: 0.85rem;
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  line-height: 1.25;
+}
+
+.about-purpose-card p {
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.about-purpose-card-dark {
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+}
+
+.about-purpose-card-dark h2 {
+  color: #fff;
+}
+
+.about-purpose-card-dark p {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.about-purpose-card-dark .about-purpose-label {
+  color: #a9c8ff;
+}
+
+/* Values */
+
+.about-values-section {
+  margin-bottom: 6rem;
+}
+
+.about-page .about-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.about-value-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    border-color 250ms ease;
+}
+
+.about-value-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.about-value-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.7rem;
+}
+
+.about-value-card .service-number {
+  color: var(--color-accent);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+}
+
+.about-value-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 13px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.about-value-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-value-card h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.about-value-card p {
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+/* What we offer */
+
+.about-offer-section {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 3rem;
+  padding-block: 3rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-offer-copy {
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* Statistics */
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 2rem 5rem;
+  padding: 2rem;
+  border-radius: 20px;
+  background: var(--color-surface-2);
+}
+
+.about-stat {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.about-stat strong {
+  color: var(--color-accent);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  line-height: 1.1;
+  font-weight: 850;
+}
+
+.about-stat span {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Contact CTA */
+
+.about-page .about-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 0;
+  padding: 2.2rem;
+  border-radius: 20px;
+}
+
+.about-contact h2 {
+  max-width: 620px;
+  margin-block: 0.35rem 0.75rem;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.25;
+}
+
+.about-contact-details {
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.about-page .about-contact-cta {
+  flex: 0 0 auto;
+  width: fit-content;
+  white-space: nowrap;
+  gap: 0.65rem;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .about-hero {
+    grid-template-columns: 1fr 0.9fr;
+    gap: 1.75rem;
+  }
+
+  .about-story,
+  .about-offer-section {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .about-page .about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .about-page {
+    padding-block: 2rem 3.5rem;
+  }
+
+  .about-hero {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .about-hero-copy h1 {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+
+  .about-hero-image {
+    min-height: 260px;
+  }
+
+  .about-story {
+    padding-block: 2rem;
+  }
+
+  .about-purpose-grid {
+    grid-template-columns: 1fr;
+    margin-bottom: 3.5rem;
+  }
+
+  .about-purpose-card {
+    padding: 1.5rem;
+  }
+
+  .about-values-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .about-page .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-value-card {
+    padding: 1.35rem;
+  }
+
+  .about-offer-section {
+    padding-block: 2rem;
+  }
+
+  .about-stats {
+    gap: 1.5rem 0.75rem;
+    padding: 1.5rem 0.75rem;
+    margin-bottom: 3rem;
+  }
+
+  .about-stat span {
+    font-size: 0.72rem;
+  }
+
+  .about-page .about-contact {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page [data-about-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .about-value-card,
+  .about-hero-image img {
+    transition: none;
+  }
+}
