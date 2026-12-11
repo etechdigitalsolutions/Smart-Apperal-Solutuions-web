@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import config from "@/config";
 import { navigation } from "@/data/navigation";
@@ -36,18 +36,27 @@ export default function Header() {
   const searchRef = useRef<HTMLDivElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const routeKey = `${pathname}?${searchParams.toString()}`;
   useEffect(() => {
-  // Close all navigation menus after navigating to another page.
-  const frame = window.requestAnimationFrame(() => {
-    setOpenNav(null);
-    setAllCategoriesOpen(false);
-    setMobileOpen(false);
-    setMobileCategoryOpen(null);
-    setExpandedMobile(null);
-    setSearchOpen(false);
-  });
-  return () => window.cancelAnimationFrame(frame);
-}, [pathname]);
+    const frame = window.requestAnimationFrame(() => {
+      // Reset scroll position when navigating between pages or categories.
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = "";
+
+      // Close navigation menus after navigating.
+      setOpenNav(null);
+      setAllCategoriesOpen(false);
+      setMobileOpen(false);
+      setMobileCategoryOpen(null);
+      setExpandedMobile(null);
+      setSearchOpen(false);
+      setIsHidden(false);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [routeKey]);
   const reducedMotion = useReducedMotion();
   const isNavItemActive = (slug: string) => {
     if (slug === "equipment") return pathname === "/products";
