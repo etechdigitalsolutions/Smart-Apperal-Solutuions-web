@@ -124,9 +124,9 @@ const recentOrders = [...orders]
           <span className="stat-icon green" aria-hidden>
             <UserRound size={19} />
           </span>
-          <strong>—</strong>
-          <span>Profile complete</span>
-          <small>Profile data is unavailable</small>
+          <strong>Active</strong>
+          <span>Account status</span>
+          <small>Verified customer account</small>
         </div>
       </div>
 
