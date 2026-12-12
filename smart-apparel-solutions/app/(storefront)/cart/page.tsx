@@ -6,9 +6,16 @@ import Link from "next/link";
 import CartItem from "@/components/storefront/cart/CartItem";
 import CartSummary from "@/components/storefront/cart/CartSummary";
 import { useCart } from "@/hooks/useCart";
+import { useToast } from "@/context/ToastContext";
 
 export default function CartPage() {
   const { items, clearCart } = useCart();
+  const { showToast } = useToast();
+
+  const handleClearCart = () => {
+    clearCart();
+    showToast("Cart cleared successfully", "error");
+  };
 
   if (items.length === 0) {
     return (
@@ -44,7 +51,11 @@ export default function CartPage() {
             />
           ))}
 
-          <button type="button" className="cart-clear" onClick={clearCart}>
+          <button
+            type="button"
+            className="cart-clear"
+            onClick={handleClearCart}
+          >
             Clear cart
           </button>
         </section>

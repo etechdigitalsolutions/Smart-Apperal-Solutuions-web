@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Plus, Tag } from "lucide-react";
+import { useToast } from "@/context/ToastContext";
 
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -16,6 +17,7 @@ import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const { showToast } = useToast();
   const mediaImage = product.images[0] || "/images/logo/smart-apperal-logo.png";
   const isUnavailable =
    product.stockStatus === "out_of_stock" ||
@@ -154,6 +156,7 @@ export default function ProductCard({ product }: { product: Product }) {
               onClick={() => {
                 if (!isUnavailable) {
                   addItem({ productId: product.id, product, quantity: 1 });
+                  showToast("Item added to cart", "success");
                 }
               }}
               >

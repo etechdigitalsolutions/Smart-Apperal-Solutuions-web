@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { customerService } from "@/services/customerService";
+import { useToast } from "@/context/ToastContext";
 
 interface WishlistContextType {
   wishlist: string[];
@@ -36,6 +37,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const { user, isHydrated } = useAuth();
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -149,16 +151,28 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const update = useCallback(
     (id: string, shouldAdd: boolean) => {
       setError("");
-      void save(id, shouldAdd).catch((saveError: unknown) => {
-        const message =
-          saveError instanceof Error
-            ? saveError.message
-            : "Unable to update your wishlist.";
-        setError(message);
-        console.error(message);
-      });
+
+      void save(id, shouldAdd)
+        .then(() => {
+          showToast(
+            shouldAdd
+              ? "Item added to your wishlist"
+              : "Item removed from your wishlist",
+            shouldAdd ? "success" : "error",
+          );
+        })
+        .catch((saveError: unknown) => {
+          const message =
+            saveError instanceof Error
+              ? saveError.message
+              : "Unable to update your wishlist.";
+
+          setError(message);
+          showToast(message, "error");
+          console.error(message);
+        });
     },
-    [save],
+    [save, showToast],
   );
 
   const toggle = useCallback(
