@@ -9,6 +9,7 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/context/LanguageContext";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import { ToastProvider } from "@/context/ToastContext";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -44,12 +45,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${inter.variable} ${notoSansSinhala.variable}`}>
         <LanguageProvider>
           <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                {children}
-                <MobileBottomNav />
-              </WishlistProvider>
-            </CartProvider>
+            <ToastProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  {children}
+                  <MobileBottomNav />
+                </WishlistProvider>
+              </CartProvider>
+            </ToastProvider>
           </AuthProvider>
         </LanguageProvider>
       </body>

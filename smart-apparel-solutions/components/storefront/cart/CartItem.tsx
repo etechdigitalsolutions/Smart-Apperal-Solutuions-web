@@ -7,6 +7,7 @@ import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 import type { CartItem as CartItemType } from "@/types";
 import ManagedImage from "@/components/ui/ManagedImage";
+import { useToast } from "@/context/ToastContext";
 
 interface CartItemProps {
   item: CartItemType;
@@ -14,6 +15,7 @@ interface CartItemProps {
 
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeItem } = useCart();
+  const { showToast } = useToast();
   const { product } = item;
 
   const lineTotal = product.price * item.quantity;
@@ -29,6 +31,11 @@ export default function CartItem({ item }: CartItemProps) {
     if (atMax) return;
     updateQuantity(item.productId, item.quantity + 1, item.size, item.color);
   };
+
+  const handleRemove = () => {
+  removeItem(item.productId, item.size, item.color);
+  showToast("Item removed from cart", "error");
+};
 
   return (
     <article className="cart-item">
@@ -90,7 +97,7 @@ export default function CartItem({ item }: CartItemProps) {
           <button
             type="button"
             className="cart-item-remove"
-            onClick={() => removeItem(item.productId, item.size, item.color)}
+            onClick={handleRemove}
             aria-label={`Remove ${product.name} from cart`}
           >
             <Trash2 size={19} aria-hidden="true" />
