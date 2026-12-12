@@ -1157,9 +1157,23 @@
 .activity-mark {
   display: grid;
   place-items: center;
+  flex: 0 0 2.2rem;
   width: 2.2rem;
+  min-width: 2.2rem;
   height: 2.2rem;
+  min-height: 2.2rem;
   border-radius: 9px;
+  box-sizing: border-box;
+}
+.activity-list > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.activity-list > div > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .activity-mark.processing {
@@ -2572,3 +2586,29 @@
   }
 }
 
+
+
+/* Fix Recent Orders icon container */
+
+.mini-product-list > a > .stat-icon.blue {
+  display: grid;
+  place-items: center;
+
+  width: 2.2rem !important;
+  min-width: 2.2rem !important;
+  max-width: 2.2rem !important;
+
+  height: 2.2rem;
+  min-height: 2.2rem;
+
+  flex: 0 0 2.2rem !important;
+  aspect-ratio: 1 / 1;
+
+  box-sizing: border-box;
+  border-radius: 9px;
+}
+
+.mini-product-list > a > span:not(.stat-icon) {
+  flex: 1;
+  min-width: 0;
+}
