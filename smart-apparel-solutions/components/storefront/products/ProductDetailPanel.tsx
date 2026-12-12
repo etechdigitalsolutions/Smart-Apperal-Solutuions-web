@@ -21,7 +21,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const { user } = useAuth();
   const { wishlist, toggle } = useWishlist();
   const router = useRouter();
-  const isOutOfStock = product.stockStatus === "out_of_stock";
+  const isOutOfStock = product.stockStatus !== "in_stock" || product.stock <= 0;
   const isWishlisted = wishlist.includes(product.id);
   const activeImage = selectedImage?.productId === product.id
     ? selectedImage.src
@@ -72,7 +72,15 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
               </a>
             </div>
 
-            <div className="product-stock"><span className={`stock-dot ${product.stockStatus}`} />{product.stockStatus === "in_stock" ? `${product.stock} ready to dispatch` : product.stockStatus === "pre_order" ? "Available for pre-order" : "Currently unavailable"}</div>
+            <div className={`product-stock ${product.stockStatus}`}>
+              <span className={`stock-dot ${product.stockStatus}`} />
+
+              {product.stockStatus === "in_stock"
+                ? `In stock · ${product.stock} available`
+                : product.stockStatus === "pre_order"
+                  ? "Available for pre-order"
+                  : "Currently unavailable"}
+            </div>
             <div className="quantity-control"><span>Quantity</span><div><button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button><strong>{quantity}</strong><button type="button" onClick={() => setQuantity(Math.min(Math.max(product.stock, 1), quantity + 1))}>+</button></div></div>
             <div className="buy-actions"><button type="button" className="btn btn-primary" disabled={isOutOfStock} onClick={() => addItem({ productId: product.id, product, quantity })}>{isOutOfStock ? "Unavailable" : "Add to quotation cart"}</button><a className="btn btn-secondary whatsapp-action" href={`https://wa.me/94712061850?text=${encodeURIComponent(`I need a quotation for ${product.name}`)}`}><Image src="/images/social/whatsapp.png" alt="" width={18} height={18} /> Ask on WhatsApp</a></div>
             <div className="detail-trust"><span>✓ Island-wide delivery</span><span>✓ Genuine parts support</span><span>✓ Technician guidance</span></div>

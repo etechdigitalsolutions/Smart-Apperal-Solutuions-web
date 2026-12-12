@@ -143,7 +143,7 @@ export default function ProductCard({ product }: { product: Product }) {
         ) : (
           <div className="product-stock is-in_stock">
             <span className="stock-dot" aria-hidden="true" />
-            In stock
+            In stock · {product.stock} available
           </div>
         )}
 
