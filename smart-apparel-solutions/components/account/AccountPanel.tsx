@@ -79,8 +79,7 @@ export default function AccountPanel({ title, description, children }: AccountPa
     <main className="account-shell">
       <div className="account-layout container">
         <aside className="account-sidebar">
-          <Link href="/" className="account-brand">
-            <span>SAS</span>
+          <Link href="/account" className="account-brand">
             <strong>My account</strong>
           </Link>
 
