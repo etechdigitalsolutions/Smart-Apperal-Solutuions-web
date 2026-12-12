@@ -3459,8 +3459,10 @@ label {
 }
 
 .home-hero-image img {
-  object-fit: cover;
-  filter: saturate(.75);
+  object-fit: contain;
+  object-position: center;
+  padding: 1.5rem;
+  filter: none;
 }
 
 .home-hero-image .hero-slide-image {
@@ -10198,6 +10200,22 @@ body .auth-field-input {
 .co-order-reference strong {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+
+/* Fit logo images in the last two application cards */
+.application-card:nth-child(3) .application-image,
+.application-card:nth-child(4) .application-image {
+  object-fit: contain;
+  object-position: center;
+  padding: 1rem;
+  transform: none;
+}
+
+/* Prevent the logo from zooming and getting cropped on hover */
+.application-card:nth-child(3):hover .application-image,
+.application-card:nth-child(4):hover .application-image {
+  transform: none;
 }
 
 
