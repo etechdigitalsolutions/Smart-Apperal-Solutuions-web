@@ -1,20 +1,120 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Package,
+  MapPin,
+  CreditCard,
+  Truck,
+  CalendarDays,
+} from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 
+type OrderItem = {
+  website_order_item_id?: string;
+  item_name?: string;
+  sku?: string;
+  quantity?: number;
+  unit_price?: number;
+  line_total?: number;
+  image_url?: string;
+};
+
+type OrderAddress = {
+  full_name?: string;
+  phone?: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+};
+
+type OrderRecord = {
+  website_order_id?: string;
+  order_number?: string;
+  reference?: string;
+  status?: string;
+  currency?: string;
+  subtotal?: number;
+  discount?: number;
+  tax?: number;
+  total?: number;
+  shipping_address?: OrderAddress;
+  payment_method?: string;
+  payment_status?: string;
+  delivery_method?: string;
+  coupon_code?: string | null;
+  created_at?: string;
+  website_order_items?: OrderItem[];
+};
+
+type HistoryEntry = {
+  history_id?: string;
+  status?: string;
+  message?: string;
+  created_at?: string;
+};
+
+const money = (amount: unknown, currency = "LKR") =>
+  new Intl.NumberFormat("en-LK", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(Number(amount ?? 0));
+
+const formatDate = (value?: string) => {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Not available";
+
+  return new Intl.DateTimeFormat("en-LK", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Colombo",
+  }).format(date);
+};
+
+const formatLabel = (value?: string) => {
+  if (!value) return "Not available";
+
+  return value
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+};
+
+const statusDescriptions: Record<string, string> = {
+  pending: "Your order has been received and is awaiting processing.",
+  processing: "Your order is being prepared by our team.",
+  shipped: "Your order has been dispatched and is on its way.",
+  delivered: "Your order has been successfully delivered.",
+  completed: "Your order has been completed.",
+  cancelled: "This order has been cancelled.",
+};
+
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [order, setOrder] = useState<Record<string, unknown> | null>(null);
-  const [history, setHistory] = useState<Record<string, unknown>[]>([]);
+
+  const [order, setOrder] = useState<OrderRecord | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
+
     Promise.all([
       customerService.getOrderDetail(id),
       customerService.getOrderHistory(id),
@@ -23,14 +123,18 @@ export default function OrderDetailPage() {
         if (!orderResult.success || !Array.isArray(orderResult.data)) {
           throw new Error(orderResult.message || "Unable to load this order.");
         }
+
         if (!historyResult.success || !Array.isArray(historyResult.data)) {
           throw new Error(
-            historyResult.message || "Unable to load order tracking history.",
+            historyResult.message || "Unable to load tracking history.",
           );
         }
+
         if (active) {
-          setOrder(orderResult.data[0] ?? null);
-          setHistory(historyResult.data);
+          setOrder(
+            (orderResult.data[0] as OrderRecord | undefined) ?? null,
+          );
+          setHistory(historyResult.data as HistoryEntry[]);
         }
       })
       .catch((loadError: unknown) => {
@@ -45,78 +149,252 @@ export default function OrderDetailPage() {
       .finally(() => {
         if (active) setIsLoading(false);
       });
+
     return () => {
       active = false;
     };
   }, [id]);
 
-  const reference = order
-    ? String(order.order_reference ?? order.reference ?? id)
-    : id;
+  const currency = order?.currency || "LKR";
+  const address = order?.shipping_address;
+  const items = order?.website_order_items ?? [];
 
-  const displayReference =
-  reference.length > 12 ? `${reference.slice(0, 8)}…` : reference;
+  const reference =
+    order?.order_number || order?.reference || id;
 
-  const formatStatus = (status: unknown) => {
-    const value = String(status || "Pending").replace(/[_-]/g, " ");
-    return value.charAt(0).toUpperCase() + value.slice(1);
-  };
-
-  const statusClass = (status: unknown) =>
-    String(status || "pending").toLowerCase().replace(/[_\s]+/g, "-");
+  const status = String(order?.status || "pending").toLowerCase();
 
   return (
-  <AccountPanel
-    title="Order details"
-    description="View your order information and delivery progress."
-  >
-      {isLoading ? <p role="status">Loading order details...</p> : null}
-      {error ? (
+    <AccountPanel
+      title="Order details"
+      description="View your order information and delivery progress."
+    >
+      <Link
+        href="/account/orders"
+        className="order-back-link"
+      >
+        <ArrowLeft size={17} />
+        Back to My Orders
+      </Link>
+
+      {isLoading && (
+        <p role="status">Loading order details...</p>
+      )}
+
+      {error && (
         <p className="form-feedback form-error" role="alert">
           {error}
         </p>
-      ) : null}
-      {!isLoading && !error && !order ? (
-        <div className="empty-state" role="status">
+      )}
+
+      {!isLoading && !error && !order && (
+        <div className="empty-state">
           <h2>Order not found</h2>
-          <Link href="/account/orders">Back to order history</Link>
+          <Link href="/account/orders">Back to My Orders</Link>
         </div>
-      ) : null}
-      {order ? (
-        <section className="account-card order-details-card">
-          <div className="order-details-header">
-            <div className="order-reference">
-              <span>ORDER REFERENCE</span>
-              <strong>{reference}</strong>
+      )}
+
+      {order && (
+        <div className="order-detail-layout">
+
+          {/* Order summary */}
+          <section className="account-card order-details-card">
+            <div className="order-details-header">
+              <div>
+                <span className="order-section-label">
+                  ORDER REFERENCE
+                </span>
+                <h2>{reference}</h2>
+                <p>
+                  <CalendarDays size={15} />
+                  {formatDate(order.created_at)}
+                </p>
+              </div>
+
+              <span className={`status-pill ${status.replace(/[_\s]+/g, "-")}`}>
+                {formatLabel(status)}
+              </span>
             </div>
 
-            <span className={`status-pill ${statusClass(order.status)}`}>
-              {formatStatus(order.status)}
-            </span>
+            <div className="order-status-explanation">
+              <strong>Order status</strong>
+              <p>
+                {statusDescriptions[status] ||
+                  "Your order status has been updated. Check the tracking history for more information."}
+              </p>
+            </div>
+
+            {/* Ordered products */}
+            <div className="order-detail-section">
+              <h3>
+                <Package size={18} />
+                Ordered items ({items.length})
+              </h3>
+
+              {items.length ? (
+                <div className="order-items-list">
+                  {items.map((item, index) => (
+                    <div
+                      className="order-item"
+                      key={
+                        item.website_order_item_id ||
+                        `${item.sku}-${index}`
+                      }
+                    >
+                      <div className="order-item-image">
+                        {item.image_url ? (
+                          <img
+                            src={item.image_url}
+                            alt={item.item_name || "Product"}
+                          />
+                        ) : (
+                          <Package size={25} />
+                        )}
+                      </div>
+
+                      <div className="order-item-info">
+                        <strong>{item.item_name || "Product"}</strong>
+                        {item.sku && <small>SKU: {item.sku}</small>}
+                        <span>Quantity: {item.quantity ?? 0}</span>
+                      </div>
+
+                      <div className="order-item-price">
+                        <strong>
+                          {money(item.line_total, currency)}
+                        </strong>
+                        <small>
+                          {money(item.unit_price, currency)} each
+                        </small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>No product information available.</p>
+              )}
+            </div>
+
+            {/* Price breakdown */}
+            <div className="order-detail-section">
+              <h3>Price breakdown</h3>
+
+              <div className="order-price-row">
+                <span>Subtotal</span>
+                <strong>{money(order.subtotal, currency)}</strong>
+              </div>
+
+              <div className="order-price-row">
+                <span>Discount</span>
+                <strong>
+                  -{money(order.discount, currency)}
+                </strong>
+              </div>
+
+              {order.tax !== undefined && Number(order.tax) > 0 && (
+                <div className="order-price-row">
+                  <span>Tax</span>
+                  <strong>{money(order.tax, currency)}</strong>
+                </div>
+              )}
+
+              {order.coupon_code && (
+                <div className="order-coupon">
+                  Coupon applied: {order.coupon_code}
+                </div>
+              )}
+
+              <div className="order-price-total">
+                <span>Grand total</span>
+                <strong>{money(order.total, currency)}</strong>
+              </div>
+            </div>
+          </section>
+
+          {/* Delivery and payment */}
+          <div className="order-detail-sidebar">
+
+            <section className="account-card order-info-card">
+              <h3>
+                <Truck size={18} />
+                Delivery information
+              </h3>
+
+              <div className="order-info-row">
+                <span>Delivery method</span>
+                <strong>{formatLabel(order.delivery_method)}</strong>
+              </div>
+
+              {order.delivery_method === "delivery" && (
+                <div className="order-address">
+                  <MapPin size={17} />
+                  <div>
+                    <strong>{address?.full_name}</strong>
+                    <p>
+                      {[
+                        address?.line1,
+                        address?.line2,
+                        address?.city,
+                        address?.state,
+                        address?.postal_code,
+                        address?.country,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                    {address?.phone && (
+                      <p>Phone: {address.phone}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {order.delivery_method === "pickup" && (
+                <p>
+                  Store pickup selected. Please contact the store
+                  for pickup location and collection arrangements.
+                </p>
+              )}
+            </section>
+
+            <section className="account-card order-info-card">
+              <h3>
+                <CreditCard size={18} />
+                Payment information
+              </h3>
+
+              <div className="order-info-row">
+                <span>Payment method</span>
+                <strong>{formatLabel(order.payment_method)}</strong>
+              </div>
+
+              <div className="order-info-row">
+                <span>Payment status</span>
+                <strong className={`payment-status ${String(order.payment_status || "").toLowerCase()}`}>
+                  {formatLabel(order.payment_status)}
+                </strong>
+              </div>
+            </section>
           </div>
 
-          <div className="order-history-section">
+          {/* Tracking history */}
+          <section className="account-card order-history-section">
             <h3>Tracking history</h3>
 
-            {history.length > 0 ? (
+            {history.length ? (
               <ol className="order-history">
                 {history.map((entry, index) => (
                   <li
                     className="order-history-item"
-                    key={String(entry.history_id ?? `${entry.created_at}-${index}`)}
+                    key={entry.history_id || index}
                   >
                     <div className="order-history-content">
-                      <strong>{formatStatus(entry.status ?? "Update")}</strong>
+                      <strong>{formatLabel(entry.status)}</strong>
 
-                      {entry.message ? (
-                        <p>{String(entry.message)}</p>
-                      ) : null}
+                      {entry.message && <p>{entry.message}</p>}
 
-                      {entry.created_at ? (
-                        <time>
-                          {new Date(String(entry.created_at)).toLocaleString()}
-                        </time>
-                      ) : null}
+                      {entry.created_at && (
+                        <time>{formatDate(entry.created_at)}</time>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -124,9 +402,9 @@ export default function OrderDetailPage() {
             ) : (
               <p>No tracking updates have been added to this order.</p>
             )}
-          </div>
-        </section>
-      ) : null}
+          </section>
+        </div>
+      )}
     </AccountPanel>
   );
 }
