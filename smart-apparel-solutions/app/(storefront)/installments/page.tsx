@@ -55,7 +55,7 @@ export default function InstallmentsPage() {
         <section className="page-card installment-section" aria-labelledby="installment-examples">
           <div className="installment-section-heading">
             <div>
-              <h2 id="installment-examples">Example eligible products</h2>
+              <h2 id="installment-examples">Available on 3x Installments</h2>
               <p>We confirm Koko availability for your machine before you pay.</p>
             </div>
             <Link href="/products" className="link-arrow">
