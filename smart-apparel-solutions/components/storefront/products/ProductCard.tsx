@@ -29,8 +29,13 @@ export default function ProductCard({ product }: { product: Product }) {
   );
 
   const currentCartQuantity = cartItem?.quantity ?? 0;
-  const isMaxStockReached =
-    currentCartQuantity >= product.stock;
+
+  const remainingStock = Math.max(
+    0,
+    Number(product.stock) - currentCartQuantity
+  );
+
+  const isMaxStockReached = remainingStock === 0;
   const { wishlist, toggle } = useWishlist();
   const { user } = useAuth();
   const router = useRouter();
@@ -148,10 +153,15 @@ export default function ProductCard({ product }: { product: Product }) {
             <span className="stock-dot" aria-hidden="true" />
             Coming Soon
           </div>
-        ) : (
+        ) : remainingStock > 0 ? (
           <div className="product-stock is-in_stock">
             <span className="stock-dot" aria-hidden="true" />
-            In stock · {product.stock} available
+            In stock · {remainingStock} available
+          </div>
+        ) : (
+          <div className="product-stock is-unavailable">
+            <span className="stock-dot" aria-hidden="true" />
+            Out of stock
           </div>
         )}
 
