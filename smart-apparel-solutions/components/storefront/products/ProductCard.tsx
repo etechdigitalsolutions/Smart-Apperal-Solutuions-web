@@ -22,7 +22,15 @@ export default function ProductCard({ product }: { product: Product }) {
   const isUnavailable =
    product.stockStatus === "out_of_stock" ||
    product.stockStatus === "pre_order";
-  const { addItem } = useCart();
+  const { addItem, items } = useCart();
+
+  const cartItem = items.find(
+    (item) => item.productId === product.id
+  );
+
+  const currentCartQuantity = cartItem?.quantity ?? 0;
+  const isMaxStockReached =
+    currentCartQuantity >= product.stock;
   const { wishlist, toggle } = useWishlist();
   const { user } = useAuth();
   const router = useRouter();
@@ -152,16 +160,29 @@ export default function ProductCard({ product }: { product: Product }) {
             whileTap={{ scale: 0.97 }}
             type="button"
             className="btn btn-primary btn-small"
-              disabled={isUnavailable}
-              onClick={() => {
-                if (!isUnavailable) {
-                  addItem({ productId: product.id, product, quantity: 1 });
-                  showToast("Item added to cart", "success");
-                }
-              }}
-              >
-                {isUnavailable ? "Coming Soon" : <><Plus size={15} /> Add to cart</>}
-              </motion.button>
+            disabled={isUnavailable || isMaxStockReached}
+            onClick={() => {
+              if (isUnavailable || isMaxStockReached) return;
+
+              const added = addItem({
+                productId: product.id,
+                product,
+                quantity: 1,
+              });
+
+              if (added) {
+                showToast("Item added to cart", "success");
+              } else {
+                showToast("Maximum available stock reached", "error");
+              }
+            }}
+          >
+            {isUnavailable
+              ? "Coming Soon"
+              : isMaxStockReached
+                ? "Maximum stock reached"
+                : <><Plus size={15} /> Add to cart</>}
+          </motion.button>
           <Link href={`/products/${product.slug}`} className="btn btn-small-outline btn-small">
             Read more
           </Link>

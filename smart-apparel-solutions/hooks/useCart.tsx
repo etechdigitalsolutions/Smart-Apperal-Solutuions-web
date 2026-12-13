@@ -21,7 +21,7 @@ interface CartContextValue {
   itemCount: number;
   subtotal: number;
 
-  addItem: (item: CartItem) => void;
+  addItem: (item: CartItem) => boolean;
   removeItem: (
     productId: string,
     size?: string,
@@ -102,18 +102,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotal,
 
       addItem: (item) => {
-        if (
-          !Number.isInteger(item.quantity) ||
-          item.quantity < 1
-        ) {
-          return;
-        }
+      if (
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1
+      ) {
+        return false;
+      }
 
-        dispatch({
-          type: "ADD_ITEM",
-          payload: item,
-        });
-      },
+      const existingItem = state.items.find(
+        (current) =>
+          current.productId === item.productId &&
+          current.size === item.size &&
+          current.color === item.color
+      );
+
+      const currentQuantity = existingItem?.quantity ?? 0;
+      const availableStock = Math.max(0, Number(item.product.stock) || 0);
+
+      if (currentQuantity + item.quantity > availableStock) {
+        return false;
+      }
+
+      dispatch({
+        type: "ADD_ITEM",
+        payload: item,
+      });
+
+      return true;
+    },
 
       removeItem: (productId, size, color) => {
         dispatch({

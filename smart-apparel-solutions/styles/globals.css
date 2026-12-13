@@ -10889,3 +10889,10 @@ body .auth-field-input {
     transition: none;
   }
 }
+
+.cart-stock-limit {
+  margin: 0;
+  font-size: 12px;
+  color: #b45309;
+  font-weight: 500;
+}
