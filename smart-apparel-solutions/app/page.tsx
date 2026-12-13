@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import StorefrontHomePage from "@/app/(storefront)/page";
@@ -5,7 +6,10 @@ import StorefrontHomePage from "@/app/(storefront)/page";
 export default function Home() {
   return (
     <div className="site-shell">
-      <Header />
+      <Suspense fallback={null}>
+        <Header />
+      </Suspense>
+
       <main className="main-content">
         <StorefrontHomePage />
       </main>
@@ -13,4 +17,3 @@ export default function Home() {
     </div>
   );
 }
-//test
