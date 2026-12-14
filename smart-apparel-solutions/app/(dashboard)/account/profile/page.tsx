@@ -9,7 +9,7 @@ import { deleteImage, listImages, replaceImage, uploadImage } from "@/services/i
 import ManagedImage from "@/components/ui/ManagedImage";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -42,7 +42,10 @@ export default function ProfilePage() {
         setPhone(profilePhone);
         setInitialPhone(profilePhone);
         const existingAvatar = profile.avatar_url ?? profile.avatar;
-        if (typeof existingAvatar === "string" && existingAvatar) setAvatar(existingAvatar);
+        if (typeof existingAvatar === "string" && existingAvatar) {
+          setAvatar(existingAvatar);
+          updateUser({ avatar: existingAvatar });
+        }
         const customerId = String(profile.website_customer_id ?? user.id);
         void listImages({
           category: "user_avatar",
@@ -51,9 +54,10 @@ export default function ProfilePage() {
           perPage: 10,
         }).then((images) => {
           if (!active || !images.length) return;
-          const current = images[0];
-          setAvatarImageId(current.image_id);
-          setAvatar(current.public_url || null);
+        const current = images[0];
+        setAvatarImageId(current.image_id);
+        setAvatar(current.public_url || null);
+        updateUser({ avatar: current.public_url || undefined });
         }).catch((error: unknown) => {
           if (active) {
             setAvatarError(error instanceof Error ? error.message : "Unable to load your profile photo.");
@@ -131,6 +135,7 @@ export default function ProfilePage() {
         : await uploadImage(avatarFile, { category: "user_avatar", entityType: "user" });
       setAvatarImageId(saved.image_id);
       setAvatar(saved.public_url || null);
+      updateUser({ avatar: saved.public_url || undefined });
       setAvatarFile(null);
       setAvatarPreview(null);
       setAvatarSuccess("Profile photo saved.");
@@ -156,6 +161,7 @@ export default function ProfilePage() {
       await deleteImage(avatarImageId);
       setAvatarImageId(null);
       setAvatar(null);
+      updateUser({ avatar: undefined });
       setAvatarSuccess("Profile photo removed.");
     } catch (error) {
       setAvatarError(error instanceof Error ? error.message : "Unable to remove your profile photo.");
