@@ -10889,3 +10889,23 @@ body .auth-field-input {
     transition: none;
   }
 }
+
+.language-select {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.language-select select {
+  width: 58px;
+  min-width: 58px;
+  height: 36px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
