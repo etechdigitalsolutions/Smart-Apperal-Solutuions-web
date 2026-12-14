@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -18,6 +18,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState<{ productId: string; src: string } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
+  const { language } = useLanguage();
   const { user } = useAuth();
   const { wishlist, toggle } = useWishlist();
   const router = useRouter();
@@ -42,12 +43,12 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
             <p className="detail-description">{product.description}</p>
             
             <div className="detail-price">
-              <strong>{formatCurrency(product.price)}</strong>
+              <strong>{formatCurrency(product.price, "LKR", language)}</strong>
 
               {product.comparePrice != null &&
                 product.comparePrice > product.price && (
                   <span className="strike">
-                    {formatCurrency(product.comparePrice)}
+                    {formatCurrency(product.comparePrice, "LKR", language)}
                   </span>
                 )}
 

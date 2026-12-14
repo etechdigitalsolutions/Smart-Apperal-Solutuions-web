@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 
 export default function CartSummary() {
   const { subtotal } = useCart();
+  const { language } = useLanguage();
 
   return (
     <aside className="cart-summary">
@@ -21,7 +22,7 @@ export default function CartSummary() {
 
       <div className="cart-summary-subtotal">
         <strong>Subtotal:</strong>
-        <span>{formatCurrency(subtotal)}</span>
+        <span>{formatCurrency(subtotal, "LKR", language)}</span>
       </div>
 
       <Link href="/checkout" className="btn btn-primary cart-checkout-btn">

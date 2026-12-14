@@ -177,7 +177,7 @@ export default function Header() {
                       >
                         <span>
                           <strong>{product.name}</strong>
-                          <b>{formatCurrency(product.price)}</b>
+                          <b>{formatCurrency(product.price, "LKR", language)}</b>
                           <small>{product.brand} · {product.modelCode}</small>
                         </span>
                       </Link>
@@ -200,7 +200,9 @@ export default function Header() {
               <ShoppingBag size={18} aria-hidden="true" />
               <span className="header-action-label">Cart</span>
               <span className="header-badge">{itemCount}</span>
-              <strong className="header-cart-total">{formatCurrency(subtotal)}</strong>
+              <strong className="header-cart-total">
+                {formatCurrency(subtotal, "LKR", language)}
+              </strong>
             </Link>
 
             <Link href={user ? "/account" : "/login"} className="header-action header-icon-action" aria-label="Account">

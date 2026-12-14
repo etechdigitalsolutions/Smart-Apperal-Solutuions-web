@@ -3,6 +3,7 @@
 
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
+import { useLanguage } from "@/context/LanguageContext";
 import ManagedImage from "@/components/ui/ManagedImage";
 import type { DeliveryMethod } from "@/components/storefront/checkout/CheckoutForm";
 
@@ -13,6 +14,7 @@ interface CheckoutSummaryProps {
 export default function CheckoutSummary({
   delivery,
 }: CheckoutSummaryProps) {
+  const { language } = useLanguage();
   const { items, itemCount, subtotal } = useCart();
 
   const savings = items.reduce((sum, item) => {
@@ -60,8 +62,8 @@ export default function CheckoutSummary({
               </div>
 
               <div className="co-item-price">
-                {onSale && <s>{formatCurrency(compare * item.quantity)}</s>}
-                <span>{formatCurrency(lineTotal)}</span>
+                {onSale && <s>{formatCurrency(compare * item.quantity, "LKR", language)}</s>}
+                <span>{formatCurrency(lineTotal, "LKR", language)}</span>
               </div>
             </li>
           );
@@ -78,7 +80,7 @@ export default function CheckoutSummary({
           <span>
             Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}
           </span>
-          <span>{formatCurrency(subtotal)}</span>
+          <span>{formatCurrency(subtotal, "LKR", language)}</span>
         </div>
 
         <div className="co-row co-row-muted">
@@ -89,7 +91,7 @@ export default function CheckoutSummary({
         </div>
         <div className="co-row co-row-total">
           <strong>Total</strong>
-          <strong>{formatCurrency(subtotal)}</strong>
+          <strong>{formatCurrency(subtotal, "LKR", language)}</strong>
         </div>
 
         {savings > 0 && (
@@ -103,7 +105,7 @@ export default function CheckoutSummary({
               />
               <circle cx="8" cy="8" r="1.4" fill="currentColor" />
             </svg>
-            Product savings {formatCurrency(savings)}
+            Product savings {formatCurrency(savings, "LKR", language)}
           </p>
         )}
       </div>

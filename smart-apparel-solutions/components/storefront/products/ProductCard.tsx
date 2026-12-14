@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Plus, Tag } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/hooks/useAuth";
@@ -33,6 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
     currentCartQuantity >= product.stock;
   const { wishlist, toggle } = useWishlist();
   const { user } = useAuth();
+  const { language } = useLanguage();
   const router = useRouter();
   const [wishlistMessage, setWishlistMessage] = useState("");
   const isWishlisted = wishlist.includes(product.id);
@@ -70,7 +71,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="product-badges">
           {savings > 0 && (
             <span className="badge-off">
-              <Tag size={14} /> {discountPercent}% off · Save {formatCurrency(savings)}
+              <Tag size={14} /> {discountPercent}% off · Save {formatCurrency(savings, "LKR", language)}
             </span>
           )}
           {labelBadges.map((badge) => (
@@ -106,8 +107,10 @@ export default function ProductCard({ product }: { product: Product }) {
         <h3>{product.name}</h3>
 
         <div className="product-pricing">
-          <strong>{formatCurrency(product.price)}</strong>
-          {product.comparePrice && product.comparePrice > product.price ? <span className="strike">{formatCurrency(product.comparePrice)}</span> : null}
+          <strong>{formatCurrency(product.price, "LKR", language)}</strong>
+          {product.comparePrice && product.comparePrice > product.price ? <span className="strike">
+            {formatCurrency(product.comparePrice, "LKR", language)}
+          </span> : null}
         </div>
 
         {product.installment ? (
