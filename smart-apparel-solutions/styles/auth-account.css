@@ -2389,7 +2389,11 @@
 
 .order-details-header h2 {
   margin: 7px 0;
-  overflow-wrap: anywhere;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .order-details-header p {
@@ -2586,6 +2590,14 @@
   }
 }
 
+@media (max-width: 480px) {
+  .order-details-header h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+  }
+}
+
 
 
 /* Fix Recent Orders icon container */
@@ -2612,3 +2624,9 @@
   flex: 1;
   min-width: 0;
 }
+
+.order-detail-section h3 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
