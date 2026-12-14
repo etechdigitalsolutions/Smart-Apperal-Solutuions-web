@@ -1,3 +1,4 @@
+
 import type { CartItem } from "@/types";
 
 export interface CartState {
@@ -47,41 +48,72 @@ function isSameCartItem(
   );
 }
 
+function getAvailableStock(item: CartItem) {
+  return Math.max(0, Number(item.product.stock) || 0);
+}
+
 export function cartReducer(
   state: CartState,
   action: CartAction
 ): CartState {
   switch (action.type) {
     case "ADD_ITEM": {
+      const incomingItem = action.payload;
+
+      if (
+        !Number.isInteger(incomingItem.quantity) ||
+        incomingItem.quantity < 1
+      ) {
+        return state;
+      }
+
       const existingItem = state.items.find((item) =>
         isSameCartItem(
           item,
-          action.payload.productId,
-          action.payload.size,
-          action.payload.color
+          incomingItem.productId,
+          incomingItem.size,
+          incomingItem.color
         )
       );
 
+      const maxStock = getAvailableStock(incomingItem);
+
+      if (maxStock < 1) {
+        return state;
+      }
+
       if (existingItem) {
+        const newQuantity = Math.min(
+          existingItem.quantity + incomingItem.quantity,
+          maxStock
+        );
+
+        if (newQuantity === existingItem.quantity) {
+          return state;
+        }
+
         return {
           items: state.items.map((item) =>
             isSameCartItem(
               item,
-              action.payload.productId,
-              action.payload.size,
-              action.payload.color
+              incomingItem.productId,
+              incomingItem.size,
+              incomingItem.color
             )
-              ? {
-                  ...item,
-                  quantity: item.quantity + action.payload.quantity,
-                }
+              ? { ...item, quantity: newQuantity }
               : item
           ),
         };
       }
 
       return {
-        items: [...state.items, action.payload],
+        items: [
+          ...state.items,
+          {
+            ...incomingItem,
+            quantity: Math.min(incomingItem.quantity, maxStock),
+          },
+        ],
       };
     }
 
@@ -98,7 +130,37 @@ export function cartReducer(
         ),
       };
 
-    case "UPDATE_QUANTITY":
+    case "UPDATE_QUANTITY": {
+      if (
+        !Number.isInteger(action.payload.quantity) ||
+        action.payload.quantity < 1
+      ) {
+        return state;
+      }
+
+      const existingItem = state.items.find((item) =>
+        isSameCartItem(
+          item,
+          action.payload.productId,
+          action.payload.size,
+          action.payload.color
+        )
+      );
+
+      if (!existingItem) {
+        return state;
+      }
+
+      const maxStock = getAvailableStock(existingItem);
+      const newQuantity = Math.min(
+        action.payload.quantity,
+        maxStock
+      );
+
+      if (newQuantity < 1 || newQuantity === existingItem.quantity) {
+        return state;
+      }
+
       return {
         items: state.items.map((item) =>
           isSameCartItem(
@@ -107,13 +169,11 @@ export function cartReducer(
             action.payload.size,
             action.payload.color
           )
-            ? {
-                ...item,
-                quantity: action.payload.quantity,
-              }
+            ? { ...item, quantity: newQuantity }
             : item
         ),
       };
+    }
 
     case "CLEAR_CART":
       return initialCartState;

@@ -20,7 +20,7 @@ export default function CartItem({ item }: CartItemProps) {
 
   const lineTotal = product.price * item.quantity;
   const atMin = item.quantity <= 1;
-  const atMax = item.quantity >= product.stock;
+  const atMax = item.quantity >= Math.max(0, Number(product.stock) || 0);
 
   const handleDecrease = () => {
     if (atMin) return;
@@ -93,6 +93,11 @@ export default function CartItem({ item }: CartItemProps) {
               <Plus size={16} aria-hidden="true" />
             </button>
           </div>
+          {atMax && (
+            <p className="cart-stock-limit" role="status">
+              Maximum available stock reached
+            </p>
+          )}
 
           <button
             type="button"
