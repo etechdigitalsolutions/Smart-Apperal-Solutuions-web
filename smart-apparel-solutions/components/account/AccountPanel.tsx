@@ -84,7 +84,7 @@ export default function AccountPanel({ title, description, children }: AccountPa
           </Link>
 
           <div className="account-user">
-            <Avatar name={user.name} />
+            <Avatar name={user.name} src={user.avatar} />
             <div>
               <strong>{user.name}</strong>
               <span>{user.email}</span>

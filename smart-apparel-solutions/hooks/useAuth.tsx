@@ -18,6 +18,7 @@ type AuthContextValue = {
   login: (credentials: LoginCredentials) => Promise<User>;
   loginAdmin: (credentials: LoginCredentials) => Promise<User>;
   logout: () => Promise<void>;
+  updateUser: (updates: Partial<User>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -26,6 +27,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const updateUser = (updates: Partial<User>) => {
+  setUser((current) => (current ? { ...current, ...updates } : current));
+};
 
   useEffect(() => {
     let active = true;
@@ -99,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, isHydrated, login, loginAdmin, logout }}
+      value={{ user, isLoading, isHydrated, login, loginAdmin, logout, updateUser }}
     >
       {children}
     </AuthContext.Provider>
