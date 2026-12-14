@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatCurrency } from "@/lib/utils/helpers";
 
 type OrderItem = {
   website_order_item_id?: string;
@@ -62,13 +64,6 @@ type HistoryEntry = {
   created_at?: string;
 };
 
-const money = (amount: unknown, currency = "LKR") =>
-  new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(Number(amount ?? 0));
-
 const formatDate = (value?: string) => {
   if (!value) return "Not available";
 
@@ -106,6 +101,7 @@ const statusDescriptions: Record<string, string> = {
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { language } = useLanguage();
 
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -259,10 +255,10 @@ export default function OrderDetailPage() {
 
                       <div className="order-item-price">
                         <strong>
-                          {money(item.line_total, currency)}
+                          {formatCurrency(Number(item.line_total ?? 0), currency, language)}
                         </strong>
                         <small>
-                          {money(item.unit_price, currency)} each
+                          {formatCurrency(Number(item.unit_price ?? 0), currency, language)} each
                         </small>
                       </div>
                     </div>
@@ -279,20 +275,20 @@ export default function OrderDetailPage() {
 
               <div className="order-price-row">
                 <span>Subtotal</span>
-                <strong>{money(order.subtotal, currency)}</strong>
+                <strong>{formatCurrency(Number(order.subtotal ?? 0), currency, language)}</strong>
               </div>
 
               <div className="order-price-row">
                 <span>Discount</span>
                 <strong>
-                  -{money(order.discount, currency)}
+                  -{formatCurrency(Number(order.discount ?? 0), currency, language)}
                 </strong>
               </div>
 
               {order.tax !== undefined && Number(order.tax) > 0 && (
                 <div className="order-price-row">
                   <span>Tax</span>
-                  <strong>{money(order.tax, currency)}</strong>
+                  <strong>{formatCurrency(Number(order.tax ?? 0), currency, language)}</strong>
                 </div>
               )}
 
@@ -304,7 +300,7 @@ export default function OrderDetailPage() {
 
               <div className="order-price-total">
                 <span>Grand total</span>
-                <strong>{money(order.total, currency)}</strong>
+                <strong>{formatCurrency(Number(order.total ?? 0), currency, language)}</strong>
               </div>
             </div>
           </section>

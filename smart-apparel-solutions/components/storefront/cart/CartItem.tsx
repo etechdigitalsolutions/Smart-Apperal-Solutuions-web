@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 import type { CartItem as CartItemType } from "@/types";
@@ -16,6 +16,7 @@ interface CartItemProps {
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeItem } = useCart();
   const { showToast } = useToast();
+  const { language } = useLanguage();
   const { product } = item;
 
   const lineTotal = product.price * item.quantity;
@@ -61,7 +62,9 @@ export default function CartItem({ item }: CartItemProps) {
             </h3>
           </div>
 
-          <strong className="cart-item-total">{formatCurrency(lineTotal)}</strong>
+          <strong className="cart-item-price">
+            {formatCurrency(product.price, "LKR", language)}
+          </strong>
         </div>
 
         <div className="cart-item-meta">
