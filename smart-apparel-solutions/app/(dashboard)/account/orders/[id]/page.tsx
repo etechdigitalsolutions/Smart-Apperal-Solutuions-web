@@ -227,7 +227,6 @@ export default function OrderDetailPage() {
             {/* Ordered products */}
             <div className="order-detail-section">
               <h3>
-                <Package size={18} />
                 Ordered items ({items.length})
               </h3>
 
