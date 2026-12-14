@@ -1,8 +1,183 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { customerService } from "@/services/customerService";
+
+type OrderSummary = {
+  status?: string;
+  tracking_number?: string;
+};
+
+type LookupState =
+  | { status: "idle" | "loading" | "not-found" | "unavailable" }
+  | { status: "found"; order: OrderSummary };
+
+function normalizePhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("94")) return digits.slice(2);
+  if (digits.startsWith("0")) return digits.slice(1);
+  return digits;
+}
+
+function normalizeReference(reference: string): string {
+  return reference.trim().toUpperCase();
+}
+
+function getOrderReference(order: Record<string, unknown>): string {
+  for (const key of ["order_reference", "order_number", "reference"]) {
+    const reference = order[key];
+    if (typeof reference === "string" && reference.trim()) return reference;
+  }
+  return "";
+}
+
+function getOrderPhone(order: Record<string, unknown>): string {
+  const address = order.shipping_address;
+  if (
+    !address ||
+    typeof address !== "object" ||
+    !("phone" in address)
+  ) {
+    return "";
+  }
+  const phone = address.phone;
+  return typeof phone === "string" ? phone : "";
+}
+
+function formatStatus(status: string): string {
+  return status
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 export default function TrackOrderPage() {
-  const [unavailable, setUnavailable] = useState(false);
-  return <main className="page-shell"><div className="container narrow-content"><div className="page-heading"><p className="eyebrow">Delivery updates</p><h1>Track your order</h1><p>Enter the reference number from your quotation or delivery confirmation.</p></div><form className="tracking-form page-card" onSubmit={(event) => { event.preventDefault(); setUnavailable(true); }}><label>Order reference<input required placeholder="SAS-000123" /></label><label>Phone number<input required placeholder="07x xxx xxxx" /></label><button className="btn btn-primary" type="submit">Check status</button></form>{unavailable ? <div className="form-feedback form-error" role="alert"><h2>Order tracking is unavailable</h2><p>The backend does not provide an order-status lookup. Please contact our team for an update.</p></div> : null}</div></main>;
+  const [lookupState, setLookupState] = useState<LookupState>({
+    status: "idle",
+  });
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const reference = String(formData.get("reference") ?? "").trim();
+    const phone = String(formData.get("phone") ?? "").trim();
+
+    if (!reference || !phone) return;
+
+    setLookupState({ status: "loading" });
+
+    try {
+      const result = await customerService.getOrders();
+      if (!result.success || !Array.isArray(result.data)) {
+        setLookupState({ status: "unavailable" });
+        return;
+      }
+
+      const matchingOrder = result.data.find(
+        (order) =>
+          normalizeReference(getOrderReference(order)) ===
+            normalizeReference(reference) &&
+          normalizePhone(getOrderPhone(order)) === normalizePhone(phone),
+      );
+
+      if (!matchingOrder) {
+        setLookupState({ status: "not-found" });
+        return;
+      }
+
+      setLookupState({
+        status: "found",
+        order: {
+          status:
+            typeof matchingOrder.status === "string"
+              ? matchingOrder.status
+              : undefined,
+          tracking_number:
+            typeof matchingOrder.tracking_number === "string"
+              ? matchingOrder.tracking_number
+              : undefined,
+        },
+      });
+    } catch {
+      setLookupState({ status: "unavailable" });
+    }
+  }
+
+  return (
+    <main className="page-shell">
+      <div className="container narrow-content">
+        <div className="page-heading">
+          <p className="eyebrow">Delivery updates</p>
+          <h1>Track your order</h1>
+          <p>
+            Enter the reference number from your quotation or delivery
+            confirmation.
+          </p>
+        </div>
+        <form className="tracking-form page-card" onSubmit={handleSubmit}>
+          <label>
+            Order reference
+            <input
+              name="reference"
+              required
+              placeholder="SAS-000123"
+              autoComplete="off"
+            />
+          </label>
+          <label>
+            Phone number
+            <input
+              name="phone"
+              type="tel"
+              required
+              placeholder="07x xxx xxxx"
+              autoComplete="tel"
+            />
+          </label>
+          <button
+            className="btn btn-primary"
+            type="submit"
+            disabled={lookupState.status === "loading"}
+            aria-busy={lookupState.status === "loading"}
+          >
+            {lookupState.status === "loading" ? "Checking..." : "Check status"}
+          </button>
+        </form>
+
+        {lookupState.status === "loading" ? (
+          <p className="form-feedback" role="status">
+            Checking your order...
+          </p>
+        ) : null}
+        {lookupState.status === "not-found" ? (
+          <div className="form-feedback form-error" role="alert">
+            <p>
+              We could not find an order with these details. Please check the
+              reference number and phone number.
+            </p>
+          </div>
+        ) : null}
+        {lookupState.status === "unavailable" ? (
+          <div className="form-feedback form-error" role="alert">
+            <p>
+              We could not check your order right now. Please call 071 206 1850.
+            </p>
+          </div>
+        ) : null}
+        {lookupState.status === "found" ? (
+          <div className="form-feedback form-success" role="status">
+            <h2>Order status</h2>
+            <p>
+              Status:{" "}
+              {lookupState.order.status
+                ? formatStatus(lookupState.order.status)
+                : "Not available yet"}
+            </p>
+            {lookupState.order.tracking_number ? (
+              <p>Tracking number: {lookupState.order.tracking_number}</p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </main>
+  );
 }
