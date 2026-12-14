@@ -1,33 +1,83 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { fetchProducts } from "@/lib/api/catalog";
+import { createQuotation } from "@/services/quotationService";
 import type { Product } from "@/types";
 
+type SubmissionState =
+  | { status: "idle" | "submitting" | "missing-items" | "error" }
+  | { status: "success"; reference: string };
+
 export default function QuotationPage() {
-  const { user } = useAuth();
+  const { user, isHydrated } = useAuth();
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [submissionError, setSubmissionError] = useState(false);
+  const [submissionState, setSubmissionState] = useState<SubmissionState>({
+    status: "idle",
+  });
+  const submissionInFlight = useRef(false);
 
   useEffect(() => {
     let active = true;
     fetchProducts()
-      .then((items) => { if (active) setLiveProducts(items); })
-      .catch(() => { if (active) setLoadError("Unable to load current products for a quotation."); })
+      .then((items) => {
+        if (active) setLiveProducts(items);
+      })
+      .catch(() => {
+        if (active) setLoadError("Unable to load current products for a quotation.");
+      })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, []);
   const sourceProducts = liveProducts;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmissionError(true);
+    if (submissionInFlight.current) return;
+    if (!user || user.role !== "customer") {
+      setSubmissionState({ status: "error" });
+      return;
+    }
+
+    const items = sourceProducts.flatMap((product) => {
+      const quantity = selected[product.id] ?? 0;
+      if (quantity < 1) return [];
+      const itemId = Number(product.id);
+      if (!Number.isSafeInteger(itemId) || itemId < 1) return [];
+      return [{ itemId, quantity }];
+    });
+    if (!items.length) {
+      setSubmissionState({ status: "missing-items" });
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    submissionInFlight.current = true;
+    setSubmissionState({ status: "submitting" });
+    try {
+      const quotation = await createQuotation({
+        name: String(formData.get("name") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        phone: String(formData.get("phone") ?? "").trim(),
+        notes: String(formData.get("notes") ?? "").trim(),
+        items,
+      });
+      setSelected({});
+      setSubmissionState({
+        status: "success",
+        reference: quotation.reference,
+      });
+    } catch {
+      setSubmissionState({ status: "error" });
+    } finally {
+      submissionInFlight.current = false;
+    }
   }
 
   return (
@@ -40,10 +90,33 @@ export default function QuotationPage() {
         </div>
         <form className="page-card quotation-form" onSubmit={submit}>
           <div className="form-grid">
-            <label>Name<input name="name" required defaultValue={user?.name ?? ""} /></label>
-            <label>Phone<input name="phone" required type="tel" /></label>
-            <label className="form-span-two">Email<input name="email" required type="email" defaultValue={user?.email ?? ""} /></label>
-            <label className="form-span-two">Additional notes<textarea name="notes" rows={4} /></label>
+            <label>
+              Name
+              <input
+                name="name"
+                required
+                maxLength={120}
+                defaultValue={user?.name ?? ""}
+              />
+            </label>
+            <label>
+              Phone
+              <input name="phone" required type="tel" maxLength={32} />
+            </label>
+            <label className="form-span-two">
+              Email
+              <input
+                name="email"
+                required
+                type="email"
+                maxLength={254}
+                defaultValue={user?.email ?? ""}
+              />
+            </label>
+            <label className="form-span-two">
+              Additional notes
+              <textarea name="notes" rows={4} maxLength={2000} />
+            </label>
           </div>
           <div className="quotation-products">
             {isLoading ? <p role="status">Loading current products...</p> : null}
@@ -56,6 +129,7 @@ export default function QuotationPage() {
                   type="number"
                   min="0"
                   max="999"
+                  step="1"
                   value={selected[product.id] ?? 0}
                   onChange={(event) => setSelected((current) => ({ ...current, [product.id]: Math.max(0, Number(event.target.value)) }))}
                   aria-label={`Quantity for ${product.name}`}
@@ -63,8 +137,54 @@ export default function QuotationPage() {
               </label>
             ))}
           </div>
-          <button type="submit" className="btn btn-primary" disabled={isLoading || Boolean(loadError) || !sourceProducts.length}>Submit quotation request</button>
-          {submissionError ? <div className="form-feedback form-error" role="alert">Quotation submission is unavailable because no quotation backend endpoint is implemented. Your request was not saved.</div> : null}
+          {!isHydrated || !user || user.role !== "customer" ? (
+            <p className="form-feedback" role="status">
+              Sign in with a customer account to submit a quotation request.{" "}
+              <Link href="/login">Sign in</Link>
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={
+              isLoading ||
+              Boolean(loadError) ||
+              !sourceProducts.length ||
+              submissionState.status === "submitting" ||
+              !isHydrated ||
+              !user ||
+              user.role !== "customer"
+            }
+            aria-busy={submissionState.status === "submitting"}
+          >
+            {submissionState.status === "submitting"
+              ? "Submitting..."
+              : "Submit quotation request"}
+          </button>
+          {submissionState.status === "submitting" ? (
+            <p className="form-feedback" role="status">
+              Sending your quotation request...
+            </p>
+          ) : null}
+          {submissionState.status === "missing-items" ? (
+            <div className="form-feedback form-error" role="alert">
+              Select at least one product and quantity for your quotation.
+            </div>
+          ) : null}
+          {submissionState.status === "error" ? (
+            <div className="form-feedback form-error" role="alert">
+              We could not send your request right now. Please call us on 071
+              206 1850.
+            </div>
+          ) : null}
+          {submissionState.status === "success" ? (
+            <div className="form-feedback form-success" role="status">
+              <p>
+                Your quotation request was submitted successfully. Reference:{" "}
+                <strong>{submissionState.reference}</strong>.
+              </p>
+            </div>
+          ) : null}
         </form>
         {user ? <Link href="/account/quotations" className="link-arrow">View my quotation history →</Link> : null}
       </div>
