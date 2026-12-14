@@ -311,6 +311,34 @@ export default function OrderDetailPage() {
 
           {/* Delivery and payment */}
           <div className="order-detail-sidebar">
+              {/* Tracking history */}
+          <section className="account-card order-history-section">
+            <h3>Tracking history</h3>
+
+            {history.length ? (
+              <ol className="order-history">
+                {history.map((entry, index) => (
+                  <li
+                    className="order-history-item"
+                    key={entry.history_id || index}
+                  >
+                    <div className="order-history-content">
+                      <strong>{formatLabel(entry.status)}</strong>
+
+                      {entry.message && <p>{entry.message}</p>}
+
+                      {entry.created_at && (
+                        <time>{formatDate(entry.created_at)}</time>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p>No tracking updates have been added to this order.</p>
+            )}
+          </section>
+
 
             <section className="account-card order-info-card">
               <h3>
@@ -374,34 +402,6 @@ export default function OrderDetailPage() {
               </div>
             </section>
           </div>
-
-          {/* Tracking history */}
-          <section className="account-card order-history-section">
-            <h3>Tracking history</h3>
-
-            {history.length ? (
-              <ol className="order-history">
-                {history.map((entry, index) => (
-                  <li
-                    className="order-history-item"
-                    key={entry.history_id || index}
-                  >
-                    <div className="order-history-content">
-                      <strong>{formatLabel(entry.status)}</strong>
-
-                      {entry.message && <p>{entry.message}</p>}
-
-                      {entry.created_at && (
-                        <time>{formatDate(entry.created_at)}</time>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p>No tracking updates have been added to this order.</p>
-            )}
-          </section>
         </div>
       )}
     </AccountPanel>
