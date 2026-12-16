@@ -181,8 +181,14 @@ export default function Header() {
                           <small>{product.brand} · {product.modelCode}</small>
                         </span>
                       </Link>
-                  )) : <p className="search-empty">{catalogError ? "Product search is unavailable right now." : "No products found. Try a brand or model number."}</p>}
-                  <Link href={`/search?q=${encodeURIComponent(query)}`} className="search-view-all" onClick={() => setSearchOpen(false)}>View all results <span>↗</span></Link>
+                  )) : <p className="search-empty">
+                      {catalogError
+                        ? translate("Product search is unavailable right now.")
+                        : translate("No products found. Try a brand or model number.")}
+                    </p>}
+                  <Link href={`/search?q=${encodeURIComponent(query)}`} className="search-view-all" onClick={() => setSearchOpen(false)}>
+                    {translate("View all results")} <span>↗</span>
+                  </Link>
                 </motion.div>
               ) : null}
             </AnimatePresence>
@@ -192,13 +198,13 @@ export default function Header() {
           <div className="header-meta">
             <Link href={user ? "/account/wishlist" : "/login?returnTo=%2Faccount"} className="header-action">
               <Heart size={18} aria-hidden="true" />
-              <span className="header-action-label">Wishlist</span>
+              <span className="header-action-label">{translate("Wishlist")}</span>
               <span className="header-badge">{wishlist.length}</span>
             </Link>
 
             <Link href="/cart" className="header-action">
               <ShoppingBag size={18} aria-hidden="true" />
-              <span className="header-action-label">Cart</span>
+              <span className="header-action-label">{translate("Cart")}</span>
               <span className="header-badge">{itemCount}</span>
               <strong className="header-cart-total">
                 {formatCurrency(subtotal, "LKR", language)}
@@ -207,7 +213,7 @@ export default function Header() {
 
             <Link href={user ? "/account" : "/login"} className="header-action header-icon-action" aria-label="Account">
               <UserRound size={18} />
-              <span>Account</span>
+              <span>{translate("Account")}</span>
             </Link>
             <label className="language-select" aria-label="Language">
               <select value={language} onChange={(event) => setLanguage(event.target.value as "en" | "si" | "ta")}>
@@ -257,7 +263,7 @@ export default function Header() {
               {item.children && item.children.length > 0 ? (
                 <div className="mega-panel" aria-label={`${item.label} menu`}>
                   <div className="mega-panel-intro">
-                    <strong>{item.label}</strong>
+                    <strong>{translate(item.label)}</strong>
                   </div>
                   <div className="mega-panel-links" role="menu">
                     {item.children.map((child) => (
@@ -279,7 +285,7 @@ export default function Header() {
           <motion.button className="mobile-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
           <motion.div className="mobile-menu" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ duration: reducedMotion ? 0 : 0.24, ease: "easeOut" }}>
           <div className="mobile-menu-header">
-            <span>Menu</span>
+            <span>{translate("Menu")}</span>
             <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu"><X size={20} /></button>
           </div>
           <MobileMegaMenu openGroup={mobileCategoryOpen} onToggle={(slug) => setMobileCategoryOpen((value) => value === slug ? null : slug)} onClose={() => setMobileOpen(false)} />
