@@ -8,9 +8,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { Modal } from "@/components/ui/modal";
 import { authService } from "@/services/authService";
 import { customerService } from "@/services/customerService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function UserSettingsPage() {
   const router = useRouter();
+  const { translate } = useLanguage();
   const { logout } = useAuth();
   const [deleteError, setDeleteError] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -127,8 +129,8 @@ export default function UserSettingsPage() {
 
   return (
     <AccountPanel
-      title="Account settings"
-      description="Choose how we keep you informed and manage your account security."
+      title={translate("Account settings")}
+      description={translate("Choose how we keep you informed and manage your account security.")}
     >
       <div className="settings-stack">
         <form className="account-card settings-card" onSubmit={savePreferences}>
@@ -137,8 +139,8 @@ export default function UserSettingsPage() {
               <Bell size={19} />
             </span>
             <div>
-              <h2>Notification preferences</h2>
-              <p>Choose how you would like to receive customer updates.</p>
+              <h2>{translate("Notification preferences")}</h2>
+              <p>{translate("Choose how you would like to receive customer updates.")}</p>
             </div>
           </div>
           <label>
@@ -147,7 +149,7 @@ export default function UserSettingsPage() {
               checked={emailUpdates}
               onChange={(event) => setEmailUpdates(event.target.checked)}
             />
-            Email updates
+            {translate("Email updates")}
           </label>
           <label>
             <input
@@ -155,20 +157,20 @@ export default function UserSettingsPage() {
               checked={whatsappUpdates}
               onChange={(event) => setWhatsappUpdates(event.target.checked)}
             />
-            WhatsApp updates
+            {translate("WhatsApp updates")}
           </label>
           {preferencesError ? (
             <p className="form-feedback form-error" role="alert">
-              {preferencesError}
+              {translate(preferencesError)}
             </p>
           ) : null}
           {preferencesSaved ? (
             <p className="form-feedback form-success" role="status">
-              Preferences saved.
+              {translate("Preferences saved.")}
             </p>
           ) : null}
           <button type="submit" className="btn btn-primary" disabled={isSavingPreferences}>
-            {isSavingPreferences ? "Saving..." : "Save preferences"}
+            {isSavingPreferences ? translate("Saving...") : translate("Save preferences")}
           </button>
         </form>
 
@@ -178,17 +180,17 @@ export default function UserSettingsPage() {
               <LockKeyhole size={19} />
             </span>
             <div>
-              <h2>Password & security</h2>
-              <p>Change your password using your current password.</p>
+              <h2>{translate("Password & security")}</h2>
+              <p>{translate("Change your password using your current password.")}</p>
             </div>
           </div>
-          <label>Current password<input type="password" autoComplete="current-password" value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} required /></label>
-          <label>New password<input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} required /></label>
-          <label>Confirm new password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} required /></label>
-          {passwordError ? <p className="form-feedback form-error" role="alert">{passwordError}</p> : null}
-          {passwordChanged ? <p className="form-feedback form-success" role="status">Password updated successfully.</p> : null}
+          <label>{translate("Current password")}<input type="password" autoComplete="current-password" value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} required /></label>
+          <label>{translate("New password")}<input type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} required /></label>
+          <label>{translate("Confirm new password")}<input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} required /></label>
+          {passwordError ? <p className="form-feedback form-error" role="alert">{translate(passwordError)}</p> : null}
+          {passwordChanged ? <p className="form-feedback form-success" role="status">{translate("Password updated successfully.")}</p> : null}
           <button type="submit" className="btn btn-primary" disabled={isChangingPassword}>
-            {isChangingPassword ? "Updating..." : "Change password"}
+            {isChangingPassword ? translate("Updating...") : translate("Change password")}
           </button>
         </form>
       </div>
@@ -199,66 +201,66 @@ export default function UserSettingsPage() {
             <Trash2 size={19} />
           </span>
           <div>
-            <h2 id="danger-zone-title">Danger zone</h2>
-            <p>Sign out of this device or request account deletion from support.</p>
+            <h2 id="danger-zone-title">{translate("Danger zone")}</h2>
+            <p>{translate("Sign out of this device or request account deletion from support.")}</p>
           </div>
         </div>
         <div className="danger-actions">
           <button type="button" className="btn btn-outline" onClick={() => setConfirmLogout(true)}>
-            <LogOut size={16} aria-hidden /> Logout
+            <LogOut size={16} aria-hidden /> {translate("Logout")}
           </button>
           <button
             type="button"
             className="btn btn-danger-outline"
             onClick={() => setConfirmDelete(true)}
           >
-            <Trash2 size={16} aria-hidden /> Request account deletion
+            <Trash2 size={16} aria-hidden /> {translate("Request account deletion")}
           </button>
         </div>
         {logoutError ? (
           <p className="form-feedback form-error" role="alert">
-            {logoutError}
+            {translate(logoutError)}
           </p>
         ) : null}
       </section>
 
-      {deleteError ? <p className="form-feedback form-error" role="alert">Account deletion is unavailable. No account data was deleted. Please contact support.</p> : null}
+      {deleteError ? <p className="form-feedback form-error" role="alert">{translate("Account deletion is unavailable. No account data was deleted. Please contact support.")}</p> : null}
 
       <Modal
         open={confirmLogout}
-        title="Sign out?"
+        title={translate("Sign out?")}
         onClose={() => setConfirmLogout(false)}
         actions={
           <>
             <button type="button" className="btn btn-outline" onClick={() => setConfirmLogout(false)}>
-              Cancel
+              {translate("Cancel")}
             </button>
             <button type="button" className="btn btn-danger" onClick={handleLogout}>
-              Logout
+              {translate("Logout")}
             </button>
           </>
         }
       >
-        <p>You will need to sign in again to access your account.</p>
+        <p>{translate("You will need to sign in again to access your account.")}</p>
       </Modal>
 
       <Modal
         open={confirmDelete}
-        title="Delete account data?"
+        title={translate("Delete account data?")}
         onClose={() => setConfirmDelete(false)}
         actions={
           <>
             <button type="button" className="btn btn-outline" onClick={() => setConfirmDelete(false)}>
-              Cancel
+              {translate("Cancel")}
             </button>
             <button type="button" className="btn btn-danger" onClick={handleDelete}>
-              Confirm request
+              {translate("Confirm request")}
             </button>
           </>
         }
       >
         <p>
-          The backend does not provide an account-deletion API. No account data will be removed by this action.
+          {translate("The backend does not provide an account-deletion API. No account data will be removed by this action.")}
         </p>
       </Modal>
     </AccountPanel>

@@ -3,10 +3,13 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
+import { useLanguage } from "@/context/LanguageContext";
 
 type SavedAddress = Record<string, unknown>;
 
 export default function AddressesPage() {
+  const { translate } = useLanguage();
+
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -111,15 +114,19 @@ export default function AddressesPage() {
 
   return (
     <AccountPanel
-      title="Saved addresses"
-      description="Manage the places where your equipment and parts should arrive."
+      title={translate("Saved addresses")}
+      description={translate("Manage the places where your equipment and parts should arrive.")}
     >
       {error ? (
         <p className="form-feedback form-error" role="alert">
-          {error}
+          {translate(error)}
         </p>
       ) : null}
-      {isLoading ? <p role="status">Loading saved addresses...</p> : null}
+
+      {isLoading ? (
+        <p role="status">{translate("Loading saved addresses...")}</p>
+      ) : null}
+
       {!isLoading && addresses.length ? (
         <div className="saved-address-list">
           {addresses.map((address) => (
@@ -137,31 +144,34 @@ export default function AddressesPage() {
                     .join(", ")}
                 </p>
                 <p>{String(address.phone ?? "")}</p>
-                {address.is_default === true ? <strong>Default address</strong> : null}
+                {address.is_default === true ? (
+                  <strong>{translate("Default address")}</strong>
+                ) : null}
               </div>
               <button
                 type="button"
                 className="btn address-remove-button"
                 onClick={() => void removeAddress(address)}
               >
-                Remove
+                {translate("Remove")}
               </button>
             </article>
           ))}
         </div>
       ) : null}
+
       {!isLoading && !addresses.length ? (
         <div className="empty-state" role="status">
-          <h2>No saved addresses yet</h2>
-          <p>Add an address to speed up future checkouts.</p>
+          <h2>{translate("No saved addresses yet")}</h2>
+          <p>{translate("Add an address to speed up future checkouts.")}</p>
         </div>
       ) : null}
 
       <form className="account-card account-form" onSubmit={addAddress}>
-        <h2>Add an address</h2>
+        <h2>{translate("Add an address")}</h2>
         <div className="account-form-grid">
           <label>
-            Recipient name
+            {translate("Recipient name")}
             <input
               value={recipientName}
               onChange={(event) => setRecipientName(event.target.value)}
@@ -170,7 +180,7 @@ export default function AddressesPage() {
             />
           </label>
           <label>
-            Phone
+            {translate("Phone")}
             <input
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
@@ -179,7 +189,7 @@ export default function AddressesPage() {
             />
           </label>
           <label>
-            Address
+            {translate("Address")}
             <input
               value={line1}
               onChange={(event) => setLine1(event.target.value)}
@@ -188,7 +198,7 @@ export default function AddressesPage() {
             />
           </label>
           <label>
-            City
+            {translate("City")}
             <input
               value={city}
               onChange={(event) => setCity(event.target.value)}
@@ -197,7 +207,7 @@ export default function AddressesPage() {
             />
           </label>
           <label>
-            Postal code
+            {translate("Postal code")}
             <input
               value={postalCode}
               onChange={(event) => setPostalCode(event.target.value)}
@@ -206,7 +216,7 @@ export default function AddressesPage() {
             />
           </label>
           <label>
-            Country code
+            {translate("Country code")}
             <input
               value={country}
               onChange={(event) => setCountry(event.target.value)}
@@ -216,7 +226,7 @@ export default function AddressesPage() {
           </label>
         </div>
         <button type="submit" className="btn btn-primary" disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save address"}
+          {isSaving ? translate("Saving...") : translate("Save address")}
         </button>
       </form>
     </AccountPanel>

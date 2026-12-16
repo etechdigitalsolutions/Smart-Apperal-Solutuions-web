@@ -143,9 +143,17 @@ export default function Header() {
     <header id="top" className={`site-header${isHidden ? " is-hidden" : ""}`}>
       <div className="announcement-bar">
         <div className="container announcement-inner">
-          <span>{config.announcement}</span>
+          <span>{translate(config.announcement)}</span>
           <Link href={config.whatsappUrl} target="_blank" rel="noreferrer">
-            <span className="header-whatsapp-link"><Image src="/images/social/whatsapp.png" alt="" width={15} height={15} /> WhatsApp</span>
+            <span className="header-whatsapp-link">
+            <Image
+              src="/images/social/whatsapp.png"
+              alt=""
+              width={15}
+              height={15}
+            />
+            {translate("WhatsApp")}
+          </span>
           </Link>
         </div>
       </div>
