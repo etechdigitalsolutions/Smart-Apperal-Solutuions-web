@@ -288,14 +288,6 @@ export default function AboutPage() {
               {config.phone} · {config.email}
             </p>
           </div>
-
-          <Link
-            href="/contact"
-            className="btn btn-primary about-contact-cta"
-          >
-            {translate("Talk to our team")}
-            <span aria-hidden="true">→</span>
-          </Link>
         </section>
       </div>
     </main>
