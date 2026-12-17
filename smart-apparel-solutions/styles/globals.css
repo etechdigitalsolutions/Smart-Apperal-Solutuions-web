@@ -11072,3 +11072,90 @@ body .auth-field-input {
   }
 }
 
+
+
+/* =====================================================
+   Quotation Quantity Stepper
+   ===================================================== */
+
+.quotation-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.quotation-product > span {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.quotation-quantity-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+}
+
+.quotation-quantity-control input {
+  width: 48px;
+  min-height: 38px;
+  padding: 0.35rem 0.1rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.quotation-quantity-control input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.quotation-quantity-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 38px;
+  border-radius: 7px;
+  color: var(--color-text);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.quotation-quantity-button:hover:not(:disabled) {
+  background: var(--color-border);
+}
+
+.quotation-quantity-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .quotation-product {
+    gap: 0.5rem;
+  }
+
+  .quotation-quantity-control {
+    gap: 0.1rem;
+  }
+
+  .quotation-quantity-control input {
+    width: 40px;
+  }
+
+  .quotation-quantity-button {
+    width: 30px;
+  }
+}
+
