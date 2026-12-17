@@ -11072,3 +11072,32 @@ body .auth-field-input {
   }
 }
 
+
+/* Global mobile product card price and stock alignment */
+@media (max-width: 640px) {
+  /* Keep stock indicator and label on one line */
+  .product-stock {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0.35rem;
+    font-size: 0.68rem;
+  }
+
+  .product-stock .stock-dot {
+    flex: 0 0 auto;
+  }
+
+  /* Keep currency and price together */
+  .product-pricing {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .product-pricing strong {
+    white-space: nowrap;
+    font-size: clamp(0.85rem, 3.7vw, 1.1rem);
+    letter-spacing: -0.02em;
+  }
+}
