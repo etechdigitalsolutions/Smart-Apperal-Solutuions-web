@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -94,9 +93,24 @@ export default function AccountPanel({
     <main className="account-shell">
       <div className="account-layout container">
         <aside className="account-sidebar">
-          <Link href="/account" className="account-brand">
+          <div className="account-brand">
+          <Link
+            href="/"
+            className="account-brand-logo"
+            aria-label="Smart Apparel Solutions home"
+          >
+            <img
+              src="/images/logo/smart-apperal-logo.png"
+              alt="Smart Apparel Solutions"
+              width={48}
+              height={48}
+            />
+          </Link>
+
+          <Link href="/account" className="account-brand-title">
             <strong>{translate("My account")}</strong>
           </Link>
+        </div>
 
           <div className="account-user">
             <Avatar name={user.name} src={user.avatar} />
