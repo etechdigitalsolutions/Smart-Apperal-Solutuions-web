@@ -2466,18 +2466,29 @@ p {
     gap: .75rem;
   }
 
-  .detail-wishlist {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    color: var(--color-accent);
-    font-size: .8rem;
-    font-weight: 700;
-  }
+.detail-wishlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: color var(--transition), background var(--transition);
+}
 
-  .detail-wishlist.is-wishlisted {
-    color: #d33b62;
-  }
+.detail-wishlist:hover {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+}
+
+.detail-wishlist.is-wishlisted {
+  color: #d33b62;
+}
 
   .wishlist-toast {
     position: absolute;

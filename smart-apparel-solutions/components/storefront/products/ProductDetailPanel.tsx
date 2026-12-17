@@ -9,6 +9,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useToast } from "@/context/ToastContext";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { formatKokoInstallment } from "@/lib/utils/koko";
 import ManagedImage from "@/components/ui/ManagedImage";
@@ -18,6 +19,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState<{ productId: string; src: string } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
+  const { showToast } = useToast();
   const { language, translate } = useLanguage();
   const { user } = useAuth();
   const { wishlist, toggle } = useWishlist();
@@ -56,23 +58,37 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                   </span>
                 )}
 
+              
               <button
                 type="button"
                 className={`detail-wishlist ${isWishlisted ? "is-wishlisted" : ""}`}
+                title={translate(isWishlisted ? "Remove from wishlist" : "Add to wishlist")}
+                aria-label={translate(isWishlisted ? "Remove from wishlist" : "Add to wishlist")}
                 onClick={() => {
                   if (!user) {
                     sessionStorage.setItem("pending-wishlist-product", product.id);
                     router.push("/login?returnTo=%2Faccount");
                     return;
                   }
+
                   toggle(product.id);
+
+                  showToast(
+                    translate(
+                      isWishlisted
+                        ? "Removed from your wishlist"
+                        : "Item added to your wishlist"
+                    ),
+                    "success"
+                  );
                 }}
               >
-                <Heart size={19} fill={isWishlisted ? "currentColor" : "none"} />
-                {isWishlisted
-                  ? translate("Saved on this device")
-                  : translate("Save on this device")}
+                <Heart
+                  size={19}
+                  fill={isWishlisted ? "currentColor" : "none"}
+                />
               </button>
+
             </div>
 
             
@@ -137,10 +153,52 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
               </button>
             </div>
           </div>
-            <div className="buy-actions"><button type="button" className="btn btn-primary" disabled={isOutOfStock} onClick={() => addItem({ productId: product.id, product, quantity })}>{isOutOfStock
-              ? translate("Unavailable")
-              : translate("Add to quotation cart")}
-              </button><a className="btn btn-secondary whatsapp-action" href={`https://wa.me/94712061850?text=${encodeURIComponent(`I need a quotation for ${product.name}`)}`}><Image src="/images/social/whatsapp.png" alt="" width={18} height={18} />{translate("Ask on WhatsApp")}</a></div>
+            
+          <div className="buy-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={isOutOfStock}
+              onClick={() => {
+                if (isOutOfStock) return;
+
+                const added = addItem({
+                  productId: product.id,
+                  product,
+                  quantity,
+                });
+
+                if (added) {
+                  showToast(translate("Item added to cart"), "success");
+                } else {
+                  showToast(
+                    translate("Maximum available stock reached"),
+                    "error"
+                  );
+                }
+              }}
+            >
+              {isOutOfStock
+                ? translate("Unavailable")
+                : translate("Add to cart")}
+            </button>
+
+            <a
+              className="btn btn-secondary whatsapp-action"
+              href={`https://wa.me/94712061850?text=${encodeURIComponent(
+                `I need a quotation for ${product.name}`
+              )}`}
+            >
+              <Image
+                src="/images/social/whatsapp.png"
+                alt=""
+                width={18}
+                height={18}
+              />
+              {translate("Ask on WhatsApp")}
+            </a>
+          </div>
+
             <div className="detail-trust">
             <span>✓ {translate("Island-wide delivery")}</span>
             <span>✓ {translate("Genuine parts support")}</span>
