@@ -107,20 +107,21 @@ export default function ContactPage() {
             ) : null}
 
             {isHydrated && !customerSignedIn ? (
-              <div className="form-feedback form-error" role="status">
-                <p>
-                  {translate(
-                    "Sign in with a customer account to send an enquiry. Guest submissions are not enabled."
-                  )}
-                </p>
-                <Link
-                  className="btn btn-small-outline"
-                  href="/login?returnTo=%2Fcontact"
-                >
-                  {translate("Sign in")}
-                </Link>
-              </div>
-            ) : null}
+            <div className="form-feedback form-error guest-warning" role="status">
+              <p>
+                {translate(
+                  "Sign in with a customer account to send an enquiry. Guest submissions are not enabled."
+                )}
+              </p>
+
+              <Link
+                className="btn btn-small-outline guest-warning-button"
+                href="/login?returnTo=%2Fcontact"
+              >
+                {translate("Sign in")}
+              </Link>
+            </div>
+          ) : null}
 
             <div className="form-grid">
               <label>

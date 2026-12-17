@@ -11072,3 +11072,34 @@ body .auth-field-input {
   }
 }
 
+/* Contact page guest warning banner */
+.guest-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.guest-warning p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.guest-warning-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0.7rem 1rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .guest-warning {
+    gap: 1rem;
+  }
+
+  .guest-warning-button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
