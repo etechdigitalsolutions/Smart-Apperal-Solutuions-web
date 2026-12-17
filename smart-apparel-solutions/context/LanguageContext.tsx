@@ -920,6 +920,7 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Unable to load preferences.": "මනාප පූරණය කළ නොහැක.",
 "Unable to save preferences.": "මනාප සුරැකිය නොහැක.",
 "Unable to update the password.": "මුරපදය යාවත්කාලීන කළ නොහැක.",
+"Saved machines & parts": "සුරැකි යන්ත්‍ර සහ කොටස්",
 },
   ta: {
     "The workshop partner": "பணிமனை துணை",
@@ -980,6 +981,7 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
     "Store Pickup": "கடைப் பெறுதல்",
     "Billing address": "பில்லிங் முகவரி",
     "Shipping address": "விநியோக முகவரி",
+    "Saved machines & parts": "சேமிக்கப்பட்ட இயந்திரங்கள் மற்றும் உதிரிப் பாகங்கள்",
     "Payment options": "கட்டண விருப்பங்கள்",
     "Promo code": "தள்ளுபடி குறியீடு",
     "Enter promo code": "தள்ளுபடி குறியீட்டை உள்ளிடுங்கள்",
