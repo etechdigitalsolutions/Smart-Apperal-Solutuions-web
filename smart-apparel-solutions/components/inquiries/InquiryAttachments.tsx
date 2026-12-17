@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { getInquiryImageUrl, type InquiryImageRecord } from "@/services/inquiryService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function InquiryAttachments({
   images = [],
 }: {
   images?: InquiryImageRecord[];
 }) {
+  const { translate } = useLanguage();
+
   const [urls, setUrls] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +31,7 @@ export default function InquiryAttachments({
     }
   }
 
-  if (!images.length) return <span>No images attached</span>;
+  if (!images.length) return <span>{translate("No images attached")}</span>;
 
   return (
     <details
@@ -36,16 +39,19 @@ export default function InquiryAttachments({
         if (event.currentTarget.open) void loadImages();
       }}
     >
-      <summary>View {images.length} attached image{images.length === 1 ? "" : "s"}</summary>
-      {loading ? <p role="status">Loading images...</p> : null}
-      {error ? <p className="form-error-text" role="alert">{error}</p> : null}
+      <summary>
+        {translate("View")} {images.length} {translate("attached image")}
+        {images.length === 1 ? "" : translate("s")}
+      </summary>
+      {loading ? <p role="status">{translate("Loading images...")}</p> : null}
+      {error ? <p className="form-error-text" role="alert">{translate(error)}</p> : null}
       {urls.length ? (
         <div className="inquiry-previews">
           {urls.map((url, index) => (
             <a key={`${images[index]?.storage_path}-${index}`} href={url} target="_blank" rel="noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`Service inquiry attachment ${index + 1}`} />
-              <span>Open image</span>
+              <img src={url} alt={`${translate("Service inquiry attachment")} ${index + 1}`} />
+              <span>{translate("Open image")}</span>
             </a>
           ))}
         </div>

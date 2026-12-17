@@ -18,7 +18,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState<{ productId: string; src: string } | null>(null);
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
-  const { language } = useLanguage();
+  const { language, translate } = useLanguage();
   const { user } = useAuth();
   const { wishlist, toggle } = useWishlist();
   const router = useRouter();
@@ -31,7 +31,11 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   return (
     <main className="page-shell">
       <div className="container">
-        <div className="breadcrumbs"><Link href="/products">Products</Link><span>/</span><span>{product.name}</span></div>
+        <div className="breadcrumbs">
+          <Link href="/products">{translate("Products")}</Link>
+          <span>/</span>
+          <span>{product.name}</span>
+        </div>
         <div className="product-detail-shell">
           <section className="gallery-panel">
             <div className="gallery-main"><ManagedImage src={activeImage} alt={product.name} fill sizes="(max-width: 980px) 100vw, 60vw" /></div>
@@ -65,7 +69,9 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                 }}
               >
                 <Heart size={19} fill={isWishlisted ? "currentColor" : "none"} />
-                {isWishlisted ? "Saved on this device" : "Save on this device"}
+                {isWishlisted
+                  ? translate("Saved on this device")
+                  : translate("Save on this device")}
               </button>
             </div>
 
@@ -104,17 +110,74 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
               <span className={`stock-dot ${product.stockStatus}`} />
 
               {product.stockStatus === "in_stock"
-                ? `In stock · ${product.stock} available`
+                ? `${translate("In stock")} · ${product.stock} ${translate("available")}`
                 : product.stockStatus === "pre_order"
-                  ? "Available for pre-order"
-                  : "Currently unavailable"}
+                  ? translate("Available for pre-order")
+                  : translate("Currently unavailable")}
             </div>
-            <div className="quantity-control"><span>Quantity</span><div><button type="button" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button><strong>{quantity}</strong><button type="button" onClick={() => setQuantity(Math.min(Math.max(product.stock, 1), quantity + 1))}>+</button></div></div>
-            <div className="buy-actions"><button type="button" className="btn btn-primary" disabled={isOutOfStock} onClick={() => addItem({ productId: product.id, product, quantity })}>{isOutOfStock ? "Unavailable" : "Add to quotation cart"}</button><a className="btn btn-secondary whatsapp-action" href={`https://wa.me/94712061850?text=${encodeURIComponent(`I need a quotation for ${product.name}`)}`}><Image src="/images/social/whatsapp.png" alt="" width={18} height={18} /> Ask on WhatsApp</a></div>
-            <div className="detail-trust"><span>✓ Island-wide delivery</span><span>✓ Genuine parts support</span><span>✓ Technician guidance</span></div>
+            <div className="quantity-control">
+            <span>{translate("Quantity")}</span>
+            <div>
+              <button
+                type="button"
+                aria-label={translate("Decrease quantity")}
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+              >
+                −
+              </button>
+              <strong>{quantity}</strong>
+              <button
+                type="button"
+                aria-label={translate("Increase quantity")}
+                onClick={() =>
+                  setQuantity(Math.min(Math.max(product.stock, 1), quantity + 1))
+                }
+              >
+                +
+              </button>
+            </div>
+          </div>
+            <div className="buy-actions"><button type="button" className="btn btn-primary" disabled={isOutOfStock} onClick={() => addItem({ productId: product.id, product, quantity })}>{isOutOfStock
+              ? translate("Unavailable")
+              : translate("Add to quotation cart")}
+              </button><a className="btn btn-secondary whatsapp-action" href={`https://wa.me/94712061850?text=${encodeURIComponent(`I need a quotation for ${product.name}`)}`}><Image src="/images/social/whatsapp.png" alt="" width={18} height={18} />{translate("Ask on WhatsApp")}</a></div>
+            <div className="detail-trust">
+            <span>✓ {translate("Island-wide delivery")}</span>
+            <span>✓ {translate("Genuine parts support")}</span>
+            <span>✓ {translate("Technician guidance")}</span>
+          </div>
           </aside>
         </div>
-        <section className="detail-lower-grid"><div className="page-card"><p className="eyebrow">Technical information</p><h2>Specifications</h2><dl className="spec-list">{Object.entries(product.specs).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}<div><dt>SKU</dt><dd>{product.sku}</dd></div></dl></div><div className="page-card"><p className="eyebrow">Choosing the right machine</p><h2>Need help comparing?</h2><p>Tell us about your operation, fabric weight and output target. Our team can recommend the right machine and accessories for your workshop.</p><Link href="/contact" className="btn btn-primary">Request expert advice</Link></div></section>
+        <section className="detail-lower-grid">
+          <div className="page-card">
+            <p className="eyebrow">{translate("Technical information")}</p>
+            <h2>{translate("Specifications")}</h2>
+
+            <dl className="spec-list">
+              {Object.entries(product.specs).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{translate(label)}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>SKU</dt>
+                <dd>{product.sku}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="page-card">
+            <p className="eyebrow">{translate("Choosing the right machine")}</p>
+            <h2>{translate("Need help comparing?")}</h2>
+            <p>
+              {translate("Tell us about your operation, fabric weight and output target. Our team can recommend the right machine and accessories for your workshop.")}
+            </p>
+            <Link href="/contact" className="btn btn-primary">
+              {translate("Request expert advice")}
+            </Link>
+          </div>
+        </section>
       </div>
     </main>
   );

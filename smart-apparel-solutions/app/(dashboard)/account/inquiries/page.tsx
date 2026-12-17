@@ -5,8 +5,11 @@ import { useEffect, useState } from "react";
 import AccountPanel from "@/components/account/AccountPanel";
 import InquiryAttachments from "@/components/inquiries/InquiryAttachments";
 import { listInquiries, type InquiryRecord } from "@/services/inquiryService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function InquiriesPage() {
+  const { translate, language } = useLanguage();
+
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -28,20 +31,34 @@ export default function InquiriesPage() {
     return () => { active = false; };
   }, []);
 
+  const locale =
+    language === "si"
+      ? "si-LK"
+      : language === "ta"
+        ? "ta-LK"
+        : "en-LK";
+
   return (
-    <AccountPanel title="My inquiries" description="Review service and repair requests submitted to our team.">
-      {loading ? <p role="status">Loading your inquiries...</p> : null}
+    <AccountPanel
+      title={translate("My inquiries")}
+      description={translate("Review service and repair requests submitted to our team.")}
+    >
+      {loading ? <p role="status">{translate("Loading your inquiries...")}</p> : null}
       {error ? (
         <div className="form-feedback form-error" role="alert">
-          <p>{error}</p>
-          <Link className="btn btn-small-outline" href="/login">Sign in</Link>
+          <p>{translate(error)}</p>
+          <Link className="btn btn-small-outline" href="/login">
+            {translate("Sign in")}
+          </Link>
         </div>
       ) : null}
       {!loading && !error && !inquiries.length ? (
         <div className="empty-state" role="status">
-          <h2>No inquiries yet</h2>
-          <p>Your service and repair requests will appear here.</p>
-          <Link className="btn btn-primary" href="/services-repair">Request service</Link>
+          <h2>{translate("No inquiries yet")}</h2>
+          <p>{translate("Your service and repair requests will appear here.")}</p>
+          <Link className="btn btn-primary" href="/services-repair">
+            {translate("Request service")}
+          </Link>
         </div>
       ) : null}
       <div className="account-inquiry-list">
@@ -50,21 +67,21 @@ export default function InquiriesPage() {
         <article className="page-card account-inquiry-card" key={inquiry.inquiry_id}>
           <div className="account-inquiry-header">
             <div className="account-inquiry-title">
-              <p className="eyebrow">{inquiry.inquiry_type}</p>
+              <p className="eyebrow">{translate(inquiry.inquiry_type)}</p>
 
-              <h2>{inquiry.model || inquiry.inquiry_type}</h2>
+              <h2>{inquiry.model || translate(inquiry.inquiry_type)}</h2>
 
               <small className="account-inquiry-reference">
-                Reference: {inquiry.reference}
+                {translate("Reference")}: {inquiry.reference}
               </small>
 
               <small>
-                {new Date(inquiry.created_at).toLocaleString()}
+                {new Date(inquiry.created_at).toLocaleString(locale)}
               </small>
             </div>
 
             <span className={`account-inquiry-status status-${(inquiry.status || "Pending").toLowerCase()}`}>
-              {inquiry.status || "Pending"}
+              {translate(inquiry.status || "Pending")}
             </span>
           </div>
 

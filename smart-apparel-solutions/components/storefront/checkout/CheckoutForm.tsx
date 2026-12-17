@@ -1,9 +1,11 @@
+
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useCart } from "@/hooks/useCart";
+import { useLanguage } from "@/context/LanguageContext";
 
 export type DeliveryMethod = "ship" | "pickup";
 
@@ -101,6 +103,7 @@ interface AddressFieldsProps {
 
 function AddressFields({ value, onChange, prefix }: AddressFieldsProps) {
   const [showLine2, setShowLine2] = useState(value.line2 !== "");
+  const { translate } = useLanguage();
 
   function handle(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -117,33 +120,33 @@ function AddressFields({ value, onChange, prefix }: AddressFieldsProps) {
               <option key={c}>{c}</option>
             ))}
           </select>
-          <span>Country/Region</span>
+          <span>{translate("Country/Region")}</span>
           <Chevron />
         </label>
 
         <label className="co-field">
           <input required name="firstName" autoComplete={`${prefix} given-name`} maxLength={50} placeholder=" " value={value.firstName} onChange={handle} />
-          <span>First name</span>
+          <span>{translate("First name")}</span>
         </label>
 
         <label className="co-field">
           <input required name="lastName" autoComplete={`${prefix} family-name`} maxLength={50} placeholder=" " value={value.lastName} onChange={handle} />
-          <span>Last name</span>
+          <span>{translate("Last name")}</span>
         </label>
 
         <label className="co-field co-span-2">
           <input required name="line1" autoComplete={`${prefix} address-line1`} maxLength={200} placeholder=" " value={value.line1} onChange={handle} />
-          <span>Address</span>
+          <span>{translate("Address")}</span>
         </label>
 
         {showLine2 ? (
           <label className="co-field co-span-2">
             <input name="line2" autoComplete={`${prefix} address-line2`} maxLength={200} placeholder=" " value={value.line2} onChange={handle} />
-            <span>Apartment, suite, etc. (optional)</span>
+            <span>{translate("Apartment, suite, etc. (optional)")}</span>
           </label>
         ) : (
           <button type="button" className="co-link-btn co-span-2" onClick={() => setShowLine2(true)}>
-            + Add apartment, suite, etc.
+            {translate("+ Add apartment, suite, etc.")}
           </button>
         )}
       </div>
@@ -151,23 +154,23 @@ function AddressFields({ value, onChange, prefix }: AddressFieldsProps) {
       <div className="co-grid">
         <label className="co-field co-field-select">
           <select required name="city" value={value.city} onChange={handle} autoComplete={`${prefix} address-level2`}>
-            <option value="">Select a city</option>
+            <option value="">{translate("Select a city")}</option>
             {CITIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-          <span>City</span>
+          <span>{translate("City")}</span>
           <Chevron />
         </label>
 
         <label className="co-field">
           <input required name="postalCode" autoComplete={`${prefix} postal-code`} maxLength={20} placeholder=" " value={value.postalCode} onChange={handle} />
-          <span>Postal code</span>
+          <span>{translate("Postal code")}</span>
         </label>
 
         <label className="co-field co-span-2">
           <input required name="phone" type="tel" autoComplete="tel" maxLength={25} placeholder=" " value={value.phone} onChange={handle} />
-          <span>Phone</span>
+          <span>{translate("Phone")}</span>
         </label>
       </div>
     </>
@@ -185,6 +188,7 @@ export default function CheckoutForm({
   onDeliveryChange,
 }: CheckoutFormProps) {
   const { items } = useCart();
+  const { translate } = useLanguage();
 
   const [website, setWebsite] = useState(""); // honeypot
 
@@ -291,8 +295,8 @@ export default function CheckoutForm({
 
       {/* ---------- Contact information ---------- */}
       <div className="co-heading-row">
-        <h2 className="co-heading">Contact information</h2>
-        <span className="co-login">Verified customer</span>
+        <h2 className="co-heading">{translate("Contact information")}</h2>
+        <span className="co-login">{translate("Verified customer")}</span>
       </div>
 
       <label className="co-field">
@@ -305,14 +309,14 @@ export default function CheckoutForm({
           value={customerEmail}
           readOnly
         />
-        <span>Email address</span>
+        <span>{translate("Email address")}</span>
       </label>
-      <p className="co-hint">This order will be saved to your customer account.</p>
+      <p className="co-hint">{translate("This order will be saved to your customer account.")}</p>
 
       {/* ---------- Delivery ---------- */}
-      <h2 className="co-heading">Delivery</h2>
+      <h2 className="co-heading">{translate("Delivery")}</h2>
 
-      <div className="co-toggle" role="radiogroup" aria-label="Choose a delivery method">
+      <div className="co-toggle" role="radiogroup" aria-label={translate("Choose a delivery method")}>
         <label className={`co-toggle-btn${!isPickup ? " is-active" : ""}`}>
           <input type="radio" name="delivery" value="ship" className="sr-only" checked={!isPickup} onChange={() => setDelivery("ship")} />
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -320,7 +324,7 @@ export default function CheckoutForm({
             <circle cx="7" cy="17.5" r="1.8" stroke="currentColor" strokeWidth="1.6" />
             <circle cx="17" cy="17.5" r="1.8" stroke="currentColor" strokeWidth="1.6" />
           </svg>
-          Ship
+          {translate("Ship")}
         </label>
 
         <label className={`co-toggle-btn${isPickup ? " is-active" : ""}`}>
@@ -328,20 +332,20 @@ export default function CheckoutForm({
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 10l1.5-5h13L20 10M4 10v9h16v-9M4 10h16M9 19v-5h6v5" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
-          Store Pickup
+          {translate("Store Pickup")}
         </label>
       </div>
 
       {/* ---------- Pickup locations (pickup only) ---------- */}
       {isPickup && (
         <>
-          <h2 className="co-heading">Pickup locations</h2>
+          <h2 className="co-heading">{translate("Pickup locations")}</h2>
           <label className="co-pickup-loc is-selected">
             <input type="radio" name="pickupLocation" checked readOnly />
             <span className="co-pickup-loc-body">
               <span className="co-pickup-loc-top">
                 <span>{PICKUP_LOCATION.name}</span>
-                <span className="co-free">FREE</span>
+                <span className="co-free">{translate("FREE")}</span>
               </span>
               <span className="co-pickup-loc-addr">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -356,7 +360,9 @@ export default function CheckoutForm({
       )}
 
       {/* ---------- Shipping / Billing address ---------- */}
-      <h2 className="co-heading">{isPickup ? "Billing address" : "Shipping address"}</h2>
+      <h2 className="co-heading">
+        {translate(isPickup ? "Billing address" : "Shipping address")}
+      </h2>
       <AddressFields value={address} onChange={setAddress} prefix={isPickup ? "billing" : "shipping"} />
 
       {!isPickup && (
@@ -367,38 +373,38 @@ export default function CheckoutForm({
               checked={sameBilling}
               onChange={(e) => setSameBilling(e.target.checked)}
             />
-            Use same address for billing
+            {translate("Use same address for billing")}
           </label>
 
           {!sameBilling && (
             <>
-              <h2 className="co-heading">Billing address</h2>
+              <h2 className="co-heading">{translate("Billing address")}</h2>
               <AddressFields value={billing} onChange={setBilling} prefix="billing" />
             </>
           )}
 
           {/* ---------- Shipping options ---------- */}
-          <h2 className="co-heading">Shipping options</h2>
+          <h2 className="co-heading">{translate("Shipping options")}</h2>
           {shippingReady ? (
             <div className="co-pay-list">
               <label className="co-pay-item is-selected">
                 <span className="co-pay-row">
                   <input type="radio" name="shippingOption" checked readOnly />
-                  <span>Standard delivery</span>
-                  <span className="co-pay-aside">Confirmed after order</span>
+                  <span>{translate("Standard delivery")}</span>
+                  <span className="co-pay-aside">{translate("Confirmed after order")}</span>
                 </span>
               </label>
             </div>
           ) : (
-            <div className="co-box">Enter a shipping address to view shipping options.</div>
+            <div className="co-box">{translate("Enter a shipping address to view shipping options.")}</div>
           )}
         </>
       )}
 
       {/* ---------- Payment options ---------- */}
-      <h2 className="co-heading">Payment options</h2>
+      <h2 className="co-heading">{translate("Payment options")}</h2>
 
-      <div className="co-pay-list" role="radiogroup" aria-label="Payment options">
+      <div className="co-pay-list" role="radiogroup" aria-label={translate("Payment options")}>
         {paymentOptions.map((option) => {
           const selected = payment === option;
           const isCard = option === CARD_PAYMENT;
@@ -433,13 +439,13 @@ export default function CheckoutForm({
                       width={70}
                       height={24}
                     />
-                    Koko: Buy Now Pay Later
+                    {translate("Koko: Buy Now Pay Later")}
                   </span>
                 ) : (
-                  <span>{option}</span>
+                  <span>{translate(option)}</span>
                 )}
               </span>
-              {isCard && <span className="co-pay-detail">{CARD_PAYMENT}</span>}
+              {isCard && <span className="co-pay-detail">{translate(CARD_PAYMENT)}</span>}
             </label>
           );
         })}
@@ -452,7 +458,7 @@ export default function CheckoutForm({
           checked={showNote}
           onChange={(e) => setShowNote(e.target.checked)}
         />
-        Add a note to your order
+        {translate("Add a note to your order")}
       </label>
 
       {showNote && (
@@ -464,14 +470,14 @@ export default function CheckoutForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
-          <span>Notes: product questions or delivery notes</span>
+          <span>{translate("Notes: product questions or delivery notes")}</span>
         </label>
       )}
 
       <p className="co-terms">
-        By proceeding with your purchase you agree to our{" "}
-        <Link href="/terms">Terms and Conditions</Link> and{" "}
-        <Link href="/privacy-policy">Privacy Policy</Link>
+        {translate("By proceeding with your purchase you agree to our")}{" "}
+        <Link href="/terms">{translate("Terms and Conditions")}</Link> {translate("and")}{" "}
+        <Link href="/privacy-policy">{translate("Privacy Policy")}</Link>
       </p>
 
       {/* ---------- Actions ---------- */}
@@ -480,7 +486,7 @@ export default function CheckoutForm({
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          Return to Cart
+          {translate("Return to Cart")}
         </Link>
 
         <button
@@ -489,10 +495,10 @@ export default function CheckoutForm({
           disabled={!items.length || isSubmitting}
         >
           {!items.length
-            ? "Your cart is empty"
+            ? translate("Your cart is empty")
             : isSubmitting
-              ? "Processing..."
-              : "Place Order"}
+              ? translate("Processing...")
+              : translate("Place Order")}
         </button>
       </div>
     </form>

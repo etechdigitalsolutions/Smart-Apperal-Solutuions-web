@@ -20,7 +20,7 @@ import {
   RotateCcw,
   CornerDownLeft,
 } from "lucide-react";
-
+import { useLanguage } from "@/context/LanguageContext";
 import { sewingApplications } from "@/data/sewingCustomization";
 import { fetchProducts } from "@/lib/api/catalog";
 import type { Product } from "@/types";
@@ -44,6 +44,7 @@ export default function WhatDoYouSew() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [productError, setProductError] = useState("");
+  const { translate } = useLanguage();
 
   useEffect(() => {
     let active = true;
@@ -128,15 +129,13 @@ export default function WhatDoYouSew() {
       <div className="what-sew-container">
         <div className="what-sew-heading">
           <span className="what-sew-eyebrow">
-            MACHINE FINDER
+            {translate("MACHINE FINDER")}
           </span>
 
-          <h2>What do you sew?</h2>
+          <h2>{translate("What do you sew?")}</h2>
 
           <p>
-            Tell us what you make and what sewing operation
-            you need to perform. We&apos;ll help you find
-            suitable machines from our collection.
+            {translate("Tell us what you make and what sewing operation you need to perform. We'll help you find suitable machines from our collection.")}
           </p>
         </div>
 
@@ -159,10 +158,10 @@ export default function WhatDoYouSew() {
 
                 <span className="what-sew-progress-label">
                   {number === 1
-                    ? "Application"
+                    ? translate("Application")
                     : number === 2
-                      ? "Product type"
-                      : "Operation"}
+                      ? translate("Product type")
+                      : translate("Operation")}
                 </span>
               </div>
             ))}
@@ -172,11 +171,10 @@ export default function WhatDoYouSew() {
             {step === 1 && (
               <>
                 <div className="what-sew-step-heading">
-                  <span>STEP 01</span>
-                  <h3>What type of products do you make?</h3>
+                  <span>{translate("STEP 01")}</span>
+                  <h3>{translate("What type of products do you make?")}</h3>
                   <p>
-                    Select the application that best describes
-                    your sewing work.
+                    {translate("Select the application that best describes your sewing work.")}
                   </p>
                 </div>
 
@@ -204,7 +202,7 @@ export default function WhatDoYouSew() {
                         </span>
 
                         <span className="what-sew-option-title">
-                          {item.title}
+                          {translate(item.title)}
                         </span>
 
                         {isSelected && (
@@ -222,11 +220,10 @@ export default function WhatDoYouSew() {
             {step === 2 && (
               <>
                 <div className="what-sew-step-heading">
-                  <span>STEP 02</span>
-                  <h3>What are you sewing?</h3>
+                  <span>{translate("STEP 02")}</span>
+                  <h3>{translate("What are you sewing?")}</h3>
                   <p>
-                    Choose the product or garment type you
-                    work with.
+                    {translate("Choose the product or garment type you work with.")}
                   </p>
                 </div>
 
@@ -247,7 +244,7 @@ export default function WhatDoYouSew() {
                         }
                       >
                         <span className="what-sew-option-title">
-                          {item.title}
+                          {translate(item.title)}
                         </span>
 
                         {isSelected && (
@@ -262,13 +259,13 @@ export default function WhatDoYouSew() {
 
                 <div className="what-sew-custom-field">
                   <label htmlFor="custom-product-type">
-                    Or enter your own product type
+                    {translate("Or enter your own product type")}
                   </label>
 
                   <input
                     id="custom-product-type"
                     type="text"
-                    placeholder="e.g. School uniforms"
+                    placeholder={translate("e.g. School uniforms")}
                     value={customProductType}
                     onChange={(event) => {
                       setCustomProductType(event.target.value);
@@ -283,7 +280,7 @@ export default function WhatDoYouSew() {
                   />
                  <p className="what-sew-input-hint">
                   <CornerDownLeft size={13} />
-                  Type your operation above and press Enter
+                  {translate("Type your operation above and press Enter")}
                 </p>
                 </div>
               </>
@@ -292,11 +289,11 @@ export default function WhatDoYouSew() {
             {step === 3 && (
               <>
                 <div className="what-sew-step-heading">
-                  <span>STEP 03</span>
-                  <h3>Which sewing operation do you need?</h3>
+                  <span>{translate("STEP 03")}</span>
+                  <h3>{translate("Which sewing operation do you need?")}</h3>
                   <p>
-                    Select the operation you want to perform
-                    on your {selectedProductTypeName.toLowerCase()}.
+                    {translate("Select the operation you want to perform on your")}{" "}
+                    {translate(selectedProductTypeName.toLowerCase())}.
                   </p>
                 </div>
 
@@ -319,7 +316,7 @@ export default function WhatDoYouSew() {
                           }}
                         >
                           <span className="what-sew-option-title">
-                            {item.title}
+                            {translate(item.title)}
                           </span>
 
                           {isSelected && (
@@ -335,13 +332,13 @@ export default function WhatDoYouSew() {
 
                 <div className="what-sew-custom-field">
                   <label htmlFor="custom-operation">
-                    Or enter a different sewing operation
+                    {translate("Or enter a different sewing operation")}
                   </label>
 
                   <input
                     id="custom-operation"
                     type="text"
-                    placeholder="e.g. Decorative stitching"
+                    placeholder={translate("e.g. Decorative stitching")}
                     value={customOperation}
                     onChange={(event) => {
                       setCustomOperation(event.target.value);
@@ -354,13 +351,18 @@ export default function WhatDoYouSew() {
                   <div className="what-sew-results">
                     <div className="what-sew-results-heading">
                       <div>
-                        <span>MACHINE RECOMMENDATIONS</span>
-                        <h3>Machines for your operation</h3>
+                        <span>{translate("MACHINE RECOMMENDATIONS")}</span>
+                        <h3>{translate("Machines for your operation")}</h3>
                       </div>
                     </div>
 
-                    {isLoadingProducts ? <p role="status">Loading live product recommendations...</p> : null}
-                    {!isLoadingProducts && productError ? <p role="alert">{productError}</p> : null}
+                    {isLoadingProducts ? (
+                      <p role="status">{translate("Loading live product recommendations...")}</p>
+                    ) : null}
+
+                    {!isLoadingProducts && productError ? (
+                      <p role="alert">{translate("Live product recommendations are unavailable.")}</p>
+                    ) : null}
                     {!isLoadingProducts && !productError && recommendedProducts.length > 0 ? (
                       <div className="what-sew-product-list">
                         {recommendedProducts.map((product) => (
@@ -384,9 +386,11 @@ export default function WhatDoYouSew() {
 
                               <div className="what-sew-product-meta">
                                 <span>
-                                  {product.condition === "used"
-                                    ? "Used"
-                                    : "Brand New"}
+                                  {product.stockStatus === "in_stock"
+                                  ? translate("In Stock")
+                                  : product.stockStatus === "pre_order"
+                                    ? translate("Pre-order")
+                                    : translate("Out of Stock")}
                                 </span>
 
                                 <span
@@ -409,7 +413,7 @@ export default function WhatDoYouSew() {
                               href={`/products/${product.slug}`}
                               className="what-sew-view-link"
                             >
-                              View Machine
+                              {translate("View Machine")}
                               <ArrowRight size={16} />
                             </Link>
                           </div>
@@ -417,13 +421,10 @@ export default function WhatDoYouSew() {
                       </div>
                     ) : !isLoadingProducts && !productError ? (
                       <div className="what-sew-no-results">
-                        <h4>No exact machine match found</h4>
-                        <p>
-                          We couldn&apos;t find a confirmed matching
-                          machine in our current collection. Contact
-                          our team and we can help identify a suitable
-                          solution.
-                        </p>
+                        <h4>{translate("No exact machine match found")}</h4>
+<p>
+                        {translate("We couldn't find a confirmed matching machine in our current collection. Contact our team and we can help identify a suitable solution.")}
+                      </p>
                       </div>
                     ) : null}
                   </div>
@@ -435,15 +436,15 @@ export default function WhatDoYouSew() {
           <div className="what-sew-footer">
             <div className="what-sew-selection-summary">
               {selectedApplicationName && (
-                <span>{selectedApplicationName}</span>
+                <span>{translate(selectedApplicationName)}</span>
               )}
 
               {selectedProductTypeName && (
-                <span>{selectedProductTypeName}</span>
+                <span>{translate(selectedProductTypeName)}</span>
               )}
 
               {selectedOperationName && (
-                <span>{selectedOperationName}</span>
+                <span>{translate(selectedOperationName)}</span>
               )}
             </div>
 
@@ -455,7 +456,7 @@ export default function WhatDoYouSew() {
                   onClick={() => setStep((current) => current - 1)}
                 >
                   <ArrowLeft size={16} />
-                  Back
+                  {translate("Back")}
                 </button>
               )}
 
@@ -466,7 +467,7 @@ export default function WhatDoYouSew() {
                   onClick={resetCustomization}
                 >
                   <RotateCcw size={15} />
-                  Start Again
+                  {translate("Start Again")}
                 </button>
               )}
             </div>
