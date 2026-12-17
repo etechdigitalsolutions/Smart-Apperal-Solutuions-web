@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
+import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
@@ -59,6 +59,7 @@ export default function HomePage() {
   const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
   const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
   const [catalogError, setCatalogError] = useState("");
+  const { translate } = useLanguage();
 
   useEffect(() => {
     let active = true;
@@ -121,14 +122,35 @@ export default function HomePage() {
       <section className="home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
-            <p className="eyebrow">The workshop partner</p>
-            <h1>Make more.<br /><em>Make it better.</em></h1>
-            <p className="hero-lede">Industrial sewing, cutting and finishing equipment selected for the people who keep Sri Lanka&apos;s apparel industry moving.</p>
+            <p className="eyebrow">{translate("The workshop partner")}</p>
+
+            <h1>
+              {translate("Make more.")}
+              <br />
+              <em>{translate("Make it better.")}</em>
+            </h1>
+
+            <p className="hero-lede">
+              {translate("Industrial sewing, cutting and finishing equipment selected for the people who keep Sri Lanka's apparel industry moving.")}
+            </p>
+
             <div className="hero-actions">
-              <Link href="/products" className="btn btn-primary">Explore equipment <span>↗</span></Link>
-              <Link href="/services-repair" className="text-link">Talk to a specialist <span>↗</span></Link>
+              <Link href="/products" className="btn btn-primary">
+                {translate("Explore equipment")} <span>↗</span>
+              </Link>
+              <Link href="/services-repair" className="text-link">
+                {translate("Talk to a specialist")} <span>↗</span>
+              </Link>
             </div>
-            <div className="hero-proof"><span>01</span><p>Trusted machines<br />for serious makers</p></div>
+
+            <div className="hero-proof">
+              <span>01</span>
+              <p>
+                {translate("Trusted machines")}
+                <br />
+                {translate("for serious makers")}
+              </p>
+            </div>
           </div>
           <HeroSlideshow
             slides={heroSlides.length ? heroSlides : [{
@@ -142,24 +164,37 @@ export default function HomePage() {
       </section>
 
       <section className="trust-strip">
-        <div className="container trust-strip-inner">
-          <span>Genuine brands</span><span>Island-wide delivery</span><span>Technician support</span><span>Koko 3× installments</span>
-        </div>
-      </section>
+      <div className="container trust-strip-inner">
+        <span>{translate("Genuine brands")}</span>
+        <span>{translate("Island-wide delivery")}</span>
+        <span>{translate("Technician support")}</span>
+        <span>{translate("Koko 3× installments")}</span>
+      </div>
+    </section>
 
       <section className="container">
-        <div className="special-discount-banner" role="region" aria-label="Special discounts">
-          <div>
-            <p>Lowest Price Guaranteed</p>
-            <strong>Special discounts available</strong>
-          </div>
-          <span>අඩුම මිල – Guaranteed!</span>
+      <div
+        className="special-discount-banner"
+        role="region"
+        aria-label={translate("Special discounts")}
+      >
+        <div>
+          <p>{translate("Lowest Price Guaranteed")}</p>
+          <strong>{translate("Special discounts available")}</strong>
         </div>
-      </section>
+        <span>{translate("Lowest price – Guaranteed!")}</span>
+      </div>
+    </section>
 
       <section className="section home-section">
         <div className="container">
-          <div className="section-intro"><div><p className="eyebrow">Find your fit</p><h2>What are you making?</h2></div><p>Start with the work you do. We&apos;ll help you find equipment that earns its place on the floor.</p></div>
+          <div className="section-intro">
+            <div>
+              <p className="eyebrow">{translate("Find your fit")}</p>
+              <h2>{translate("What are you making?")}</h2>
+            </div>
+            <p>{translate("Start with the work you do. We'll help you find equipment that earns its place on the floor.")}</p>
+          </div>
           <div className="application-grid">
             {applications.map((application, index) => {
               const Icon = application.icon;
@@ -193,8 +228,8 @@ export default function HomePage() {
                   </span>
 
                   <span className="application-content">
-                    <h3>{application.title}</h3>
-                    <p>{application.copy}</p>
+                    <h3>{translate(application.title)}</h3>
+                    <p>{translate(application.copy)}</p>
                   </span>
 
                   <span className="card-arrow">↗</span>
@@ -213,11 +248,11 @@ export default function HomePage() {
 
           <div className="section-header">
             <div>
-              <p className="eyebrow">Your workshop, simplified</p>
-              <h2>Ready for the next run?</h2>
+              <p className="eyebrow">{translate("Your workshop, simplified")}</p>
+              <h2>{translate("Ready for the next run?")}</h2>
             </div>
             <p className="dashboard-description">
-              Everything you need to keep your production moving, all in one place.
+              {translate("Everything you need to keep your production moving, all in one place.")}
             </p>
           </div>
 
@@ -228,9 +263,9 @@ export default function HomePage() {
                 <PackageSearch size={25} />
               </span>
               <span className="dashboard-card-content">
-                <small>01 / EXPLORE</small>
-                <h3>Browse Equipment</h3>
-                <p>Find the right machines and equipment for your production needs.</p>
+                <small>{translate("01 / EXPLORE")}</small>
+                <h3>{translate("Browse Equipment")}</h3>
+                <p>{translate("Find the right machines and equipment for your production needs.")}</p>
               </span>
               <span className="dashboard-card-arrow">
                 <ArrowUpRight size={22} />
@@ -242,9 +277,9 @@ export default function HomePage() {
                 <Wrench size={25} />
               </span>
               <span className="dashboard-card-content">
-                <small>02 / SUPPORT</small>
-                <h3>Services & Repair</h3>
-                <p>Get technical assistance, maintenance and repair support.</p>
+                <small>{translate("02 / SUPPORT")}</small>
+                <h3>{translate("Services & Repair")}</h3>
+                <p>{translate("Get technical assistance, maintenance and repair support.")}</p>
               </span>
               <span className="dashboard-card-arrow">
                 <ArrowUpRight size={22} />
@@ -256,9 +291,9 @@ export default function HomePage() {
                 <CreditCard size={25} />
               </span>
               <span className="dashboard-card-content">
-                <small>03 / PAYMENT</small>
-                <h3>Installment Plans</h3>
-                <p>Explore flexible payment options for your equipment purchases.</p>
+                <small>{translate("03 / PAYMENT")}</small>
+                <h3>{translate("Installment Plans")}</h3>
+                <p>{translate("Explore flexible payment options for your equipment purchases.")}</p>
               </span>
               <span className="dashboard-card-arrow">
                 <ArrowUpRight size={22} />
@@ -270,9 +305,9 @@ export default function HomePage() {
                 <PackageCheck size={25} />
               </span>
               <span className="dashboard-card-content">
-                <small>04 / DELIVERY</small>
-                <h3>Track Your Order</h3>
-                <p>Stay informed about the progress of your order.</p>
+                <small>{translate("04 / DELIVERY")}</small>
+                <h3>{translate("Track Your Order")}</h3>
+                <p>{translate("Stay informed about the progress of your order.")}</p>
               </span>
               <span className="dashboard-card-arrow">
                 <ArrowUpRight size={22} />
@@ -285,23 +320,64 @@ export default function HomePage() {
 
       <section className="section home-section">
         <div className="container">
-          <div className="section-intro"><div><p className="eyebrow">The right tools, together</p><h2>Build your line</h2></div><p>From first stitch to final press, explore the equipment families that make a complete workshop.</p></div>
+          <div className="section-intro">
+            <div>
+              <p className="eyebrow">{translate("The right tools, together")}</p>
+              <h2>{translate("Build your line")}</h2>
+            </div>
+            <p>
+              {translate("From first stitch to final press, explore the equipment families that make a complete workshop.")}
+            </p>
+          </div>
           <div className="collection-grid">
             {collections.map((category) => {
-              return <Link href={`/products?category=${category.slug}`} key={category.slug} className="collection-card"><ManagedImage src={category.image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" /><div><p>{category.description}</p><h3>{category.name}</h3><span className="text-link">View collection ↗</span></div></Link>;
+              return <Link href={`/products?category=${category.slug}`} key={category.slug} className="collection-card"><ManagedImage src={category.image} alt={category.name} fill sizes="(max-width: 640px) 100vw, 20vw" /><span className="collection-overlay" />
+              <div>
+              <p>{category.description ? translate(category.description) : ""}</p>
+              <h3>{translate(category.name)}</h3>
+              <span className="text-link">
+                {translate("View collection")} ↗
+              </span>
+            </div></Link>;
             })}
           </div>
-          {catalogError ? <p className="form-error-text" role="alert">Live catalogue data is unavailable: {catalogError}</p> : null}
-          {!catalogError && collections.length === 0 ? <p className="empty-state">No active product categories are available.</p> : null}
+          {catalogError ? (
+            <p className="form-error-text" role="alert">
+              {translate("Live catalogue data is unavailable:")} {catalogError}
+            </p>
+          ) : null}
+
+          {!catalogError && collections.length === 0 ? (
+            <p className="empty-state">
+              {translate("No active product categories are available.")}
+            </p>
+          ) : null}
         </div>
       </section>
 
       <section className="section service-callout">
-      <div className="container service-callout-inner"><div><p className="eyebrow">More than a machine</p><h2>Keep production moving.</h2><p>Need a recommendation, installation, or a part that keeps a familiar machine running? Our team knows the work behind the work.</p></div><div className="service-actions"><Link href="/services-repair" className="btn btn-primary">Service & repair</Link><Link href="/quotations" className="btn btn-light">Get a quotation</Link></div></div>
+        <div className="container service-callout-inner">
+          <div>
+            <p className="eyebrow">{translate("More than a machine")}</p>
+            <h2>{translate("Keep production moving.")}</h2>
+            <p>
+              {translate("Need a recommendation, installation, or a part that keeps a familiar machine running? Our team knows the work behind the work.")}
+            </p>
+          </div>
+          <div className="service-actions">
+            <Link href="/services-repair" className="btn btn-primary">
+              {translate("Service & repair")}
+            </Link>
+            <Link href="/quotations" className="btn btn-light">
+              {translate("Get a quotation")}
+            </Link>
+          </div>
+        </div>
       </section>
 
       <section className="section home-section brand-section">
-        {brandImages.length ? <div className="container"><div className="section-header"><div><p className="eyebrow">Brands we stand behind</p><h2>Made to work hard</h2></div></div><div className="brand-grid">{brandImages.map((brand) => <div className="brand-wordmark" key={brand.image_id}><ManagedImage src={brand.public_url} alt={brand.alt_text || brand.entity_id || "Brand"} width={190} height={72} /></div>)}</div></div> : null}
+        {brandImages.length ? <div className="container"><div className="section-header"><div><p className="eyebrow">{translate("Brands we stand behind")}</p>
+<h2>{translate("Made to work hard")}</h2></div></div><div className="brand-grid">{brandImages.map((brand) => <div className="brand-wordmark" key={brand.image_id}><ManagedImage src={brand.public_url} alt={brand.alt_text || brand.entity_id || "Brand"} width={190} height={72} /></div>)}</div></div> : null}
       </section>
     </>
   );

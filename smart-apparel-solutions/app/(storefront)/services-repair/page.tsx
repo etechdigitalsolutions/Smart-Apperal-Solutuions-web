@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   Wrench,
   Settings2,
@@ -65,6 +66,8 @@ const services = [
 
 export default function ServicesRepairPage() {
   const { user, isHydrated } = useAuth();
+  const { translate } = useLanguage();
+
   const [attachments, setAttachments] = useState<SelectedImage[]>([]);
   const [imageError, setImageError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -87,37 +90,51 @@ export default function ServicesRepairPage() {
         if (active) setServiceImages(records);
       })
       .catch((error: unknown) => {
-        console.error(error instanceof Error ? error.message : "Unable to load service images.");
+        console.error(
+          error instanceof Error
+            ? error.message
+            : "Unable to load service images."
+        );
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
-  useEffect(() => () => {
-    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    previewUrlsRef.current.clear();
-  }, []);
+  useEffect(
+    () => () => {
+      previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrlsRef.current.clear();
+    },
+    []
+  );
 
   function handleImages(event: ChangeEvent<HTMLInputElement>) {
     setImageError("");
     const files = Array.from(event.target.files ?? []);
     event.currentTarget.value = "";
+
     if (attachments.length + files.length > MAX_INQUIRY_IMAGES) {
-      setImageError(`You can attach up to ${MAX_INQUIRY_IMAGES} images.`);
+      setImageError(translate("You can attach up to 5 images."));
       return;
     }
+
     if (files.some((file) => !ALLOWED_IMAGE_TYPES.has(file.type))) {
-      setImageError("Use JPEG, PNG, or WebP images.");
+      setImageError(translate("Use JPEG, PNG, or WebP images."));
       return;
     }
+
     if (files.some((file) => file.size < 1 || file.size > MAX_IMAGE_SIZE)) {
-      setImageError("Each image must be between 1 byte and 5 MB.");
+      setImageError(translate("Each image must be between 1 byte and 5 MB."));
       return;
     }
+
     const additions = files.map((file) => {
       const previewUrl = URL.createObjectURL(file);
       previewUrlsRef.current.add(previewUrl);
       return { file, previewUrl };
     });
+
     setAttachments((current) => [...current, ...additions]);
     setSubmitError("");
     setSuccessMessage("");
@@ -125,12 +142,14 @@ export default function ServicesRepairPage() {
 
   function removeAttachment(index: number) {
     const attachment = attachments[index];
+
     if (attachment) {
       URL.revokeObjectURL(attachment.previewUrl);
       previewUrlsRef.current.delete(attachment.previewUrl);
     }
+
     setAttachments((current) =>
-      current.filter((_, currentIndex) => currentIndex !== index),
+      current.filter((_, currentIndex) => currentIndex !== index)
     );
   }
 
@@ -143,23 +162,32 @@ export default function ServicesRepairPage() {
     const trimmedMessage = message.trim();
 
     if (trimmedName.length < 2 || trimmedName.length > 120) {
-      errors.name = "Enter your name (2 to 120 characters).";
+      errors.name = translate("Enter your name (2 to 120 characters).");
     }
+
     if (
       trimmedEmail.length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
     ) {
-      errors.email = "Enter a valid email address.";
+      errors.email = translate("Enter a valid email address.");
     }
+
     if (!/^07[0-9]{8}$/.test(trimmedPhone)) {
-      errors.phone = "Please enter a valid phone number.";
+      errors.phone = translate("Please enter a valid phone number.");
     }
+
     if (trimmedModel.length > 120) {
-      errors.model = "Machine or product model must be 120 characters or fewer.";
+      errors.model = translate(
+        "Machine or product model must be 120 characters or fewer."
+      );
     }
+
     if (trimmedMessage.length < 10 || trimmedMessage.length > 5000) {
-      errors.message = "Describe the issue in 10 to 5,000 characters.";
+      errors.message = translate(
+        "Describe the issue in 10 to 5,000 characters."
+      );
     }
+
     return errors;
   }
 
@@ -172,22 +200,30 @@ export default function ServicesRepairPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
+
     setSubmitError("");
     setSuccessMessage("");
+
     if (!isHydrated || user?.role !== "customer") {
-      setSubmitError("Sign in with a customer account before submitting an inquiry.");
+      setSubmitError(
+        translate(
+          "Sign in with a customer account before submitting an inquiry."
+        )
+      );
       return;
     }
 
     const errors = validateFields();
     setFieldErrors(errors);
+
     if (Object.keys(errors).length) {
-      setSubmitError("Please check the highlighted fields.");
+      setSubmitError(translate("Please check the highlighted fields."));
       return;
     }
 
     if (!referenceRef.current) referenceRef.current = createReference();
     setIsSubmitting(true);
+
     try {
       await submitServiceInquiry({
         reference: referenceRef.current,
@@ -203,6 +239,7 @@ export default function ServicesRepairPage() {
         URL.revokeObjectURL(previewUrl);
         previewUrlsRef.current.delete(previewUrl);
       });
+
       setAttachments([]);
       setName(null);
       setEmail(null);
@@ -211,19 +248,30 @@ export default function ServicesRepairPage() {
       setMessage("");
       setFieldErrors({});
       referenceRef.current = null;
+
       setSuccessMessage(
-        "Your service inquiry has been submitted successfully. Our team will contact you soon.",
+        translate(
+          "Your service inquiry has been submitted successfully. Our team will contact you soon."
+        )
       );
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        setSubmitError("Your sign-in has expired. Sign in again, then retry your inquiry.");
+        setSubmitError(
+          translate(
+            "Your sign-in has expired. Sign in again, then retry your inquiry."
+          )
+        );
       } else if (error instanceof ApiError && error.status === 403) {
-        setSubmitError("A customer account is required to submit a service inquiry.");
+        setSubmitError(
+          translate(
+            "A customer account is required to submit a service inquiry."
+          )
+        );
       } else {
         setSubmitError(
           error instanceof Error
             ? error.message
-            : "Unable to submit your inquiry. Please try again.",
+            : translate("Unable to submit your inquiry. Please try again.")
         );
       }
     } finally {
@@ -239,32 +287,33 @@ export default function ServicesRepairPage() {
     <main className="page-shell services-page">
       <div className="container">
         <Link href="/" className="link-arrow account-back-home">
-          ← Back to Home
+          ← {translate("Back to Home")}
         </Link>
 
         <section className="services-hero">
           <div className="services-hero-content">
             <span className="services-label">
               <Wrench size={15} />
-              PROFESSIONAL MACHINE SUPPORT
+              {translate("PROFESSIONAL MACHINE SUPPORT")}
             </span>
 
             <h1>
-              Keep your production
-              <span> moving forward.</span>
+              {translate("Keep your production")}
+              <span> {translate("moving forward.")}</span>
             </h1>
 
             <p>
-              From machine installation to expert repairs and genuine spare
-              parts, we help keep your workshop running smoothly.
+              {translate(
+                "From machine installation to expert repairs and genuine spare parts, we help keep your workshop running smoothly."
+              )}
             </p>
 
             <div className="services-hero-actions">
               <Link href="/contact" className="btn btn-primary">
-                Contact Support <ArrowRight size={17} />
+                {translate("Contact Support")} <ArrowRight size={17} />
               </Link>
               <span className="services-response-note">
-                We&apos;re here to help your workshop.
+                {translate("We're here to help your workshop.")}
               </span>
             </div>
           </div>
@@ -274,7 +323,7 @@ export default function ServicesRepairPage() {
               <Wrench size={68} strokeWidth={1.3} />
             </div>
             <span className="services-visual-caption">
-              Reliable support for every stage of production
+              {translate("Reliable support for every stage of production")}
             </span>
           </div>
         </section>
@@ -282,11 +331,12 @@ export default function ServicesRepairPage() {
         <section className="services-options">
           <div className="services-section-heading">
             <div>
-              <p className="eyebrow">HOW WE CAN HELP</p>
-              <h2>Our Service & Repair Solutions</h2>
+              <p className="eyebrow">{translate("HOW WE CAN HELP")}</p>
+              <h2>{translate("Our Service & Repair Solutions")}</h2>
               <p>
-                Explore our support options and find the right assistance for
-                your equipment.
+                {translate(
+                  "Explore our support options and find the right assistance for your equipment."
+                )}
               </p>
             </div>
           </div>
@@ -306,93 +356,136 @@ export default function ServicesRepairPage() {
                     </span>
                   </div>
 
-                  <span className="services-card-tag">{service.tag}</span>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
+                  <span className="services-card-tag">
+                    {translate(service.tag)}
+                  </span>
+                  <h3>{translate(service.title)}</h3>
+                  <p>{translate(service.description)}</p>
 
                   <Link
                     href="/contact"
                     className="services-card-link"
-                    aria-label={`Contact us about ${service.title}`}
+                    aria-label={`${translate("Contact us about")} ${translate(service.title)}`}
                   >
-                    Get support <ArrowRight size={16} />
+                    {translate("Get support")} <ArrowRight size={16} />
                   </Link>
                 </article>
               );
             })}
           </div>
         </section>
+
         <section className="services-updates">
-  <div className="services-section-heading">
-    <div>
-      <p className="eyebrow">SMART APPAREL SOLUTIONS</p>
-      <h2>Latest Updates</h2>
-      <p>Explore our service hotline and experience center.</p>
-    </div>
-  </div>
+          <div className="services-section-heading">
+            <div>
+              <p className="eyebrow">{translate("SMART APPAREL SOLUTIONS")}</p>
+              <h2>{translate("Latest Updates")}</h2>
+              <p>
+                {translate(
+                  "Explore our service hotline and experience center."
+                )}
+              </p>
+            </div>
+          </div>
 
-  <div className="services-updates-grid">
-    <article className="services-update-card">
-      <ManagedImage
-        src={serviceImages.find((image) => image.entity_id === "service-hotline")?.public_url}
-        alt="Smart Apparel Solutions service hotline and contact information"
-        width={1536}
-        height={1024}
-        className="services-update-image"
-      />
-      <div className="services-update-content">
-        <h3>Service Hotline</h3>
-        <p>Need assistance? Contact our team through the service hotline.</p>
-        <Link href="/contact" className="services-card-link">
-          Contact Support <ArrowRight size={16} />
-        </Link>
-      </div>
-    </article>
+          <div className="services-updates-grid">
+            <article className="services-update-card">
+              <ManagedImage
+                src={
+                  serviceImages.find(
+                    (image) => image.entity_id === "service-hotline"
+                  )?.public_url
+                }
+                alt={translate(
+                  "Smart Apparel Solutions service hotline and contact information"
+                )}
+                width={1536}
+                height={1024}
+                className="services-update-image"
+              />
+              <div className="services-update-content">
+                <h3>{translate("Service Hotline")}</h3>
+                <p>
+                  {translate(
+                    "Need assistance? Contact our team through the service hotline."
+                  )}
+                </p>
+                <Link href="/contact" className="services-card-link">
+                  {translate("Contact Support")} <ArrowRight size={16} />
+                </Link>
+              </div>
+            </article>
 
-    <article className="services-update-card">
-      <ManagedImage
-        src={serviceImages.find((image) => image.entity_id === "experience-center")?.public_url}
-        alt="Smart Apparel Solutions Experience Center"
-        width={1536}
-        height={1536}
-        className="services-update-image"
-      />
-      <div className="services-update-content">
-        <h3>Experience Center</h3>
-        <p>Discover our machines, parts and apparel solutions.</p>
-        <Link href="/contact" className="services-card-link">
-          Get in Touch <ArrowRight size={16} />
-        </Link>
-      </div>
-    </article>
-  </div>
-</section>
+            <article className="services-update-card">
+              <ManagedImage
+                src={
+                  serviceImages.find(
+                    (image) => image.entity_id === "experience-center"
+                  )?.public_url
+                }
+                alt={translate("Smart Apparel Solutions Experience Center")}
+                width={1536}
+                height={1536}
+                className="services-update-image"
+              />
+              <div className="services-update-content">
+                <h3>{translate("Experience Center")}</h3>
+                <p>
+                  {translate(
+                    "Discover our machines, parts and apparel solutions."
+                  )}
+                </p>
+                <Link href="/contact" className="services-card-link">
+                  {translate("Get in Touch")} <ArrowRight size={16} />
+                </Link>
+              </div>
+            </article>
+          </div>
+        </section>
 
         <section id="service-inquiry" className="services-inquiry-section">
           <div className="services-section-heading">
             <div>
-              <p className="eyebrow">REQUEST ASSISTANCE</p>
-              <h2>Submit a Service or Repair Inquiry</h2>
-              <p>Sign in to link your request to your customer account. Add photos to help our technicians understand the issue.</p>
+              <p className="eyebrow">{translate("REQUEST ASSISTANCE")}</p>
+              <h2>{translate("Submit a Service or Repair Inquiry")}</h2>
+              <p>
+                {translate(
+                  "Sign in to link your request to your customer account. Add photos to help our technicians understand the issue."
+                )}
+              </p>
             </div>
           </div>
-          <form className="services-inquiry-form page-card" onSubmit={handleSubmit} noValidate>
-            {!isHydrated ? <p role="status">Checking your sign-in...</p> : null}
+
+          <form
+            className="services-inquiry-form page-card"
+            onSubmit={handleSubmit}
+            noValidate
+          >
+            {!isHydrated ? (
+              <p role="status">
+                {translate("Checking your sign-in...")}
+              </p>
+            ) : null}
+
             {isHydrated && !customerSignedIn ? (
               <div className="form-feedback form-error" role="status">
-                <p>Sign in with a customer account to submit an inquiry. Guest submissions are not enabled.</p>
+                <p>
+                  {translate(
+                    "Sign in with a customer account to submit an inquiry. Guest submissions are not enabled."
+                  )}
+                </p>
                 <Link
                   className="btn btn-small-outline"
                   href="/login?returnTo=%2Fservices-repair%23service-inquiry"
                 >
-                  Sign in
+                  {translate("Sign in")}
                 </Link>
               </div>
             ) : null}
-            <div className="form-grid">
 
+            <div className="form-grid">
               <label>
-                Name
+                {translate("Name")}
                 <input
                   required
                   name="name"
@@ -401,10 +494,12 @@ export default function ServicesRepairPage() {
                     setName(event.target.value);
                     setFieldErrors((current) => ({ ...current, name: "" }));
                   }}
-                  placeholder="Your name"
+                  placeholder={translate("Your name")}
                   autoComplete="name"
                   aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby={fieldErrors.name ? "service-name-error" : undefined}
+                  aria-describedby={
+                    fieldErrors.name ? "service-name-error" : undefined
+                  }
                   disabled={isSubmitting}
                 />
                 {fieldErrors.name ? (
@@ -415,7 +510,7 @@ export default function ServicesRepairPage() {
               </label>
 
               <label>
-                Phone
+                {translate("Phone")}
                 <input
                   required
                   name="phone"
@@ -434,10 +529,12 @@ export default function ServicesRepairPage() {
                   pattern="07[0-9]{8}"
                   maxLength={10}
                   minLength={10}
-                  title="Please enter a valid phone number."
+                  title={translate("Please enter a valid phone number.")}
                   autoComplete="tel"
                   aria-invalid={Boolean(fieldErrors.phone)}
-                  aria-describedby={fieldErrors.phone ? "service-phone-error" : undefined}
+                  aria-describedby={
+                    fieldErrors.phone ? "service-phone-error" : undefined
+                  }
                   disabled={isSubmitting}
                 />
                 {fieldErrors.phone ? (
@@ -448,7 +545,7 @@ export default function ServicesRepairPage() {
               </label>
 
               <label className="form-span-two">
-                Email
+                {translate("Email")}
                 <input
                   required
                   name="email"
@@ -461,7 +558,9 @@ export default function ServicesRepairPage() {
                   placeholder="you@example.com"
                   autoComplete="email"
                   aria-invalid={Boolean(fieldErrors.email)}
-                  aria-describedby={fieldErrors.email ? "service-email-error" : undefined}
+                  aria-describedby={
+                    fieldErrors.email ? "service-email-error" : undefined
+                  }
                   disabled={isSubmitting}
                 />
                 {fieldErrors.email ? (
@@ -472,7 +571,8 @@ export default function ServicesRepairPage() {
               </label>
 
               <label className="form-span-two">
-                Machine / product model <span>(optional)</span>
+                {translate("Machine / product model")}{" "}
+                <span>({translate("optional")})</span>
                 <input
                   name="model"
                   value={model}
@@ -482,7 +582,9 @@ export default function ServicesRepairPage() {
                   }}
                   placeholder="e.g. Juki DDL-8700"
                   aria-invalid={Boolean(fieldErrors.model)}
-                  aria-describedby={fieldErrors.model ? "service-model-error" : undefined}
+                  aria-describedby={
+                    fieldErrors.model ? "service-model-error" : undefined
+                  }
                   disabled={isSubmitting}
                 />
                 {fieldErrors.model ? (
@@ -493,7 +595,7 @@ export default function ServicesRepairPage() {
               </label>
 
               <label className="form-span-two">
-                Describe the issue
+                {translate("Describe the issue")}
                 <textarea
                   required
                   name="message"
@@ -501,11 +603,18 @@ export default function ServicesRepairPage() {
                   value={message}
                   onChange={(event) => {
                     setMessage(event.target.value);
-                    setFieldErrors((current) => ({ ...current, message: "" }));
+                    setFieldErrors((current) => ({
+                      ...current,
+                      message: "",
+                    }));
                   }}
-                  placeholder="Describe the symptoms and when the issue started."
+                  placeholder={translate(
+                    "Describe the symptoms and when the issue started."
+                  )}
                   aria-invalid={Boolean(fieldErrors.message)}
-                  aria-describedby={fieldErrors.message ? "service-message-error" : undefined}
+                  aria-describedby={
+                    fieldErrors.message ? "service-message-error" : undefined
+                  }
                   disabled={isSubmitting}
                 />
                 {fieldErrors.message ? (
@@ -514,11 +623,15 @@ export default function ServicesRepairPage() {
                   </small>
                 ) : null}
               </label>
-
             </div>
+
             <label className="inquiry-upload">
-              <strong>Upload images</strong>
-              <span>Up to {MAX_INQUIRY_IMAGES} JPEG, PNG, or WebP images; 5 MB each.</span>
+              <strong>{translate("Upload images")}</strong>
+              <span>
+                {translate(
+                  "Up to 5 JPEG, PNG, or WebP images; 5 MB each."
+                )}
+              </span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -527,23 +640,55 @@ export default function ServicesRepairPage() {
                 disabled={isSubmitting || !customerSignedIn}
               />
             </label>
-            {imageError ? <p className="form-error-text" role="alert">{imageError}</p> : null}
+
+            {imageError ? (
+              <p className="form-error-text" role="alert">
+                {imageError}
+              </p>
+            ) : null}
+
             {attachments.length ? (
               <div className="inquiry-previews">
                 {attachments.map(({ file, previewUrl }, index) => (
                   <div key={`${file.name}-${file.lastModified}-${index}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={previewUrl} alt={`Upload preview ${index + 1}`} />
-                    <button type="button" onClick={() => removeAttachment(index)} disabled={isSubmitting}>Remove</button>
+                    <img
+                      src={previewUrl}
+                      alt={`${translate("Upload preview")} ${index + 1}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeAttachment(index)}
+                      disabled={isSubmitting}
+                    >
+                      {translate("Remove")}
+                    </button>
                   </div>
                 ))}
               </div>
             ) : null}
-            <button type="submit" className="btn btn-primary" disabled={isSubmitting || !customerSignedIn}>
-              {isSubmitting ? "Submitting inquiry..." : "Submit inquiry"}
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={isSubmitting || !customerSignedIn}
+            >
+              {isSubmitting
+                ? translate("Submitting inquiry...")
+                : translate("Submit inquiry")}
             </button>
-            {submitError ? <div className="form-feedback form-error" role="alert">{submitError}</div> : null}
-            {successMessage ? <div className="form-feedback form-success" role="status">{successMessage}</div> : null}
+
+            {submitError ? (
+              <div className="form-feedback form-error" role="alert">
+                {submitError}
+              </div>
+            ) : null}
+
+            {successMessage ? (
+              <div className="form-feedback form-success" role="status">
+                {successMessage}
+              </div>
+            ) : null}
           </form>
         </section>
 
@@ -552,14 +697,15 @@ export default function ServicesRepairPage() {
             <Headset size={28} />
           </div>
           <div>
-            <h2>Need help with your machine?</h2>
+            <h2>{translate("Need help with your machine?")}</h2>
             <p>
-              Get in touch with our team and tell us how we can assist your
-              workshop.
+              {translate(
+                "Get in touch with our team and tell us how we can assist your workshop."
+              )}
             </p>
           </div>
           <Link href="/contact" className="btn btn-primary">
-            Contact Us <ArrowRight size={17} />
+            {translate("Contact Us")} <ArrowRight size={17} />
           </Link>
         </section>
       </div>

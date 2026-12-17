@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -17,6 +18,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar } from "@/components/ui/avatar";
 import { Modal } from "@/components/ui/modal";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface AccountPanelProps {
   title: string;
@@ -40,25 +42,38 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function AccountPanel({ title, description, children }: AccountPanelProps) {
+export default function AccountPanel({
+  title,
+  description,
+  children,
+}: AccountPanelProps) {
+  const { translate } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout, isHydrated } = useAuth();
+
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
-    if (isHydrated && !user) router.replace("/login?returnTo=%2Faccount");
+    if (isHydrated && !user) {
+      router.replace("/login?returnTo=%2Faccount");
+    }
   }, [isHydrated, router, user]);
 
   if (!isHydrated || !user) {
     return (
-      <main className="account-loading" aria-busy="true" aria-live="polite">
+      <main
+        className="account-loading"
+        aria-busy="true"
+        aria-live="polite"
+      >
         <div className="account-loading-card" aria-hidden>
           <div className="account-skeleton account-skeleton-sidebar" />
           <div className="account-skeleton account-skeleton-main" />
         </div>
-        <p>Loading your account…</p>
+
+        <p>{translate("Loading your account…")}</p>
       </main>
     );
   }
@@ -80,20 +95,25 @@ export default function AccountPanel({ title, description, children }: AccountPa
       <div className="account-layout container">
         <aside className="account-sidebar">
           <Link href="/account" className="account-brand">
-            <strong>My account</strong>
+            <strong>{translate("My account")}</strong>
           </Link>
 
           <div className="account-user">
             <Avatar name={user.name} src={user.avatar} />
+
             <div>
               <strong>{user.name}</strong>
               <span>{user.email}</span>
             </div>
           </div>
 
-          <nav className="account-nav" aria-label="Account navigation">
+          <nav
+            className="account-nav"
+            aria-label={translate("Account navigation")}
+          >
             {navigation.map(({ label, href, icon: Icon }) => {
               const active = isActivePath(pathname, href);
+
               return (
                 <Link
                   key={href}
@@ -102,7 +122,7 @@ export default function AccountPanel({ title, description, children }: AccountPa
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon size={18} aria-hidden />
-                  <span>{label}</span>
+                  <span>{translate(label)}</span>
                 </Link>
               );
             })}
@@ -111,48 +131,71 @@ export default function AccountPanel({ title, description, children }: AccountPa
           <button
             type="button"
             className="account-logout"
-            onClick={() => setConfirmLogout(true)}
+            onClick={() => {
+              setLogoutError("");
+              setConfirmLogout(true);
+            }}
           >
-            <LogOut size={18} aria-hidden /> Logout
+            <LogOut size={18} aria-hidden />
+            {translate("Logout")}
           </button>
         </aside>
 
         <section className="account-content">
           <div className="account-heading">
             <div>
-              <p className="eyebrow">Customer account</p>
+              <p className="eyebrow">
+                {translate("Customer account")}
+              </p>
+
               <h1>{title}</h1>
               <p>{description}</p>
             </div>
+
             <Link href="/products" className="btn btn-primary">
-              Explore equipment
+              {translate("Explore equipment")}
             </Link>
           </div>
+
           {children}
         </section>
       </div>
 
       <Modal
         open={confirmLogout}
-        title="Sign out?"
+        title={translate("Sign out?")}
         onClose={() => setConfirmLogout(false)}
         actions={
           <>
-            <button type="button" className="btn btn-outline" onClick={() => setConfirmLogout(false)}>
-              Cancel
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setConfirmLogout(false)}
+            >
+              {translate("Cancel")}
             </button>
-            <button type="button" className="btn btn-danger" onClick={handleLogout}>
-              Logout
+
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={handleLogout}
+            >
+              {translate("Logout")}
             </button>
           </>
         }
       >
         {logoutError ? (
           <p className="form-feedback form-error" role="alert">
-            {logoutError}
+            {translate(logoutError)}
           </p>
         ) : null}
-        <p>You will need to sign in again to access your account, orders and wishlist.</p>
+
+        <p>
+          {translate(
+            "You will need to sign in again to access your account, orders and wishlist.",
+          )}
+        </p>
       </Modal>
     </main>
   );

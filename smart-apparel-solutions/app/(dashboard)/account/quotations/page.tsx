@@ -3,18 +3,27 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AccountPanel from "@/components/account/AccountPanel";
+import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils/helpers";
 import {
   listQuotations,
   type QuotationRecord,
 } from "@/services/quotationService";
 
-function formatDate(value?: string): string {
+function formatDate(value?: string, language: string = "en"): string {
   if (!value) return "Date unavailable";
   const date = new Date(value);
+
+  const locale =
+    language === "si"
+      ? "si-LK"
+      : language === "ta"
+        ? "ta-LK"
+        : "en-LK";
+
   return Number.isNaN(date.getTime())
     ? "Date unavailable"
-    : date.toLocaleString();
+    : date.toLocaleString(locale);
 }
 
 function formatStatus(status?: string): string {
@@ -23,6 +32,8 @@ function formatStatus(status?: string): string {
 }
 
 export default function QuotationHistoryPage() {
+  const { translate, language } = useLanguage();
+
   const [quotations, setQuotations] = useState<QuotationRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -46,27 +57,32 @@ export default function QuotationHistoryPage() {
 
   return (
     <AccountPanel
-      title="My quotations"
-      description="View quotation requests and their current status."
+      title={translate("My quotations")}
+      description={translate("View quotation requests and their current status.")}
     >
-      {isLoading ? <p role="status">Loading your quotations...</p> : null}
+      {isLoading ? (
+        <p role="status">{translate("Loading your quotations...")}</p>
+      ) : null}
+
       {hasError ? (
         <div className="form-feedback form-error" role="alert">
-          <p>We could not load your quotations right now.</p>
+          <p>{translate("We could not load your quotations right now.")}</p>
           <Link className="btn btn-small-outline" href="/login">
-            Sign in
+            {translate("Sign in")}
           </Link>
         </div>
       ) : null}
+
       {!isLoading && !hasError && !quotations.length ? (
         <div className="empty-state" role="status">
-          <h2>No quotations yet</h2>
-          <p>Your quotation requests will appear here.</p>
+          <h2>{translate("No quotations yet")}</h2>
+          <p>{translate("Your quotation requests will appear here.")}</p>
           <Link href="/quotations" className="btn btn-primary">
-            Request a quotation
+            {translate("Request a quotation")}
           </Link>
         </div>
       ) : null}
+
       {!isLoading && !hasError && quotations.length ? (
         <div className="account-inquiry-list">
           {quotations.map((quotation) => {
@@ -85,12 +101,17 @@ export default function QuotationHistoryPage() {
               >
                 <div className="account-inquiry-header">
                   <div>
-                    <p className="eyebrow">Quotation request</p>
-                    <h2>Reference: {quotation.reference}</h2>
-                    <small>{formatDate(quotation.created_at)}</small>
+                    <p className="eyebrow">{translate("Quotation request")}</p>
+                    <h2>
+                      {translate("Reference")}: {quotation.reference}
+                    </h2>
+                    <small>{translate(formatDate(quotation.created_at, language))}</small>
                   </div>
-                  <span className={`status-pill ${statusClass}`}>{status}</span>
+                  <span className={`status-pill ${statusClass}`}>
+                    {translate(status)}
+                  </span>
                 </div>
+
                 {quotationItems.length ? (
                   <ul className="account-quotation-items">
                     {quotationItems.map((item, index) => (
@@ -124,6 +145,7 @@ export default function QuotationHistoryPage() {
                     ))}
                   </ul>
                 ) : null}
+
                 {quotation.notes ? <p>{quotation.notes}</p> : null}
                 {showPricing ? (
                   <p>

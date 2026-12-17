@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,19 +15,20 @@ import { useAuth } from "@/hooks/useAuth";
 
 import { orderService } from "@/services/orderService";
 import { customerService } from "@/services/customerService";
-
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items } = useCart();
   const { user, isHydrated } = useAuth();
+  const { translate } = useLanguage();
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const shellRef = useRef<HTMLElement>(null);
   const orderKeyRef = useRef("");
   const hasItems = items.length > 0;
   const [delivery, setDelivery] = useState<DeliveryMethod>("ship");
-
 
   // Keeps the fixed summary just below the header: it starts under the
   // header block, then follows the sticky header while the page scrolls.
@@ -55,83 +57,93 @@ export default function CheckoutPage() {
     };
   }, [hasItems]);
 
+  async function handleCheckout(data: CheckoutFormData) {
+    if (items.length === 0 || isSubmitting) return;
 
-async function handleCheckout(data: CheckoutFormData) {
-  if (items.length === 0 || isSubmitting) return;
-  if (!user) {
-    setCheckoutError("Sign in with your customer account before placing an order.");
-    return;
-  }
-
-  setIsSubmitting(true);
-
-  try {
-    await customerService.saveCart(items);
-    const apiResult = await orderService.create({
-      idempotencyKey: orderKeyRef.current || (orderKeyRef.current = crypto.randomUUID()),
-      items: items.map((item) => ({
-        itemId: Number(item.productId),
-        quantity: item.quantity,
-      })),
-      shippingAddress: {
-        fullName: data.fullName,
-        phone: data.phone || data.billing?.phone || "",
-        line1: data.line1 || data.billing?.line1 || "",
-        line2: data.line2 || data.billing?.line2 || "",
-        city: data.city || data.billing?.city || "",
-        state: data.state || "",
-        postalCode: data.postalCode || data.billing?.postalCode || "",
-        country: data.country || data.billing?.country || "",
-      },
-      deliveryMethod: data.delivery === "pickup" ? "pickup" : "delivery",
-      paymentMethod:
-        data.payment === "Visa / MasterCard"
-          ? "webxpay"
-          : data.payment === "Direct bank transfer"
-            ? "bank_transfer"
-            : data.payment === "Cheque payments"
-              ? "cheque"
-              : data.payment === "Koko"
-                ? "koko"
-                : data.delivery === "pickup"
-                  ? "cash_on_pickup"
-                  : "cash_on_delivery",
-      couponCode: null,
-      notes: data.notes,
-    });
-
-    if (!apiResult.success) {
-      throw new Error(apiResult?.message || "Unable to create your order.");
+    if (!user) {
+      setCheckoutError(
+        translate("Sign in with your customer account before placing an order.")
+      );
+      return;
     }
 
-    if (!apiResult.reference) {
-      throw new Error("The order service did not return an order reference.");
+    setIsSubmitting(true);
+
+    try {
+      await customerService.saveCart(items);
+
+      const apiResult = await orderService.create({
+        idempotencyKey:
+          orderKeyRef.current || (orderKeyRef.current = crypto.randomUUID()),
+        items: items.map((item) => ({
+          itemId: Number(item.productId),
+          quantity: item.quantity,
+        })),
+        shippingAddress: {
+          fullName: data.fullName,
+          phone: data.phone || data.billing?.phone || "",
+          line1: data.line1 || data.billing?.line1 || "",
+          line2: data.line2 || data.billing?.line2 || "",
+          city: data.city || data.billing?.city || "",
+          state: data.state || "",
+          postalCode: data.postalCode || data.billing?.postalCode || "",
+          country: data.country || data.billing?.country || "",
+        },
+        deliveryMethod: data.delivery === "pickup" ? "pickup" : "delivery",
+        paymentMethod:
+          data.payment === "Visa / MasterCard"
+            ? "webxpay"
+            : data.payment === "Direct bank transfer"
+              ? "bank_transfer"
+              : data.payment === "Cheque payments"
+                ? "cheque"
+                : data.payment === "Koko"
+                  ? "koko"
+                  : data.delivery === "pickup"
+                    ? "cash_on_pickup"
+                    : "cash_on_delivery",
+        couponCode: null,
+        notes: data.notes,
+      });
+
+      if (!apiResult.success) {
+        throw new Error(apiResult?.message || "Unable to create your order.");
+      }
+
+      if (!apiResult.reference) {
+        throw new Error("The order service did not return an order reference.");
+      }
+
+      orderKeyRef.current = "";
+      sessionStorage.setItem("checkoutDetails", JSON.stringify(data));
+      sessionStorage.setItem("orderReference", apiResult.reference);
+
+      router.push("/checkout/confirmation");
+    } catch (error) {
+      setCheckoutError(
+        error instanceof Error
+          ? error.message
+          : translate("Unable to submit your checkout.")
+      );
+      setIsSubmitting(false);
     }
-
-    orderKeyRef.current = "";
-    sessionStorage.setItem("checkoutDetails", JSON.stringify(data));
-    sessionStorage.setItem("orderReference", apiResult.reference);
-
-    router.push("/checkout/confirmation");
-  } catch (error) {
-    setCheckoutError(error instanceof Error ? error.message : "Unable to submit your checkout.");
-    setIsSubmitting(false);
   }
-}
-
-
 
   if (items.length === 0) {
     return (
       <main className="page-shell">
         <div className="container narrow-content">
           <div className="page-heading">
-            <p className="eyebrow">Quotation cart</p>
-            <h1>Tell us where to send your setup</h1>
-            <p>Your cart is empty. Add products before requesting a quotation.</p>
+            <p className="eyebrow">{translate("Quotation cart")}</p>
+            <h1>{translate("Tell us where to send your setup")}</h1>
+            <p>
+              {translate(
+                "Your cart is empty. Add products before requesting a quotation."
+              )}
+            </p>
           </div>
           <Link href="/products" className="btn btn-primary">
-            Continue Shopping
+            {translate("Continue Shopping")}
           </Link>
         </div>
       </main>
@@ -142,7 +154,9 @@ async function handleCheckout(data: CheckoutFormData) {
     return (
       <main className="page-shell">
         <div className="container narrow-content">
-          <p role="status">Checking your customer session…</p>
+          <p role="status">
+            {translate("Checking your customer session…")}
+          </p>
         </div>
       </main>
     );
@@ -153,21 +167,24 @@ async function handleCheckout(data: CheckoutFormData) {
       <main className="page-shell">
         <div className="container narrow-content">
           <div className="page-heading">
-            <p className="eyebrow">Customer account required</p>
-            <h1>Sign in to place your order</h1>
+            <p className="eyebrow">
+              {translate("Customer account required")}
+            </p>
+            <h1>{translate("Sign in to place your order")}</h1>
             <p>
-              Orders are linked securely to your verified customer account.
-              Sign in or create an account to continue.
+              {translate(
+                "Orders are linked securely to your verified customer account. Sign in or create an account to continue."
+              )}
             </p>
           </div>
           <Link
             href="/login?returnTo=%2Fcheckout"
             className="btn btn-primary"
           >
-            Sign in
+            {translate("Sign in")}
           </Link>{" "}
           <Link href="/register" className="btn btn-outline">
-            Create an account
+            {translate("Create an account")}
           </Link>
         </div>
       </main>
@@ -182,14 +199,18 @@ async function handleCheckout(data: CheckoutFormData) {
             <div className="checkout-home-link">
               <Link href="/">
                 <span aria-hidden="true">←</span>
-                Back to Home
+                {translate("Back to Home")}
               </Link>
             </div>
-            <p className="eyebrow">Quotation cart</p>
-            <h1>Tell us where to send your setup</h1>
+
+            <p className="eyebrow">{translate("Quotation cart")}</p>
+
+            <h1>{translate("Tell us where to send your setup")}</h1>
+
             <p>
-              There is no payment obligation. We will confirm availability
-              and delivery before you commit.
+              {translate(
+                "There is no payment obligation. We will confirm availability and delivery before you commit."
+              )}
             </p>
           </header>
 
@@ -199,13 +220,13 @@ async function handleCheckout(data: CheckoutFormData) {
             </div>
           ) : null}
 
-        <CheckoutForm
-          onSubmit={handleCheckout}
-          isSubmitting={isSubmitting}
-          customerEmail={user.email}
-          delivery={delivery}
-          onDeliveryChange={setDelivery}
-        />
+          <CheckoutForm
+            onSubmit={handleCheckout}
+            isSubmitting={isSubmitting}
+            customerEmail={user.email}
+            delivery={delivery}
+            onDeliveryChange={setDelivery}
+          />
         </div>
       </div>
 
@@ -213,10 +234,12 @@ async function handleCheckout(data: CheckoutFormData) {
         <div className="checkout-aside-inner">
           <CheckoutSummary delivery={delivery} />
           <p className="co-aside-note">
-          {delivery === "pickup"
-            ? "Free store pickup at our Maharagama showroom."
-            : "Delivery and final pricing will be confirmed by the sales team."}
-        </p>
+            {delivery === "pickup"
+              ? translate("Free store pickup at our Maharagama showroom.")
+              : translate(
+                  "Delivery and final pricing will be confirmed by the sales team."
+                )}
+          </p>
         </div>
       </aside>
     </main>
