@@ -11052,3 +11052,23 @@ body .auth-field-input {
     order: initial;
   }
 }
+
+
+
+/* Mobile homepage dashboard card arrow positioning */
+@media (max-width: 640px) {
+  .dashboard-card {
+    position: relative;
+  }
+
+  .dashboard-card-arrow {
+    top: 1rem;
+    right: 1rem;
+    bottom: auto;
+  }
+
+  .dashboard-card-icon {
+    margin-right: 2rem;
+  }
+}
+
