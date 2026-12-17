@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -38,6 +39,7 @@ const navigation = [
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Categories", href: "/admin/categories", icon: FolderKanban },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Quotations", href: "/admin/quotations", icon: ClipboardList },
   { label: "Inquiries", href: "/admin/inquiries", icon: CircleHelp },
   { label: "Customers", href: "/admin/users", icon: UsersRound },
   { label: "Inventory", href: "/admin/inventory", icon: Warehouse },

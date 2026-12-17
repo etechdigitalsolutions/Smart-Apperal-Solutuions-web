@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AccountPanel from "@/components/account/AccountPanel";
+import { formatCurrency } from "@/lib/utils/helpers";
 import {
   listQuotations,
   type QuotationRecord,
@@ -72,6 +73,10 @@ export default function QuotationHistoryPage() {
             const status = formatStatus(quotation.status);
             const statusClass = status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
             const quotationItems = quotation.quotation_items ?? [];
+            const showPricing = ["quoted", "approved"].includes(
+              (quotation.status ?? "").toLowerCase(),
+            );
+            const quotedTotal = Number(quotation.quoted_total);
 
             return (
               <article
@@ -87,7 +92,7 @@ export default function QuotationHistoryPage() {
                   <span className={`status-pill ${statusClass}`}>{status}</span>
                 </div>
                 {quotationItems.length ? (
-                  <ul>
+                  <ul className="account-quotation-items">
                     {quotationItems.map((item, index) => (
                       <li
                         key={
@@ -95,12 +100,44 @@ export default function QuotationHistoryPage() {
                           `${item.item_id}-${index}`
                         }
                       >
-                        {item.item_name} × {item.quantity}
+                        <strong>{item.item_name}</strong> × {item.quantity}
+                        {showPricing ? (
+                          <div>
+                            <span>
+                              Unit price:{" "}
+                              {Number(item.snapshot_unit_price) > 0
+                                ? formatCurrency(Number(item.snapshot_unit_price))
+                                : "Not yet priced"}
+                            </span>
+                            <br />
+                            <span>
+                              Item subtotal:{" "}
+                              {Number(item.snapshot_unit_price) > 0
+                                ? formatCurrency(
+                                    Number(item.snapshot_unit_price) * item.quantity,
+                                  )
+                                : "Not yet priced"}
+                            </span>
+                          </div>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
                 ) : null}
                 {quotation.notes ? <p>{quotation.notes}</p> : null}
+                {showPricing ? (
+                  <p>
+                    <strong>Final quoted total:</strong>{" "}
+                    {Number.isFinite(quotedTotal) && quotedTotal > 0
+                      ? formatCurrency(quotedTotal)
+                      : "Not yet provided"}
+                  </p>
+                ) : null}
+                {quotation.admin_message ? (
+                  <p>
+                    <strong>Message from staff:</strong> {quotation.admin_message}
+                  </p>
+                ) : null}
               </article>
             );
           })}

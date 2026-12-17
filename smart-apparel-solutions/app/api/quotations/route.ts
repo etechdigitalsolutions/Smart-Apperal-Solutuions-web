@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  createSupabaseServerClient,
+  customerSessionFromAuth,
   getCustomerSessionResult,
   isSupabaseConfigured,
   supabaseFetch,
@@ -8,11 +10,27 @@ import {
 
 const MAX_BODY_SIZE = 16 * 1024;
 const MAX_ITEMS = 8;
+const QUOTATION_STATUSES = new Set(["Pending", "Quoted", "Approved", "Rejected"]);
 
 type QuotationItemInput = {
   itemId: number;
   quantity: number;
 };
+
+type QuotationCaller =
+  | { status: 401 }
+  | { status: 403 }
+  | {
+      status: 200;
+      role: "staff";
+      accessToken: string;
+    }
+  | {
+      status: 200;
+      role: "customer";
+      accessToken: string;
+      customerId: string;
+    };
 
 function jsonError(message: string, status: number) {
   return NextResponse.json({ success: false, message }, { status });
@@ -138,6 +156,46 @@ function logDatabaseFailure(action: string, response: Response, payload: unknown
   });
 }
 
+async function getQuotationCaller(): Promise<QuotationCaller> {
+  const supabase = await createSupabaseServerClient();
+  const [{ data: userData, error: userError }, { data: sessionData, error: sessionError }] =
+    await Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]);
+  if (
+    userError ||
+    sessionError ||
+    !userData.user ||
+    !sessionData.session?.access_token
+  ) {
+    return { status: 401 };
+  }
+
+  if (userData.user.app_metadata?.account_kind === "staff") {
+    return {
+      status: 200,
+      role: "staff",
+      accessToken: sessionData.session.access_token,
+    };
+  }
+
+  const customer = await customerSessionFromAuth(userData.user, {
+    access_token: sessionData.session.access_token,
+  });
+  if (!customer) return { status: 403 };
+  return {
+    status: 200,
+    role: "customer",
+    accessToken: customer.accessToken,
+    customerId: customer.customerId,
+  };
+}
+
+function isDatabaseId(value: unknown): value is string | number {
+  return (
+    (typeof value === "string" && value.trim().length > 0) ||
+    (typeof value === "number" && Number.isSafeInteger(value) && value > 0)
+  );
+}
+
 function createQuotationReference(): string {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
@@ -175,24 +233,26 @@ export async function GET() {
   }
 
   try {
-    const session = await getCustomerSessionResult();
-    if (!session.authenticated) {
+    const caller = await getQuotationCaller();
+    if (caller.status === 401) {
       return jsonError("Please sign in to view your quotations.", 401);
     }
-    if (!session.customer) {
-      return jsonError("A customer account is required to view quotations.", 403);
+    if (caller.status === 403) {
+      return jsonError("A customer or staff account is required to view quotations.", 403);
     }
 
     const params = new URLSearchParams({
       select: "*,quotation_items(*)",
-      website_customer_id: `eq.${session.customer.customerId}`,
       order: "created_at.desc",
       limit: "100",
     });
+    if (caller.role === "customer") {
+      params.set("website_customer_id", `eq.${caller.customerId}`);
+    }
     const response = await supabaseFetch(
       `/quotations?${params}`,
       {},
-      session.customer.accessToken,
+      caller.accessToken,
     );
     const data = await readJson(response);
     if (!response.ok) {
@@ -206,6 +266,198 @@ export async function GET() {
     });
     return jsonError("We could not load your quotations right now.", 500);
   }
+}
+
+export async function PATCH(request: NextRequest) {
+  if (!isSupabaseConfigured()) {
+    return jsonError("Quotation management is unavailable.", 503);
+  }
+  if (!validateOrigin(request)) {
+    return jsonError("This request could not be verified.", 403);
+  }
+
+  let caller: QuotationCaller;
+  try {
+    caller = await getQuotationCaller();
+  } catch (error) {
+    console.error("[quotations] Staff authentication lookup failed", {
+      error: error instanceof Error ? error.message : "Unknown authentication error",
+    });
+    return jsonError("Sign in to update quotations.", 401);
+  }
+  if (caller.status === 401) return jsonError("Sign in to update quotations.", 401);
+  if (caller.status === 403 || caller.role !== "staff") {
+    return jsonError("Staff access is required.", 403);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const text = await request.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_BODY_SIZE) {
+      return jsonError("Request body is too large.", 413);
+    }
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return jsonError("Invalid quotation update.", 400);
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return jsonError("Invalid quotation update.", 400);
+  }
+
+  const quotationId = body.quotation_id;
+  const status = body.status;
+  const quotedTotal = body.quoted_total;
+  const adminMessage = body.admin_message;
+  const itemPrices = body.item_prices;
+  if (
+    !isDatabaseId(quotationId) ||
+    typeof status !== "string" ||
+    !QUOTATION_STATUSES.has(status) ||
+    (quotedTotal !== undefined &&
+      quotedTotal !== null &&
+      (typeof quotedTotal !== "number" ||
+        !Number.isFinite(quotedTotal) ||
+        quotedTotal < 0)) ||
+    (adminMessage !== undefined &&
+      adminMessage !== null &&
+      (typeof adminMessage !== "string" || adminMessage.length > 5000)) ||
+    !Array.isArray(itemPrices) ||
+    itemPrices.length > MAX_ITEMS
+  ) {
+    return jsonError("Invalid quotation update.", 400);
+  }
+
+  const requestedPrices = new Map<string, number>();
+  for (const value of itemPrices) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return jsonError("Invalid quotation item price.", 400);
+    }
+    const item = value as Record<string, unknown>;
+    if (
+      !isDatabaseId(item.quotation_item_id) ||
+      typeof item.snapshot_unit_price !== "number" ||
+      !Number.isFinite(item.snapshot_unit_price) ||
+      item.snapshot_unit_price <= 0 ||
+      requestedPrices.has(String(item.quotation_item_id))
+    ) {
+      return jsonError("Enter a valid positive price for each quotation item.", 400);
+    }
+    requestedPrices.set(String(item.quotation_item_id), item.snapshot_unit_price);
+  }
+
+  const quotationQuery = new URLSearchParams({
+    select: "quotation_id,status,quoted_total,quotation_items(quotation_item_id,snapshot_unit_price)",
+    quotation_id: `eq.${quotationId}`,
+    limit: "1",
+  });
+  let quotationLookup: Response;
+  try {
+    quotationLookup = await supabaseFetch(
+      `/quotations?${quotationQuery}`,
+      {},
+      caller.accessToken,
+    );
+  } catch {
+    return jsonError("Unable to load the quotation right now.", 502);
+  }
+  const quotationData = await readJson(quotationLookup);
+  if (!quotationLookup.ok) {
+    logDatabaseFailure("load quotation for update", quotationLookup, quotationData);
+    return jsonError("Unable to load the quotation right now.", 502);
+  }
+  const existingQuotation = recordFrom(quotationData);
+  if (!existingQuotation) return jsonError("Quotation not found.", 404);
+
+  const existingItems = rowsFrom(existingQuotation.quotation_items);
+  const existingItemIds = new Set(
+    existingItems.map((item) => String(item.quotation_item_id)),
+  );
+  if ([...requestedPrices.keys()].some((itemId) => !existingItemIds.has(itemId))) {
+    return jsonError("A quotation item could not be found.", 404);
+  }
+
+  const finalTotal =
+    quotedTotal === undefined ? existingQuotation.quoted_total : quotedTotal;
+  if (status === "Quoted" || status === "Approved") {
+    const allItemsPriced =
+      existingItems.length > 0 &&
+      existingItems.every((item) => {
+        const updatedPrice = requestedPrices.get(String(item.quotation_item_id));
+        const currentPrice = Number(item.snapshot_unit_price);
+        return updatedPrice !== undefined || (Number.isFinite(currentPrice) && currentPrice > 0);
+      });
+    if (
+      typeof finalTotal !== "number" ||
+      !Number.isFinite(finalTotal) ||
+      finalTotal <= 0 ||
+      !allItemsPriced
+    ) {
+      return jsonError(
+        "Enter a quoted total and a positive unit price for every item before quoting or approving.",
+        400,
+      );
+    }
+  }
+
+  for (const [itemId, price] of requestedPrices) {
+    const query = new URLSearchParams({
+      quotation_item_id: `eq.${itemId}`,
+      quotation_id: `eq.${quotationId}`,
+    });
+    let itemResponse: Response;
+    try {
+      itemResponse = await supabaseFetch(
+        `/quotation_items?${query}`,
+        {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ snapshot_unit_price: price }),
+        },
+        caller.accessToken,
+      );
+    } catch {
+      return jsonError("Unable to update quotation item prices right now.", 502);
+    }
+    const itemData = await readJson(itemResponse);
+    if (!itemResponse.ok) {
+      logDatabaseFailure("update quotation item price", itemResponse, itemData);
+      return jsonError("Unable to update quotation item prices right now.", 502);
+    }
+    if (!rowsFrom(itemData).length) {
+      return jsonError("A quotation item could not be updated.", 404);
+    }
+  }
+
+  const patch: Record<string, unknown> = { status };
+  if (quotedTotal !== undefined) patch.quoted_total = quotedTotal;
+  if (adminMessage !== undefined) patch.admin_message = adminMessage;
+  const updateQuery = new URLSearchParams({
+    quotation_id: `eq.${quotationId}`,
+    select: "*",
+  });
+  let updateResponse: Response;
+  try {
+    updateResponse = await supabaseFetch(
+      `/quotations?${updateQuery}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(patch),
+      },
+      caller.accessToken,
+    );
+  } catch {
+    return jsonError("Unable to update the quotation right now.", 502);
+  }
+  const updatedData = await readJson(updateResponse);
+  if (!updateResponse.ok) {
+    logDatabaseFailure("update quotation", updateResponse, updatedData);
+    return jsonError("Unable to update the quotation right now.", 502);
+  }
+  const updatedQuotation = recordFrom(updatedData);
+  if (!updatedQuotation) return jsonError("Quotation not found.", 404);
+  return NextResponse.json({ success: true, data: updatedQuotation });
 }
 
 export async function POST(request: NextRequest) {

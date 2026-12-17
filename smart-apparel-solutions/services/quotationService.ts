@@ -6,7 +6,7 @@ export type QuotationItemRecord = {
   item_id: string | number;
   item_name: string;
   quantity: number;
-  snapshot_unit_price: number;
+  snapshot_unit_price?: number | null;
 };
 
 export type QuotationRecord = {
@@ -17,8 +17,21 @@ export type QuotationRecord = {
   customer_phone: string;
   notes?: string | null;
   status?: string;
+  quoted_total?: number | null;
+  admin_message?: string | null;
   created_at?: string;
   quotation_items?: QuotationItemRecord[];
+};
+
+export type UpdateQuotationRequest = {
+  quotation_id: string | number;
+  status: string;
+  quoted_total?: number | null;
+  admin_message: string;
+  item_prices: Array<{
+    quotation_item_id: string | number;
+    snapshot_unit_price: number;
+  }>;
 };
 
 export type CreateQuotationRequest = {
@@ -43,6 +56,20 @@ export async function createQuotation(
     typeof result.data.reference !== "string"
   ) {
     throw new Error("Unable to submit the quotation request.");
+  }
+  return result.data;
+}
+
+export async function updateQuotation(
+  request: UpdateQuotationRequest,
+): Promise<QuotationRecord> {
+  const result = await apiFetch<ApiResponse<QuotationRecord>>("/quotations", {
+    method: "PATCH",
+    body: JSON.stringify(request),
+    cache: "no-store",
+  });
+  if (!result.success || !result.data) {
+    throw new Error(result.message || "Unable to update the quotation.");
   }
   return result.data;
 }
