@@ -6208,33 +6208,30 @@ input[type="checkbox"] {
   }
 }
 
-/* ---------- Desktop: summary is FIXED, only the form scrolls ----------
+/* ---------- Desktop: summary sticks within the checkout section ----------
    The summary's top edge is set by the checkout page (see page.tsx): it
-   starts right under the header block and then follows the sticky header
-   as you scroll, so the top of the summary is never hidden.
+   starts below the header and follows it while scrolling. Sticky positioning
+   keeps the summary inside the checkout section, above the footer.
    19rem is only the first-paint fallback. */
 @media (min-width: 981px) {
   .checkout-shell {
     --checkout-aside-w: 46%;
 
-    display: block;
-    /* white left | grey right, so no seam shows behind the fixed summary */
-    background: linear-gradient(90deg,
-        var(--color-surface) calc(100% - var(--checkout-aside-w)),
-        var(--color-surface-2) 0);
+    grid-template-columns:
+      minmax(0, calc(100% - var(--checkout-aside-w)))
+      minmax(0, var(--checkout-aside-w));
   }
 
   .checkout-main {
-    width: calc(100% - var(--checkout-aside-w));
+    width: 100%;
   }
 
   .checkout-aside {
-    position: fixed;
+    position: sticky;
     top: var(--checkout-top, 19rem);
-    right: 0;
-    bottom: 0;
-    z-index: 1;
-    width: var(--checkout-aside-w);
+    align-self: start;
+    width: 100%;
+    max-height: calc(100vh - var(--checkout-top, 19rem));
     overflow-y: auto;
     scrollbar-width: thin;
   }
@@ -6242,13 +6239,6 @@ input[type="checkbox"] {
   .checkout-aside-inner {
     padding-top: 1.75rem;
   }
-
-  /* keeps the fixed summary from floating over the footer at the bottom */
-  body:has(.checkout-shell) .site-footer {
-    position: relative;
-    z-index: 2;
-  }
-
 
 }
 

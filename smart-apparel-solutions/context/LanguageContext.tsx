@@ -474,7 +474,6 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Cart items": "කරත්තයේ භාණ්ඩ",
 "Clear cart": "කරත්තය හිස් කරන්න",
 
-"Promo codes are unavailable because the backend does not provide a coupon validation API.": "Backend එකෙන් කූපන් තහවුරු කිරීමේ API එකක් ලබා නොදෙන බැවින් ප්‍රවර්ධන කේත භාවිත කළ නොහැක.",
 "Pickup": "ස්වයං පැමිණ ලබා ගැනීම",
 "Confirmed by our sales team": "අපගේ අලෙවි කණ්ඩායම විසින් තහවුරු කරනු ලැබේ",
 "Product savings": "නිෂ්පාදන සඳහා ඉතිරිය",
@@ -1351,7 +1350,6 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Cart items": "வண்டிப் பொருட்கள்",
 "Clear cart": "வண்டியைக் காலி செய்யவும்",
 
-"Promo codes are unavailable because the backend does not provide a coupon validation API.": "Backend-இல் கூப்பன் சரிபார்ப்பு API இல்லாததால் விளம்பரக் குறியீடுகளைப் பயன்படுத்த முடியாது.",
 "Pickup": "நேரில் பெற்றுக்கொள்ளுதல்",
 "FREE": "இலவசம்",
 "Confirmed by our sales team": "எங்கள் விற்பனைக் குழுவால் உறுதிப்படுத்தப்படும்",

@@ -28,7 +28,18 @@ export async function GET() {
     );
   }
 
-  const upstream = await supabaseFetch("/web_active_banners?select=*");
+  let upstream: Response;
+  try {
+    upstream = await supabaseFetch("/web_active_banners?select=*");
+  } catch (error) {
+    console.error("[promotions] Supabase request failed", {
+      error: error instanceof Error ? error.message : "Unknown server error",
+    });
+    return NextResponse.json(
+      { flag: false, success: false, data: [], message: "Unable to load banners." },
+      { status: 502 },
+    );
+  }
   if (!upstream.ok) {
     return NextResponse.json(
       { flag: false, success: false, data: [], message: "Unable to load banners." },
@@ -36,7 +47,29 @@ export async function GET() {
     );
   }
 
-  const rows = await upstream.json() as BannerRow[];
+  let responseData: unknown;
+  try {
+    responseData = await upstream.json();
+  } catch {
+    console.error("[promotions] Supabase returned an invalid banner response", {
+      status: upstream.status,
+    });
+    return NextResponse.json(
+      { flag: false, success: false, data: [], message: "Unable to load banners." },
+      { status: 502 },
+    );
+  }
+  if (!Array.isArray(responseData)) {
+    console.error("[promotions] Supabase returned an invalid banner response", {
+      status: upstream.status,
+    });
+    return NextResponse.json(
+      { flag: false, success: false, data: [], message: "Unable to load banners." },
+      { status: 502 },
+    );
+  }
+
+  const rows = responseData as BannerRow[];
   const groups = new Map<string, BannerRow[]>();
   for (const row of rows) {
     const category = stringValue(row.category);

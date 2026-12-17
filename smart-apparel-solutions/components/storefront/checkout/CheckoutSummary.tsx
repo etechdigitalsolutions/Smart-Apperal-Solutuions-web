@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, type FormEvent } from "react";
 import { useCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { useLanguage } from "@/context/LanguageContext";
@@ -16,6 +17,8 @@ export default function CheckoutSummary({
 }: CheckoutSummaryProps) {
   const { language, translate } = useLanguage();
   const { items, itemCount, subtotal } = useCart();
+  const [promoCode, setPromoCode] = useState("");
+  const [promoMessage, setPromoMessage] = useState("");
 
   const savings = items.reduce((sum, item) => {
     const compare = item.product.comparePrice ?? 0;
@@ -23,6 +26,17 @@ export default function CheckoutSummary({
       ? sum + (compare - item.product.price) * item.quantity
       : sum;
   }, 0);
+
+  function applyPromoCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!promoCode.trim()) {
+      setPromoMessage(translate("Enter a promo code."));
+      return;
+    }
+    setPromoMessage(
+      translate("Coupon validation is temporarily unavailable. Please try again later."),
+    );
+  }
 
   return (
     <section className="co-summary" aria-label={translate("Order summary")}>
@@ -70,9 +84,30 @@ export default function CheckoutSummary({
         })}
       </ul>
 
-      <p className="co-promo-message is-error" role="note">
-        {translate("Promo codes are unavailable because the backend does not provide a coupon validation API.")}
-      </p>
+      <form className="co-promo" onSubmit={applyPromoCode}>
+        <label className="co-promo-label" htmlFor="checkout-promo-code">
+          {translate("Promo code")}
+        </label>
+        <div className="co-promo-controls">
+          <input
+            id="checkout-promo-code"
+            name="promoCode"
+            type="text"
+            autoComplete="off"
+            value={promoCode}
+            onChange={(event) => {
+              setPromoCode(event.target.value);
+              setPromoMessage("");
+            }}
+          />
+          <button type="submit">{translate("Apply")}</button>
+        </div>
+        {promoMessage ? (
+          <p className="co-promo-message is-error" role="alert">
+            {promoMessage}
+          </p>
+        ) : null}
+      </form>
 
       <div className="co-totals">
         <div className="co-row">

@@ -1,0 +1,105 @@
+TRACK ORDER LOOKUP API REQUIREMENTS
+
+Purpose
+=======
+Allow a customer to retrieve their order status using both the order reference
+and the phone number associated with that order. The current website has no
+endpoint that supports this lookup. Existing order listing and detail
+endpoints require an authenticated customer session.
+
+Proposed website endpoint
+=========================
+POST /api/orders/track
+
+This is a proposed website-facing endpoint; it does not currently exist.
+Implement it as a same-origin server route that calls the Supabase RPC below.
+Do not expose a service-role key or query all orders in the browser.
+
+Request
+=======
+Content-Type: application/json
+
+{
+  "reference": "SAS-000123",
+  "phone": "0771234567"
+}
+
+Both fields are required non-empty strings. Trim the reference and phone before
+lookup. The server/RPC should normalize phone formatting consistently with
+stored values (for example, spaces, punctuation, and the Sri Lankan +94/0
+prefix) without weakening the two-field match.
+
+Proposed Supabase RPC
+=====================
+POST /rest/v1/rpc/public_track_order
+
+JSON body:
+
+{
+  "p_reference": "SAS-000123",
+  "p_phone": "0771234567"
+}
+
+The RPC must match one order only when both the reference and the phone
+associated with that order match. It must not return orders based on reference
+alone or phone alone. Grant execution only to the intended public/anon role
+when the RPC has a safe, restricted implementation. Do not grant direct
+unauthenticated table access to website_orders or order items to enable this
+feature.
+
+Successful response
+===================
+HTTP 200 from POST /api/orders/track:
+
+{
+  "success": true,
+  "data": {
+    "reference": "SAS-000123",
+    "status": "processing",
+    "tracking_number": "TRK-0001",
+    "created_at": "2026-12-17T10:00:00Z"
+  }
+}
+
+The fields above are the minimum useful response for the existing Track Order
+page. Return only customer-safe order details required for tracking. The RPC
+may return a row or a single JSON object, but the website endpoint should
+normalize it to this response shape and validate field types.
+
+No match
+========
+Return HTTP 404 with a generic response that does not reveal whether the
+reference or phone was incorrect:
+
+{
+  "success": false,
+  "message": "Order not found."
+}
+
+Server/API failure
+==================
+Return a non-2xx response, such as HTTP 502 or 503, with a generic error body.
+The website displays:
+"We could not check your order right now. Please call 071 206 1850."
+
+Security and operational requirements
+=====================================
+- Require both reference and phone for every lookup.
+- Do not return an order when either value fails to match.
+- Do not return customer email, address, payment details, or unrelated orders.
+- Use parameterized PostgREST RPC arguments; never interpolate user input into
+  a database filter string.
+- Apply reasonable request size limits and rate limiting to discourage
+  reference/phone guessing.
+- Log operational failures without logging the submitted phone number.
+- Ensure successful-but-empty RPC results map to the same generic 404 no-match
+  response.
+
+Existing API comparison
+=======================
+- GET /api/orders requires a verified customer session and returns that
+  customer's orders; it does not accept a reference and phone pair.
+- GET /api/orders/{id} requires a verified customer session and looks up by
+  internal website_order_id.
+- The Postman collection documents authenticated order listing/detail and
+  order creation, but no public reference-plus-phone lookup endpoint or RPC.
