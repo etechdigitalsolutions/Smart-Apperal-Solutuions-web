@@ -2629,3 +2629,35 @@
 .order-detail-sidebar .order-history-section {
   margin-top: 0;
 }
+
+
+/* =====================================================
+   Mobile Wishlist - Keep Add to Cart on One Line
+   ===================================================== */
+
+@media (max-width: 640px) {
+  .wishlist-product-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .wishlist-product-actions > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .wishlist-product-actions button,
+  .wishlist-product-actions a {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+
+  .wishlist-product-actions button svg,
+  .wishlist-product-actions a svg {
+    flex-shrink: 0;
+  }
+}
