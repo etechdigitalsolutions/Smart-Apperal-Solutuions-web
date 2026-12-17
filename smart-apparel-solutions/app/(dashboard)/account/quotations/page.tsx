@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Package, ChevronDown, ChevronUp } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils/helpers";
@@ -12,6 +13,7 @@ import {
 
 function formatDate(value?: string, language: string = "en"): string {
   if (!value) return "Date unavailable";
+
   const date = new Date(value);
 
   const locale =
@@ -28,7 +30,30 @@ function formatDate(value?: string, language: string = "en"): string {
 
 function formatStatus(status?: string): string {
   if (!status) return "Pending";
-  return status.replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  return status
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function getStatusClass(status?: string): string {
+  const normalized = (status ?? "pending")
+    .toLowerCase()
+    .replace(/[_\s-]/g, "");
+
+  if (normalized === "quoted") return "quoted";
+
+  if (
+    ["approved", "accepted", "converted"].includes(normalized)
+  ) {
+    return "approved";
+  }
+
+  if (["rejected", "declined", "cancelled"].includes(normalized)) {
+    return "rejected";
+  }
+
+  return "pending";
 }
 
 export default function QuotationHistoryPage() {
@@ -37,9 +62,13 @@ export default function QuotationHistoryPage() {
   const [quotations, setQuotations] = useState<QuotationRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [expandedQuotation, setExpandedQuotation] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     let active = true;
+
     listQuotations()
       .then((records) => {
         if (active) setQuotations(records);
@@ -50,6 +79,7 @@ export default function QuotationHistoryPage() {
       .finally(() => {
         if (active) setIsLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -58,113 +88,233 @@ export default function QuotationHistoryPage() {
   return (
     <AccountPanel
       title={translate("My quotations")}
-      description={translate("View quotation requests and their current status.")}
+      description={translate(
+        "View quotation requests and their current status."
+      )}
     >
-      {isLoading ? (
-        <p role="status">{translate("Loading your quotations...")}</p>
-      ) : null}
+      {isLoading && (
+        <p role="status">
+          {translate("Loading your quotations...")}
+        </p>
+      )}
 
-      {hasError ? (
+      {hasError && (
         <div className="form-feedback form-error" role="alert">
-          <p>{translate("We could not load your quotations right now.")}</p>
+          <p>
+            {translate("We could not load your quotations right now.")}
+          </p>
+
           <Link className="btn btn-small-outline" href="/login">
             {translate("Sign in")}
           </Link>
         </div>
-      ) : null}
+      )}
 
-      {!isLoading && !hasError && !quotations.length ? (
+      {!isLoading && !hasError && quotations.length === 0 && (
         <div className="empty-state" role="status">
           <h2>{translate("No quotations yet")}</h2>
-          <p>{translate("Your quotation requests will appear here.")}</p>
+
+          <p>
+            {translate("Your quotation requests will appear here.")}
+          </p>
+
           <Link href="/quotations" className="btn btn-primary">
             {translate("Request a quotation")}
           </Link>
         </div>
-      ) : null}
+      )}
 
-      {!isLoading && !hasError && quotations.length ? (
-        <div className="account-inquiry-list">
+      {!isLoading && !hasError && quotations.length > 0 && (
+        <div className="quotation-list">
           {quotations.map((quotation) => {
+            const quotationId = String(quotation.quotation_id);
+            const isExpanded = expandedQuotation === quotationId;
+
             const status = formatStatus(quotation.status);
-            const statusClass = status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            const statusClass = getStatusClass(quotation.status);
+
             const quotationItems = quotation.quotation_items ?? [];
-            const showPricing = ["quoted", "approved"].includes(
-              (quotation.status ?? "").toLowerCase(),
-            );
+
+            const showPricing = [
+              "quoted",
+              "approved",
+              "accepted",
+              "converted",
+            ].includes(statusClass);
+
             const quotedTotal = Number(quotation.quoted_total);
 
             return (
-              <article
-                className="page-card account-inquiry-card"
-                key={quotation.quotation_id}
+              <div
+                className="quotation-entry"
+                key={quotationId}
               >
-                <div className="account-inquiry-header">
-                  <div>
-                    <p className="eyebrow">{translate("Quotation request")}</p>
-                    <h2>
-                      {translate("Reference")}: {quotation.reference}
-                    </h2>
-                    <small>{translate(formatDate(quotation.created_at, language))}</small>
+                <article className="quotation-list-card">
+                  <div className="quotation-list-icon">
+                    <Package size={21} />
                   </div>
-                  <span className={`status-pill ${statusClass}`}>
+
+                  <div className="quotation-list-info">
+                    <strong>
+                      {translate("Reference")}: {quotation.reference}
+                    </strong>
+
+                    <small>
+                      {translate("Requested on")}{" "}
+                      {formatDate(quotation.created_at, language)}
+                    </small>
+
+                    {showPricing && (
+                      <span className="quotation-list-total">
+                        {translate("Quoted total")}:{" "}
+                        {Number.isFinite(quotedTotal) && quotedTotal > 0
+                          ? formatCurrency(quotedTotal)
+                          : translate("Not yet provided")}
+                      </span>
+                    )}
+                  </div>
+
+                  <span
+                    className={`status-pill quotation-status ${statusClass}`}
+                  >
                     {translate(status)}
                   </span>
-                </div>
 
-                {quotationItems.length ? (
-                  <ul className="account-quotation-items">
-                    {quotationItems.map((item, index) => (
-                      <li
-                        key={
-                          item.quotation_item_id ??
-                          `${item.item_id}-${index}`
-                        }
-                      >
-                        <strong>{item.item_name}</strong> × {item.quantity}
-                        {showPricing ? (
-                          <div>
-                            <span>
-                              Unit price:{" "}
-                              {Number(item.snapshot_unit_price) > 0
-                                ? formatCurrency(Number(item.snapshot_unit_price))
-                                : "Not yet priced"}
-                            </span>
-                            <br />
-                            <span>
-                              Item subtotal:{" "}
-                              {Number(item.snapshot_unit_price) > 0
-                                ? formatCurrency(
-                                    Number(item.snapshot_unit_price) * item.quantity,
-                                  )
-                                : "Not yet priced"}
-                            </span>
-                          </div>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-small-outline quotation-view-btn"
+                    aria-expanded={isExpanded}
+                    onClick={() =>
+                      setExpandedQuotation((current) =>
+                        current === quotationId ? null : quotationId
+                      )
+                    }
+                  >
+                    {isExpanded
+                      ? translate("Hide details")
+                      : translate("View details")}
 
-                {quotation.notes ? <p>{quotation.notes}</p> : null}
-                {showPricing ? (
-                  <p>
-                    <strong>Final quoted total:</strong>{" "}
-                    {Number.isFinite(quotedTotal) && quotedTotal > 0
-                      ? formatCurrency(quotedTotal)
-                      : "Not yet provided"}
-                  </p>
-                ) : null}
-                {quotation.admin_message ? (
-                  <p>
-                    <strong>Message from staff:</strong> {quotation.admin_message}
-                  </p>
-                ) : null}
-              </article>
+                    {isExpanded ? (
+                      <ChevronUp size={15} />
+                    ) : (
+                      <ChevronDown size={15} />
+                    )}
+                  </button>
+                </article>
+
+                {isExpanded && (
+                  <section
+                    className="quotation-expanded-details"
+                    aria-label={translate("Quotation details")}
+                  >
+                    <div className="quotation-detail-heading">
+                      <div>
+                        <p className="eyebrow">
+                          {translate("Quotation details")}
+                        </p>
+
+                        <h3>{quotation.reference}</h3>
+                      </div>
+                    </div>
+
+                    <div className="quotation-detail-meta">
+                      <p>
+                        <strong>{translate("Requested on")}:</strong>{" "}
+                        {formatDate(quotation.created_at, language)}
+                      </p>
+                    </div>
+
+                    <div className="quotation-detail-section">
+                      <h4>{translate("Requested items")}</h4>
+
+                      {quotationItems.length > 0 ? (
+                        <div className="quotation-detail-items">
+                          {quotationItems.map((item, index) => {
+                            const unitPrice = Number(
+                              item.snapshot_unit_price
+                            );
+
+                            return (
+                              <div
+                                className="quotation-detail-item"
+                                key={
+                                  item.quotation_item_id ??
+                                  `${item.item_id}-${index}`
+                                }
+                              >
+                                <div>
+                                  <strong>{item.item_name}</strong>
+
+                                  <small>
+                                    {translate("Quantity")}: {item.quantity}
+                                  </small>
+                                </div>
+
+                                {showPricing && (
+                                  <div className="quotation-item-pricing">
+                                    <small>
+                                      {translate("Unit price")}:{" "}
+                                      {unitPrice > 0
+                                        ? formatCurrency(unitPrice)
+                                        : translate("Not yet priced")}
+                                    </small>
+
+                                    <strong>
+                                      {unitPrice > 0
+                                        ? formatCurrency(
+                                            unitPrice * item.quantity
+                                          )
+                                        : translate("Not yet priced")}
+                                    </strong>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p>{translate("No quotation items available.")}</p>
+                      )}
+                    </div>
+
+                    {quotation.notes && (
+                      <div className="quotation-detail-section">
+                        <h4>{translate("Your notes")}</h4>
+
+                        <p className="quotation-customer-notes">
+                          {quotation.notes}
+                        </p>
+                      </div>
+                    )}
+
+                    {quotation.admin_message && (
+                      <div className="quotation-admin-message">
+                        <h4>{translate("Message from staff")}</h4>
+
+                        <p>{quotation.admin_message}</p>
+                      </div>
+                    )}
+
+                    {showPricing && (
+                      <div className="quotation-detail-total">
+                        <span>
+                          {translate("Final quoted total")}
+                        </span>
+
+                        <strong>
+                          {Number.isFinite(quotedTotal) && quotedTotal > 0
+                            ? formatCurrency(quotedTotal)
+                            : translate("Not yet provided")}
+                        </strong>
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
             );
           })}
         </div>
-      ) : null}
+      )}
     </AccountPanel>
   );
 }
