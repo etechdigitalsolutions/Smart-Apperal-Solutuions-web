@@ -8,8 +8,10 @@ import config from "@/config";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/hooks/useAuth";
 import { submitServiceInquiry } from "@/services/inquiryService";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactPage() {
+  const { translate } = useLanguage();
   const { user, isHydrated } = useAuth();
   const [submissionError, setSubmissionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -29,7 +31,9 @@ export default function ContactPage() {
     setSubmissionError("");
     setSuccessMessage("");
     if (!customerSignedIn) {
-      setSubmissionError("Sign in with a customer account before sending an enquiry.");
+      setSubmissionError(
+        "Sign in with a customer account before sending an enquiry."
+      );
       return;
     }
 
@@ -49,15 +53,23 @@ export default function ContactPage() {
       });
       form.reset();
       referenceRef.current = null;
-      setSuccessMessage("Your enquiry has been sent. Our team will contact you soon.");
+      setSuccessMessage(
+        "Your enquiry has been sent. Our team will contact you soon."
+      );
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        setSubmissionError("Your sign-in has expired. Sign in again, then retry your enquiry.");
+        setSubmissionError(
+          "Your sign-in has expired. Sign in again, then retry your enquiry."
+        );
       } else if (error instanceof ApiError && error.status === 403) {
-        setSubmissionError("A customer account is required to send an enquiry.");
+        setSubmissionError(
+          "A customer account is required to send an enquiry."
+        );
       } else {
         setSubmissionError(
-          error instanceof Error ? error.message : "Unable to send your enquiry. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "Unable to send your enquiry. Please try again."
         );
       }
     } finally {
@@ -69,42 +81,74 @@ export default function ContactPage() {
     <main className="page-shell">
       <div className="container">
         <Link href="/" className="link-arrow account-back-home">
-          ← Back to Home
+          ← {translate("Back to Home")}
         </Link>
 
         <div className="page-heading">
-          <p className="eyebrow">Talk to a machine specialist</p>
-          <h1>Let us help you build the right setup</h1>
+          <p className="eyebrow">
+            {translate("Talk to a machine specialist")}
+          </p>
+          <h1>
+            {translate("Let us help you build the right setup")}
+          </h1>
           <p>
-            Tell us what you make and we will help you choose equipment,
-            accessories and after-sales support.
+            {translate(
+              "Tell us what you make and we will help you choose equipment, accessories and after-sales support."
+            )}
           </p>
         </div>
 
         <div className="contact-layout">
           <form className="page-card contact-form" onSubmit={handleSubmit}>
-            {!isHydrated ? <p role="status">Checking your sign-in...</p> : null}
-            {isHydrated && !customerSignedIn ? (
-              <div className="form-feedback form-error" role="status">
-                <p>Sign in with a customer account to send an enquiry. Guest submissions are not enabled.</p>
-                <Link className="btn btn-small-outline" href="/login?returnTo=%2Fcontact">
-                  Sign in
-                </Link>
-              </div>
+            {!isHydrated ? (
+              <p role="status">
+                {translate("Checking your sign-in...")}
+              </p>
             ) : null}
+
+            {isHydrated && !customerSignedIn ? (
+            <div className="form-feedback form-error guest-warning" role="status">
+              <p>
+                {translate(
+                  "Sign in with a customer account to send an enquiry. Guest submissions are not enabled."
+                )}
+              </p>
+
+              <Link
+                className="btn btn-small-outline guest-warning-button"
+                href="/login?returnTo=%2Fcontact"
+              >
+                {translate("Sign in")}
+              </Link>
+            </div>
+          ) : null}
+
             <div className="form-grid">
               <label>
-                Name
-                <input required name="name" placeholder="Your name" autoComplete="name" maxLength={120} />
+                {translate("Name")}
+                <input
+                  required
+                  name="name"
+                  placeholder={translate("Your name")}
+                  autoComplete="name"
+                  maxLength={120}
+                />
               </label>
 
               <label>
-                Phone
-                <input required name="phone" type="tel" placeholder="07x xxx xxxx" autoComplete="tel" maxLength={32} />
+                {translate("Phone")}
+                <input
+                  required
+                  name="phone"
+                  type="tel"
+                  placeholder="07x xxx xxxx"
+                  autoComplete="tel"
+                  maxLength={32}
+                />
               </label>
 
               <label className="form-span-two">
-                Email
+                {translate("Email")}
                 <input
                   name="email"
                   type="email"
@@ -116,34 +160,53 @@ export default function ContactPage() {
               </label>
 
               <label className="form-span-two">
-                How can we help?
+                {translate("How can we help?")}
                 <textarea
                   required
                   name="message"
-                  placeholder="Machine, spare part, service or quotation question"
+                  placeholder={translate(
+                    "Machine, spare part, service or quotation question"
+                  )}
                   minLength={10}
                   maxLength={5000}
                 />
               </label>
             </div>
 
-            <button className="btn btn-primary" type="submit" disabled={!customerSignedIn || isSubmitting}>
-              {isSubmitting ? "Sending enquiry..." : "Send enquiry"}
+            <button
+              className="btn btn-primary"
+              type="submit"
+              disabled={!customerSignedIn || isSubmitting}
+            >
+              {isSubmitting
+                ? translate("Sending enquiry...")
+                : translate("Send enquiry")}
             </button>
 
-            {submissionError ? <div className="form-feedback form-error" role="alert">{submissionError}</div> : null}
-            {successMessage ? <div className="form-feedback form-success" role="status">{successMessage}</div> : null}
+            {submissionError ? (
+              <div className="form-feedback form-error" role="alert">
+                {translate(submissionError)}
+              </div>
+            ) : null}
+
+            {successMessage ? (
+              <div className="form-feedback form-success" role="status">
+                {translate(successMessage)}
+              </div>
+            ) : null}
           </form>
 
           <aside className="page-card contact-aside">
-            <p className="eyebrow">Direct contact</p>
+            <p className="eyebrow">
+              {translate("Direct contact")}
+            </p>
             <h2>Smart Apparel Solutions</h2>
             <p>{config.address}</p>
             <p><strong>{config.phone}</strong></p>
             <p>{config.email}</p>
 
             <Link href="/services-repair" className="link-arrow">
-              View service support
+              {translate("View service support")}
             </Link>
 
             <a
@@ -156,7 +219,7 @@ export default function ContactPage() {
                 width={18}
                 height={18}
               />
-              Message on WhatsApp
+              {translate("Message on WhatsApp")}
             </a>
           </aside>
         </div>

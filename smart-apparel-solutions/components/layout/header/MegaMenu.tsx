@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, LayoutGrid } from "lucide-react";
-
+import { useLanguage } from "@/context/LanguageContext";
 
 import { megaMenuGroups, type MegaMenuGroup } from "@/data/mega-menu";
 
@@ -23,10 +23,12 @@ const categoryHref = (slug: string) => `/products?category=${encodeURIComponent(
 const itemHref = (group: MegaMenuGroup, slug: string) => `/products?category=${encodeURIComponent(group.slug)}&tag=${encodeURIComponent(slug)}`;
 
 export function AllCategoriesTrigger({ open, onToggle }: AllCategoriesTriggerProps) {
+  const { translate } = useLanguage();
+
   return (
     <button type="button" className={`all-categories-trigger${open ? " is-open" : ""}`} onClick={onToggle} aria-expanded={open} aria-haspopup="true">
       <LayoutGrid size={17} aria-hidden="true" />
-      <span>All Categories</span>
+      <span>{translate("All Categories")}</span>
       <ChevronDown size={15} aria-hidden="true" />
     </button>
   );
@@ -35,6 +37,7 @@ export function AllCategoriesTrigger({ open, onToggle }: AllCategoriesTriggerPro
 
 
 export default function MegaMenu({ open, onClose, pathname }: MegaMenuProps) {
+  const { translate } = useLanguage();
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
 
   function toggleGroup(slug: string) {
@@ -51,7 +54,7 @@ export default function MegaMenu({ open, onClose, pathname }: MegaMenuProps) {
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.18 }}
           role="menu"
-          aria-label="All product categories"
+          aria-label={translate("All product categories")}
         >
           <div className="mega-menu-inner">
             {megaMenuGroups.map((group) => {
@@ -72,13 +75,13 @@ export default function MegaMenu({ open, onClose, pathname }: MegaMenuProps) {
                       }
                       onClick={onClose}
                     >
-                      {group.label}
+                      {translate(group.label)}
                     </Link>
 
                     <button
                       type="button"
                       className="mega-menu-expand"
-                      aria-label={`${isExpanded ? "Collapse" : "Expand"} ${group.label}`}
+                      aria-label={`${translate(isExpanded ? "Collapse" : "Expand")} ${translate(group.label)}`}
                       aria-expanded={isExpanded}
                       onClick={() => toggleGroup(group.label)}
                     >
@@ -104,7 +107,7 @@ export default function MegaMenu({ open, onClose, pathname }: MegaMenuProps) {
                             href={itemHref(group, item.slug)}
                             onClick={onClose}
                           >
-                            {item.label}
+                            {translate(item.label)}
                           </Link>
                         ))}
                       </motion.div>
@@ -131,11 +134,13 @@ export function MobileMegaMenu({
   onToggle: (slug: string) => void;
   onClose: () => void;
 }) {
+  const { translate } = useLanguage();
+
   return (
     <div className="mobile-category-menu">
       <div className="mobile-category-title">
         <LayoutGrid size={17} aria-hidden="true" />
-        <strong>All Categories</strong>
+        <strong>{translate("All Categories")}</strong>
       </div>
 
       {megaMenuGroups.map((group) => {
@@ -148,12 +153,12 @@ export function MobileMegaMenu({
           >
             <div className="mobile-menu-heading">
               <Link href={categoryHref(group.slug)} onClick={onClose}>
-                {group.label}
+                {translate(group.label)}
               </Link>
 
               <button
                 type="button"
-                aria-label={`${isExpanded ? "Collapse" : "Expand"} ${group.label}`}
+                aria-label={`${translate(isExpanded ? "Collapse" : "Expand")} ${translate(group.label)}`}
                 aria-expanded={isExpanded}
                 onClick={() => onToggle(group.label)}
               >
@@ -180,7 +185,7 @@ export function MobileMegaMenu({
                       onClick={onClose}
                       className="mobile-menu-subitem"
                     >
-                      {item.label}
+                      {translate(item.label)}
                     </Link>
                   ))}
                 </motion.div>

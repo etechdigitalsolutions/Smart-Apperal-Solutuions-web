@@ -16,7 +16,7 @@ interface CartItemProps {
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeItem } = useCart();
   const { showToast } = useToast();
-  const { language } = useLanguage();
+  const { language, translate } = useLanguage();
   const { product } = item;
 
   const lineTotal = product.price * item.quantity;
@@ -35,7 +35,7 @@ export default function CartItem({ item }: CartItemProps) {
 
   const handleRemove = () => {
   removeItem(item.productId, item.size, item.color);
-  showToast("Item removed from cart", "error");
+  showToast(translate("Item removed from cart"), "error");
 };
 
   return (
@@ -68,11 +68,13 @@ export default function CartItem({ item }: CartItemProps) {
         </div>
 
         <div className="cart-item-meta">
-          {item.size && <p>Size: {item.size}</p>}
-          {item.color && <p>Color: {item.color}</p>}
+          {item.size && <p>{translate("Size")}: {item.size}</p>}
+          {item.color && <p>{translate("Color")}: {item.color}</p>}
         </div>
 
-        <strong className="cart-item-price">{formatCurrency(product.price)}</strong>
+        <strong className="cart-item-price">
+          {formatCurrency(product.price, "LKR", language)}
+        </strong>
 
         <div className="cart-item-controls">
           <div className="qty-stepper">
@@ -80,7 +82,7 @@ export default function CartItem({ item }: CartItemProps) {
               type="button"
               onClick={handleDecrease}
               disabled={atMin}
-              aria-label={`Decrease quantity of ${product.name}`}
+              aria-label={`${translate("Decrease quantity of")} ${product.name}`}
             >
               <Minus size={16} aria-hidden="true" />
             </button>
@@ -91,14 +93,14 @@ export default function CartItem({ item }: CartItemProps) {
               type="button"
               onClick={handleIncrease}
               disabled={atMax}
-              aria-label={`Increase quantity of ${product.name}`}
+              aria-label={`${translate("Increase quantity of")} ${product.name}`}
             >
               <Plus size={16} aria-hidden="true" />
             </button>
           </div>
           {atMax && (
             <p className="cart-stock-limit" role="status">
-              Maximum available stock reached
+              {translate("Maximum available stock reached")}
             </p>
           )}
 
@@ -106,7 +108,7 @@ export default function CartItem({ item }: CartItemProps) {
             type="button"
             className="cart-item-remove"
             onClick={handleRemove}
-            aria-label={`Remove ${product.name} from cart`}
+            aria-label={`${translate("Remove")} ${product.name} ${translate("from cart")}`}
           >
             <Trash2 size={19} aria-hidden="true" />
           </button>

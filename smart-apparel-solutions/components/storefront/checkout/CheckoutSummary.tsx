@@ -14,7 +14,7 @@ interface CheckoutSummaryProps {
 export default function CheckoutSummary({
   delivery,
 }: CheckoutSummaryProps) {
-  const { language } = useLanguage();
+  const { language, translate } = useLanguage();
   const { items, itemCount, subtotal } = useCart();
 
   const savings = items.reduce((sum, item) => {
@@ -25,7 +25,7 @@ export default function CheckoutSummary({
   }, 0);
 
   return (
-    <section className="co-summary" aria-label="Order summary">
+    <section className="co-summary" aria-label={translate("Order summary")}>
       <ul className="co-items">
         {items.map((item) => {
           const { product } = item;
@@ -47,7 +47,7 @@ export default function CheckoutSummary({
                     sizes="64px"
                   />
                 </div>
-                <span className="co-qty" aria-label={`Quantity ${item.quantity}`}>
+                <span className="co-qty" aria-label={`${translate("Quantity")} ${item.quantity}`}>
                   {item.quantity}
                 </span>
               </div>
@@ -71,26 +71,30 @@ export default function CheckoutSummary({
       </ul>
 
       <p className="co-promo-message is-error" role="note">
-        Promo codes are unavailable because the backend does not provide a
-        coupon validation API.
+        {translate("Promo codes are unavailable because the backend does not provide a coupon validation API.")}
       </p>
 
       <div className="co-totals">
         <div className="co-row">
           <span>
-            Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}
+            {translate("Subtotal")} · {itemCount}{" "}
+            {translate(itemCount === 1 ? "item" : "items")}
           </span>
           <span>{formatCurrency(subtotal, "LKR", language)}</span>
         </div>
 
         <div className="co-row co-row-muted">
-          <span>{delivery === "pickup" ? "Pickup" : "Shipping"}</span>
           <span>
-            {delivery === "pickup" ? "FREE" : "Confirmed by our sales team"}
+            {translate(delivery === "pickup" ? "Pickup" : "Shipping")}
+          </span>
+          <span>
+            {translate(
+              delivery === "pickup" ? "FREE" : "Confirmed by our sales team"
+            )}
           </span>
         </div>
         <div className="co-row co-row-total">
-          <strong>Total</strong>
+          <strong>{translate("Total")}</strong>
           <strong>{formatCurrency(subtotal, "LKR", language)}</strong>
         </div>
 
@@ -105,7 +109,7 @@ export default function CheckoutSummary({
               />
               <circle cx="8" cy="8" r="1.4" fill="currentColor" />
             </svg>
-            Product savings {formatCurrency(savings, "LKR", language)}
+            {translate("Product savings")} {formatCurrency(savings, "LKR", language)}
           </p>
         )}
       </div>

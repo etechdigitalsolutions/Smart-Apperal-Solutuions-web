@@ -33,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
     currentCartQuantity >= product.stock;
   const { wishlist, toggle } = useWishlist();
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, translate } = useLanguage();
   const router = useRouter();
   const [wishlistMessage, setWishlistMessage] = useState("");
   const isWishlisted = wishlist.includes(product.id);
@@ -75,21 +75,27 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           {labelBadges.map((badge) => (
-            <span key={badge} className="badge badge-new">{badge}</span>
-          ))}
+          <span key={badge} className="badge badge-new">
+            {translate(badge)}
+          </span>
+        ))}
           {isUnavailable && (
-            <span className="badge badge-soldout">Coming Soon</span>
+            <span className="badge badge-soldout">{translate("Coming Soon")}</span>
           )}
         </div>
 
-        <motion.button type="button" whileTap={{ scale: 0.88 }} className={`product-favorite ${isWishlisted ? "is-wishlisted" : ""}`} aria-label={`${isWishlisted ? "Remove" : "Save"} ${product.name}`} onClick={() => {
+        <motion.button type="button" whileTap={{ scale: 0.88 }} className={`product-favorite ${isWishlisted ? "is-wishlisted" : ""}`} aria-label={`${translate(isWishlisted ? "Remove" : "Save")} ${product.name}`} onClick={() => {
           if (!user) {
             sessionStorage.setItem("pending-wishlist-product", product.id);
             router.push("/login?returnTo=%2Faccount");
             return;
           }
           toggle(product.id);
-          setWishlistMessage(isWishlisted ? "Removed from this device's wishlist" : "Saved on this device only");
+          setWishlistMessage(
+          isWishlisted
+            ? translate("Removed from this device's wishlist")
+            : translate("Saved on this device only")
+        );
           window.setTimeout(() => setWishlistMessage(""), 2200);
         }}>
           <AnimatePresence mode="wait" initial={false}>
@@ -97,7 +103,7 @@ export default function ProductCard({ product }: { product: Product }) {
               <Heart size={17} fill={isWishlisted ? "currentColor" : "none"} />
             </motion.span>
           </AnimatePresence>
-          <span className="sr-only">{isWishlisted ? "Saved" : "Save"}</span>
+          <span className="sr-only">{translate(isWishlisted ? "Saved" : "Save")}</span>
         </motion.button>
         {wishlistMessage ? <span className="wishlist-toast" role="status">{wishlistMessage}</span> : null}
       </div>
@@ -149,12 +155,12 @@ export default function ProductCard({ product }: { product: Product }) {
         {isUnavailable ? (
           <div className="product-stock is-unavailable">
             <span className="stock-dot" aria-hidden="true" />
-            Coming Soon
+            {translate("Coming Soon")}
           </div>
         ) : (
           <div className="product-stock is-in_stock">
             <span className="stock-dot" aria-hidden="true" />
-            In stock · {product.stock} available
+            {translate("In stock")} · {product.stock} {translate("available")}
           </div>
         )}
 
@@ -174,20 +180,20 @@ export default function ProductCard({ product }: { product: Product }) {
               });
 
               if (added) {
-                showToast("Item added to cart", "success");
+                showToast(translate("Item added to cart"), "success");
               } else {
-                showToast("Maximum available stock reached", "error");
+                showToast(translate("Maximum available stock reached"), "error");
               }
             }}
           >
             {isUnavailable
-              ? "Coming Soon"
-              : isMaxStockReached
-                ? "Maximum stock reached"
-                : <><Plus size={15} /> Add to cart</>}
+            ? translate("Coming Soon")
+            : isMaxStockReached
+              ? translate("Maximum stock reached")
+              : <><Plus size={15} /> {translate("Add to cart")}</>}
           </motion.button>
           <Link href={`/products/${product.slug}`} className="btn btn-small-outline btn-small">
-            Read more
+            {translate("Read more")}
           </Link>
         </div>
       </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -64,14 +63,21 @@ type HistoryEntry = {
   created_at?: string;
 };
 
-const formatDate = (value?: string) => {
+const formatDate = (value?: string, language: string = "en") => {
   if (!value) return "Not available";
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return "Not available";
 
-  return new Intl.DateTimeFormat("en-LK", {
+  const locale =
+    language === "si"
+      ? "si-LK"
+      : language === "ta"
+        ? "ta-LK"
+        : "en-LK";
+
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -101,7 +107,7 @@ const statusDescriptions: Record<string, string> = {
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { language } = useLanguage();
+  const { language, translate } = useLanguage();
 
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -162,31 +168,33 @@ export default function OrderDetailPage() {
 
   return (
     <AccountPanel
-      title="Order details"
-      description="View your order information and delivery progress."
+      title={translate("Order details")}
+      description={translate("View your order information and delivery progress.")}
     >
       <Link
         href="/account/orders"
         className="order-back-link"
       >
         <ArrowLeft size={17} />
-        Back to My Orders
+        {translate("Back to My Orders")}
       </Link>
 
       {isLoading && (
-        <p role="status">Loading order details...</p>
+        <p role="status">{translate("Loading order details...")}</p>
       )}
 
       {error && (
         <p className="form-feedback form-error" role="alert">
-          {error}
+          {translate(error)}
         </p>
       )}
 
       {!isLoading && !error && !order && (
         <div className="empty-state">
-          <h2>Order not found</h2>
-          <Link href="/account/orders">Back to My Orders</Link>
+          <h2>{translate("Order not found")}</h2>
+          <Link href="/account/orders">
+            {translate("Back to My Orders")}
+          </Link>
         </div>
       )}
 
@@ -198,32 +206,34 @@ export default function OrderDetailPage() {
             <div className="order-details-header">
               <div>
                 <span className="order-section-label">
-                  ORDER REFERENCE
+                  {translate("ORDER REFERENCE")}
                 </span>
                 <h2>{reference}</h2>
                 <p>
                   <CalendarDays size={15} />
-                  {formatDate(order.created_at)}
+                  {translate(formatDate(order.created_at, language))}
                 </p>
               </div>
 
               <span className={`status-pill ${status.replace(/[_\s]+/g, "-")}`}>
-                {formatLabel(status)}
+                {translate(formatLabel(status))}
               </span>
             </div>
 
             <div className="order-status-explanation">
-              <strong>Order status</strong>
+              <strong>{translate("Order status")}</strong>
               <p>
-                {statusDescriptions[status] ||
-                  "Your order status has been updated. Check the tracking history for more information."}
+                {translate(
+                  statusDescriptions[status] ||
+                    "Your order status has been updated. Check the tracking history for more information.",
+                )}
               </p>
             </div>
 
             {/* Ordered products */}
             <div className="order-detail-section">
               <h3>
-                Ordered items ({items.length})
+                {translate("Ordered items")} ({items.length})
               </h3>
 
               {items.length ? (
@@ -250,7 +260,9 @@ export default function OrderDetailPage() {
                       <div className="order-item-info">
                         <strong>{item.item_name || "Product"}</strong>
                         {item.sku && <small>SKU: {item.sku}</small>}
-                        <span>Quantity: {item.quantity ?? 0}</span>
+                        <span>
+                          {translate("Quantity")}: {item.quantity ?? 0}
+                        </span>
                       </div>
 
                       <div className="order-item-price">
@@ -258,28 +270,28 @@ export default function OrderDetailPage() {
                           {formatCurrency(Number(item.line_total ?? 0), currency, language)}
                         </strong>
                         <small>
-                          {formatCurrency(Number(item.unit_price ?? 0), currency, language)} each
+                          {formatCurrency(Number(item.unit_price ?? 0), currency, language)} {translate("each")}
                         </small>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p>No product information available.</p>
+                <p>{translate("No product information available.")}</p>
               )}
             </div>
 
             {/* Price breakdown */}
             <div className="order-detail-section">
-              <h3>Price breakdown</h3>
+              <h3>{translate("Price breakdown")}</h3>
 
               <div className="order-price-row">
-                <span>Subtotal</span>
+                <span>{translate("Subtotal")}</span>
                 <strong>{formatCurrency(Number(order.subtotal ?? 0), currency, language)}</strong>
               </div>
 
               <div className="order-price-row">
-                <span>Discount</span>
+                <span>{translate("Discount")}</span>
                 <strong>
                   -{formatCurrency(Number(order.discount ?? 0), currency, language)}
                 </strong>
@@ -287,19 +299,19 @@ export default function OrderDetailPage() {
 
               {order.tax !== undefined && Number(order.tax) > 0 && (
                 <div className="order-price-row">
-                  <span>Tax</span>
+                  <span>{translate("Tax")}</span>
                   <strong>{formatCurrency(Number(order.tax ?? 0), currency, language)}</strong>
                 </div>
               )}
 
               {order.coupon_code && (
                 <div className="order-coupon">
-                  Coupon applied: {order.coupon_code}
+                  {translate("Coupon applied")}: {order.coupon_code}
                 </div>
               )}
 
               <div className="order-price-total">
-                <span>Grand total</span>
+                <span>{translate("Grand total")}</span>
                 <strong>{formatCurrency(Number(order.total ?? 0), currency, language)}</strong>
               </div>
             </div>
@@ -309,7 +321,7 @@ export default function OrderDetailPage() {
           <div className="order-detail-sidebar">
               {/* Tracking history */}
           <section className="account-card order-history-section">
-            <h3>Tracking history</h3>
+            <h3>{translate("Tracking history")}</h3>
 
             {history.length ? (
               <ol className="order-history">
@@ -319,19 +331,23 @@ export default function OrderDetailPage() {
                     key={entry.history_id || index}
                   >
                     <div className="order-history-content">
-                      <strong>{formatLabel(entry.status)}</strong>
+                      <strong>{translate(formatLabel(entry.status))}</strong>
 
-                      {entry.message && <p>{entry.message}</p>}
+                      {entry.message && <p>{translate(entry.message)}</p>}
 
                       {entry.created_at && (
-                        <time>{formatDate(entry.created_at)}</time>
+                        <time>
+                          {translate(formatDate(entry.created_at, language))}
+                        </time>
                       )}
                     </div>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p>No tracking updates have been added to this order.</p>
+              <p>
+                {translate("No tracking updates have been added to this order.")}
+              </p>
             )}
           </section>
 
@@ -339,12 +355,12 @@ export default function OrderDetailPage() {
             <section className="account-card order-info-card">
               <h3>
                 <Truck size={18} />
-                Delivery information
+                {translate("Delivery information")}
               </h3>
 
               <div className="order-info-row">
-                <span>Delivery method</span>
-                <strong>{formatLabel(order.delivery_method)}</strong>
+                <span>{translate("Delivery method")}</span>
+                <strong>{translate(formatLabel(order.delivery_method))}</strong>
               </div>
 
               {order.delivery_method === "delivery" && (
@@ -365,7 +381,7 @@ export default function OrderDetailPage() {
                         .join(", ")}
                     </p>
                     {address?.phone && (
-                      <p>Phone: {address.phone}</p>
+                      <p>{translate("Phone")}: {address.phone}</p>
                     )}
                   </div>
                 </div>
@@ -373,8 +389,9 @@ export default function OrderDetailPage() {
 
               {order.delivery_method === "pickup" && (
                 <p>
-                  Store pickup selected. Please contact the store
-                  for pickup location and collection arrangements.
+                  {translate("Store pickup selected. Please contact the store")}
+                  {" "}
+                  {translate("for pickup location and collection arrangements.")}
                 </p>
               )}
             </section>
@@ -382,18 +399,18 @@ export default function OrderDetailPage() {
             <section className="account-card order-info-card">
               <h3>
                 <CreditCard size={18} />
-                Payment information
+                {translate("Payment information")}
               </h3>
 
               <div className="order-info-row">
-                <span>Payment method</span>
-                <strong>{formatLabel(order.payment_method)}</strong>
+                <span>{translate("Payment method")}</span>
+                <strong>{translate(formatLabel(order.payment_method))}</strong>
               </div>
 
               <div className="order-info-row">
-                <span>Payment status</span>
+                <span>{translate("Payment status")}</span>
                 <strong className={`payment-status ${String(order.payment_status || "").toLowerCase()}`}>
-                  {formatLabel(order.payment_status)}
+                  {translate(formatLabel(order.payment_status))}
                 </strong>
               </div>
             </section>

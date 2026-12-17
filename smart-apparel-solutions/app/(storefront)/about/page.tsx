@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import config from "@/config";
 import { useEffect } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const values = [
   {
@@ -53,8 +54,12 @@ const stats = [
 ];
 
 export default function AboutPage() {
+  const { translate } = useLanguage();
+
   useEffect(() => {
-    const elements = document.querySelectorAll<HTMLElement>("[data-about-reveal]");
+    const elements = document.querySelectorAll<HTMLElement>(
+      "[data-about-reveal]",
+    );
 
     if (
       !("IntersectionObserver" in window) ||
@@ -87,21 +92,31 @@ export default function AboutPage() {
         {/* Hero */}
         <section className="about-hero" data-about-reveal>
           <div className="about-hero-copy">
-            <p className="eyebrow">About Smart Apparel Solutions</p>
-            <h1>Empowering Apparel Innovation Since 2011</h1>
+            <p className="eyebrow">
+              {translate("About Smart Apparel Solutions")}
+            </p>
+
+            <h1>
+              {translate("Empowering Apparel Innovation Since 2011")}
+            </h1>
+
             <p className="about-hero-lede">
-              Smart Apparel Solutions (Pvt) Ltd is a leading provider of
-              industrial sewing machinery, tools and accessories, dedicated
-              to empowering Sri Lanka&apos;s apparel, footwear and bag
-              manufacturing industries.
+              {translate(
+                "Smart Apparel Solutions (Pvt) Ltd is a leading provider of industrial sewing machinery, tools and accessories, dedicated to empowering Sri Lanka's apparel, footwear and bag manufacturing industries.",
+              )}
             </p>
+
             <p className="about-hero-support">
-              What began in 2011 as an embroidery solutions provider has
-              evolved into a comprehensive partner for manufacturers of all
-              scales.
+              {translate(
+                "What began in 2011 as an embroidery solutions provider has evolved into a comprehensive partner for manufacturers of all scales.",
+              )}
             </p>
-            <Link href="/contact" className="btn btn-primary about-hero-cta">
-              Talk to our team
+
+            <Link
+              href="/contact"
+              className="btn btn-primary about-hero-cta"
+            >
+              {translate("Talk to our team")}
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -123,24 +138,23 @@ export default function AboutPage() {
         {/* Company story */}
         <section className="about-story" data-about-reveal>
           <div className="about-section-heading">
-            <p className="eyebrow">Our journey</p>
-            <h2>More than machinery. A partner in progress.</h2>
+            <p className="eyebrow">{translate("Our journey")}</p>
+            <h2>
+              {translate("More than machinery. A partner in progress.")}
+            </h2>
           </div>
 
           <div className="about-story-copy">
             <p>
-              Today, we proudly serve as an authorized dealer of ZOJE and JACK
-              through our partnership with Singer Sri Lanka and DAMRO Company,
-              while also bringing the WORLDEN brand to Sri Lanka through our
-              collaboration with Zhejiang Worlden Machinery Co., Ltd., China.
-              Our journey reflects our commitment to staying at the forefront
-              of apparel manufacturing technology.
+              {translate(
+                "Today, we proudly serve as an authorized dealer of ZOJE and JACK through our partnership with Singer Sri Lanka and DAMRO Company, while also bringing the WORLDEN brand to Sri Lanka through our collaboration with Zhejiang Worlden Machinery Co., Ltd., China. Our journey reflects our commitment to staying at the forefront of apparel manufacturing technology.",
+              )}
             </p>
+
             <p>
-              At Smart Apparel Solutions, we don&apos;t just sell machines—we
-              build futures. We believe every entrepreneur, from ambitious
-              startups to established manufacturers, deserves access to
-              world-class equipment, expert guidance and unwavering support.
+              {translate(
+                "At Smart Apparel Solutions, we don't just sell machines—we build futures. We believe every entrepreneur, from ambitious startups to established manufacturers, deserves access to world-class equipment, expert guidance and unwavering support.",
+              )}
             </p>
           </div>
         </section>
@@ -148,23 +162,34 @@ export default function AboutPage() {
         {/* Mission and vision */}
         <section className="about-purpose-grid" data-about-reveal>
           <article className="about-purpose-card">
-            <span className="about-purpose-label">01 / Our mission</span>
-            <h2>Helping businesses move forward</h2>
+            <span className="about-purpose-label">
+              {translate("01 / Our mission")}
+            </span>
+
+            <h2>
+              {translate("Helping businesses move forward")}
+            </h2>
+
             <p>
-              To equip apparel entrepreneurs, SMEs and large-scale
-              manufacturers with high-quality machinery, expert guidance and
-              innovative solutions that drive efficiency, productivity and
-              business growth.
+              {translate(
+                "To equip apparel entrepreneurs, SMEs and large-scale manufacturers with high-quality machinery, expert guidance and innovative solutions that drive efficiency, productivity and business growth.",
+              )}
             </p>
           </article>
 
           <article className="about-purpose-card about-purpose-card-dark">
-            <span className="about-purpose-label">02 / Our vision</span>
-            <h2>Setting the standard for trust</h2>
+            <span className="about-purpose-label">
+              {translate("02 / Our vision")}
+            </span>
+
+            <h2>
+              {translate("Setting the standard for trust")}
+            </h2>
+
             <p>
-              To be the most trusted and customer-centric industrial sewing
-              machinery provider in Sri Lanka, fostering innovation and
-              excellence in apparel manufacturing.
+              {translate(
+                "To be the most trusted and customer-centric industrial sewing machinery provider in Sri Lanka, fostering innovation and excellence in apparel manufacturing.",
+              )}
             </p>
           </article>
         </section>
@@ -172,11 +197,16 @@ export default function AboutPage() {
         {/* Values */}
         <section className="about-values-section">
           <div className="about-section-heading" data-about-reveal>
-            <p className="eyebrow">Why choose us</p>
-            <h2>Built around the people behind production.</h2>
+            <p className="eyebrow">{translate("Why choose us")}</p>
+
+            <h2>
+              {translate("Built around the people behind production.")}
+            </h2>
+
             <p>
-              We combine practical industry knowledge with dependable
-              products and support that continues beyond the sale.
+              {translate(
+                "We combine practical industry knowledge with dependable products and support that continues beyond the sale.",
+              )}
             </p>
           </div>
 
@@ -192,8 +222,9 @@ export default function AboutPage() {
                   <span className="service-number">{value.number}</span>
                   <span className="about-value-icon">{value.icon}</span>
                 </div>
-                <h3>{value.title}</h3>
-                <p>{value.description}</p>
+
+                <h3>{translate(value.title)}</h3>
+                <p>{translate(value.description)}</p>
               </article>
             ))}
           </div>
@@ -202,25 +233,30 @@ export default function AboutPage() {
         {/* What we offer */}
         <section className="about-offer-section" data-about-reveal>
           <div>
-            <p className="eyebrow">What we offer</p>
-            <h2>Solutions for every stage of production.</h2>
+            <p className="eyebrow">{translate("What we offer")}</p>
+
+            <h2>
+              {translate("Solutions for every stage of production.")}
+            </h2>
           </div>
+
           <div className="about-offer-copy">
             <p>
-              We offer a wide range of industrial sewing machines, fabric
-              cutting machines, garment fusing machines, sewing tools and
-              sewing machine spare parts.
+              {translate(
+                "We offer a wide range of industrial sewing machines, fabric cutting machines, garment fusing machines, sewing tools and sewing machine spare parts.",
+              )}
             </p>
+
             <p>
-              Choose from brands such as WORLDEN, JACK, ZOJE, SINGER,
-              INNOVEX and SILVERSTAR to suit different sewing needs.
+              {translate(
+                "Choose from brands such as WORLDEN, JACK, ZOJE, SINGER, INNOVEX and SILVERSTAR to suit different sewing needs.",
+              )}
             </p>
+
             <p>
-              Located at 248 Pamunuwa Road, Maharagama, our experienced
-              technicians provide professional sewing machine repair
-              services to customers in Maharagama and surrounding areas.
-              Our commitment to excellence is focused on supporting every
-              sewing enthusiast and professional.
+              {translate(
+                "Located at 248 Pamunuwa Road, Maharagama, our experienced technicians provide professional sewing machine repair services to customers in Maharagama and surrounding areas. Our commitment to excellence is focused on supporting every sewing enthusiast and professional.",
+              )}
             </p>
           </div>
         </section>
@@ -230,7 +266,7 @@ export default function AboutPage() {
           {stats.map((stat) => (
             <div className="about-stat" key={stat.label}>
               <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
+              <span>{translate(stat.label)}</span>
             </div>
           ))}
         </section>
@@ -238,18 +274,20 @@ export default function AboutPage() {
         {/* Contact */}
         <section className="about-contact" data-about-reveal>
           <div>
-            <p className="eyebrow">Visit or call</p>
-            <h2>Let&apos;s find the right solution for your business.</h2>
+            <p className="eyebrow">{translate("Visit or call")}</p>
+
+            <h2>
+              {translate("Let's find the right solution for your business.")}
+            </h2>
+
             <p className="about-contact-details">
               {config.address}
             </p>
+
             <p className="about-contact-details">
               {config.phone} · {config.email}
             </p>
           </div>
-          <Link href="/contact" className="btn btn-primary about-contact-cta">
-            Talk to our team <span aria-hidden="true">→</span>
-          </Link>
         </section>
       </div>
     </main>
