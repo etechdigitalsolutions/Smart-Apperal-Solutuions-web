@@ -4,18 +4,49 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUp, Mail, MapPin, Phone, Clock3, Music2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import config from "@/config";
 import { useLanguage } from "@/context/LanguageContext";
+import { subscribeToNewsletter } from "@/services/newsletterService";
 
 export default function Footer() {
   const { translate } = useLanguage();
-  const [newsletterError, setNewsletterError] = useState(false);
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [newsletterError, setNewsletterError] = useState("");
+  const submissionInProgress = useRef(false);
 
-  function subscribe(event: FormEvent<HTMLFormElement>) {
+  async function subscribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNewsletterError(true);
+    if (submissionInProgress.current) return;
+
+    const normalizedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setNewsletterMessage("");
+      setNewsletterError("Enter a valid email address.");
+      return;
+    }
+
+    submissionInProgress.current = true;
+    setIsSubmitting(true);
+    setNewsletterMessage("");
+    setNewsletterError("");
+    try {
+      await subscribeToNewsletter(normalizedEmail);
+      setEmail("");
+      setNewsletterMessage("You have successfully subscribed.");
+    } catch (error) {
+      setNewsletterError(
+        error instanceof Error
+          ? error.message
+          : "Unable to subscribe right now. Please try again.",
+      );
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -44,19 +75,28 @@ export default function Footer() {
                     required
                     aria-label="Email address"
                     placeholder={translate("Enter your email address")}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setNewsletterError("");
+                      setNewsletterMessage("");
+                    }}
+                    disabled={isSubmitting}
                   />
                 </div>
 
                 <button
-                  type="button"
+                  type="submit"
                   className="footer-newsletter-button"
                   aria-label="Subscribe to newsletter"
+                  disabled={isSubmitting}
                 >
-                  {translate("Subscribe")}
+                  {isSubmitting ? "Subscribing..." : translate("Subscribe")}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </form>
-              {newsletterError ? <p className="form-feedback form-error" role="alert">Newsletter sign-up is unavailable because no subscription API is implemented.</p> : null}
+              {newsletterError ? <p className="form-feedback form-error" role="alert">{newsletterError}</p> : null}
+              {newsletterMessage ? <p className="form-feedback" role="status">{newsletterMessage}</p> : null}
             </div>
 
             <div className="payment-row">
