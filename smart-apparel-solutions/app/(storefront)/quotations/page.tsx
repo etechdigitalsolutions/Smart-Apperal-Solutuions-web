@@ -14,7 +14,9 @@ type SubmissionState =
 
 export default function QuotationPage() {
   const { user, isHydrated } = useAuth();
-  const [selected, setSelected] = useState<Record<string, number>>({});
+  const [selected, setSelected] = useState<
+    Record<string, number | "">
+  >({});
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -37,6 +39,22 @@ export default function QuotationPage() {
   }, []);
   const sourceProducts = liveProducts;
 
+  function changeQuantity(productId: string, change: number) {
+  setSelected((current) => {
+    const currentQuantity = Number(current[productId] || 0);
+
+    const nextQuantity = Math.min(
+      999,
+      Math.max(0, currentQuantity + change)
+    );
+
+    return {
+      ...current,
+      [productId]: nextQuantity === 0 ? "" : nextQuantity,
+    };
+  });
+}
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submissionInFlight.current) return;
@@ -46,7 +64,7 @@ export default function QuotationPage() {
     }
 
     const items = sourceProducts.flatMap((product) => {
-      const quantity = selected[product.id] ?? 0;
+      const quantity = Number(selected[product.id] || 0);
       if (quantity < 1) return [];
       const itemId = Number(product.id);
       if (!Number.isSafeInteger(itemId) || itemId < 1) return [];
@@ -122,20 +140,57 @@ export default function QuotationPage() {
             {isLoading ? <p role="status">Loading current products...</p> : null}
             {loadError ? <p className="form-feedback form-error" role="alert">{loadError}</p> : null}
             {!isLoading && !loadError && !sourceProducts.length ? <p>No products are currently available.</p> : null}
+            
             {sourceProducts.slice(0, 8).map((product) => (
-              <label key={product.id} className="quotation-product">
-                <span><strong>{product.name}</strong><small>{formatCurrency(product.price)}</small></span>
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  step="1"
-                  value={selected[product.id] ?? 0}
-                  onChange={(event) => setSelected((current) => ({ ...current, [product.id]: Math.max(0, Number(event.target.value)) }))}
-                  aria-label={`Quantity for ${product.name}`}
-                />
-              </label>
+              <div key={product.id} className="quotation-product">
+                <span>
+                  <strong>{product.name}</strong>
+                  <small>{formatCurrency(product.price)}</small>
+                </span>
+
+                <div className="quotation-quantity-control">
+                  <button
+                    type="button"
+                    className="quotation-quantity-button"
+                    onClick={() => changeQuantity(product.id, -1)}
+                    disabled={Number(selected[product.id] || 0) <= 0}
+                    aria-label={`Decrease quantity for ${product.name}`}
+                  >
+                    −
+                  </button>
+
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={3}
+                    placeholder="0"
+                    value={selected[product.id] ?? ""}
+                    onChange={(event) => {
+                      const value = event.target.value.replace(/\D/g, "").slice(0, 3);
+
+                      setSelected((current) => ({
+                        ...current,
+                        [product.id]:
+                          value === "" ? "" : Math.min(999, Number(value)),
+                      }));
+                    }}
+                    aria-label={`Quantity for ${product.name}`}
+                  />
+
+                  <button
+                    type="button"
+                    className="quotation-quantity-button"
+                    onClick={() => changeQuantity(product.id, 1)}
+                    disabled={Number(selected[product.id] || 0) >= 999}
+                    aria-label={`Increase quantity for ${product.name}`}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             ))}
+
           </div>
           {!isHydrated || !user || user.role !== "customer" ? (
             <p className="form-feedback" role="status">
