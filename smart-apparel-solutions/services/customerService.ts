@@ -66,6 +66,17 @@ export const customerService = {
   createAddress: (data: Record<string, unknown>) =>
     request<Record<string, unknown>[]>("customer_addresses", "POST", {}, data),
 
+    updateAddress: (
+    addressId: string,
+    data: Record<string, unknown>,
+  ) =>
+    request<Record<string, unknown>[]>(
+      "customer_addresses",
+      "PATCH",
+      { address_id: `eq.${addressId}` },
+      data,
+    ),
+
   deleteAddress: (addressId: string) =>
     request<unknown>(
       "customer_addresses",
