@@ -16,6 +16,7 @@ export default function QuotationPage() {
   const { user, isHydrated } = useAuth();
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [productSearch, setProductSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [submissionState, setSubmissionState] = useState<SubmissionState>({
@@ -36,6 +37,10 @@ export default function QuotationPage() {
     return () => { active = false; };
   }, []);
   const sourceProducts = liveProducts;
+
+  const filteredProducts = sourceProducts.filter((product) =>
+  product.name.toLowerCase().includes(productSearch.trim().toLowerCase()),
+);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,23 +124,67 @@ export default function QuotationPage() {
             </label>
           </div>
           <div className="quotation-products">
-            {isLoading ? <p role="status">Loading current products...</p> : null}
-            {loadError ? <p className="form-feedback form-error" role="alert">{loadError}</p> : null}
-            {!isLoading && !loadError && !sourceProducts.length ? <p>No products are currently available.</p> : null}
-            {sourceProducts.slice(0, 8).map((product) => (
-              <label key={product.id} className="quotation-product">
-                <span><strong>{product.name}</strong><small>{formatCurrency(product.price)}</small></span>
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  step="1"
-                  value={selected[product.id] ?? 0}
-                  onChange={(event) => setSelected((current) => ({ ...current, [product.id]: Math.max(0, Number(event.target.value)) }))}
-                  aria-label={`Quantity for ${product.name}`}
-                />
-              </label>
-            ))}
+            <div className="quotation-product-search">
+              <input
+                type="search"
+                value={productSearch}
+                onChange={(event) => setProductSearch(event.target.value)}
+                placeholder="Search products by name or model..."
+                aria-label="Search products by name or model"
+              />
+            </div>
+
+            {isLoading ? (
+              <p role="status">Loading current products...</p>
+            ) : null}
+
+            {loadError ? (
+              <p className="form-feedback form-error" role="alert">
+                {loadError}
+              </p>
+            ) : null}
+
+            {!isLoading && !loadError && !sourceProducts.length ? (
+              <p>No products are currently available.</p>
+            ) : null}
+
+            {!isLoading &&
+              !loadError &&
+              sourceProducts.length > 0 &&
+              filteredProducts.length === 0 && (
+                <p className="quotation-no-results">
+                  No products found. Try another product name or model.
+                </p>
+              )}
+
+            {!isLoading &&
+              !loadError &&
+              filteredProducts.map((product) => (
+                <label key={product.id} className="quotation-product">
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{formatCurrency(product.price)}</small>
+                  </span>
+
+                  <input
+                    type="number"
+                    min="0"
+                    max="999"
+                    step="1"
+                    value={selected[product.id] ?? 0}
+                    onChange={(event) =>
+                      setSelected((current) => ({
+                        ...current,
+                        [product.id]: Math.min(
+                          999,
+                          Math.max(0, Number(event.target.value)),
+                        ),
+                      }))
+                    }
+                    aria-label={`Quantity for ${product.name}`}
+                  />
+                </label>
+              ))}
           </div>
           {!isHydrated || !user || user.role !== "customer" ? (
             <p className="form-feedback" role="status">
