@@ -189,10 +189,19 @@ export default function ContactPage() {
             ) : null}
 
             {successMessage ? (
-              <div className="form-feedback form-success" role="status">
-                {translate(successMessage)}
-              </div>
-            ) : null}
+            <div className="form-feedback form-success" role="status">
+              <p>{translate(successMessage)}</p>
+
+              {customerSignedIn && (
+                <Link
+                  href="/account/inquiries"
+                  className="link-arrow"
+                >
+                  {translate("View My Inquiries")} →
+                </Link>
+              )}
+            </div>
+          ) : null}
           </form>
 
           <aside className="page-card contact-aside">
