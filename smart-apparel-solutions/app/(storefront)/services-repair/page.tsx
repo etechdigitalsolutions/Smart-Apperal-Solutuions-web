@@ -685,10 +685,19 @@ export default function ServicesRepairPage() {
             ) : null}
 
             {successMessage ? (
-              <div className="form-feedback form-success" role="status">
-                {successMessage}
-              </div>
-            ) : null}
+            <div className="form-feedback form-success" role="status">
+              <p>{successMessage}</p>
+
+              {customerSignedIn && (
+                <Link
+                  href="/account/inquiries"
+                  className="link-arrow"
+                >
+                  {translate("View My Inquiries")} →
+                </Link>
+              )}
+            </div>
+          ) : null}
           </form>
         </section>
 
