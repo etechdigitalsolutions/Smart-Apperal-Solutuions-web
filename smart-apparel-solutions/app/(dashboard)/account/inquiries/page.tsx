@@ -87,6 +87,13 @@ export default function InquiriesPage() {
 
           <p>{inquiry.message}</p>
 
+          {inquiry.admin_notes?.trim() ? (
+            <div className="account-inquiry-response">
+              <h3>{translate("Team Response")}</h3>
+              <p>{inquiry.admin_notes}</p>
+            </div>
+          ) : null}
+
           <InquiryAttachments images={inquiry.inquiry_images} />
         </article>
       ))}
