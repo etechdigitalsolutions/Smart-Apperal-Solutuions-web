@@ -18,6 +18,7 @@ export default function QuotationPage() {
     Record<string, number | "">
   >({});
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [productSearch, setProductSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [submissionState, setSubmissionState] = useState<SubmissionState>({
@@ -39,21 +40,9 @@ export default function QuotationPage() {
   }, []);
   const sourceProducts = liveProducts;
 
-  function changeQuantity(productId: string, change: number) {
-  setSelected((current) => {
-    const currentQuantity = Number(current[productId] || 0);
-
-    const nextQuantity = Math.min(
-      999,
-      Math.max(0, currentQuantity + change)
-    );
-
-    return {
-      ...current,
-      [productId]: nextQuantity === 0 ? "" : nextQuantity,
-    };
-  });
-}
+  const filteredProducts = sourceProducts.filter((product) =>
+  product.name.toLowerCase().includes(productSearch.trim().toLowerCase()),
+);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,60 +126,67 @@ export default function QuotationPage() {
             </label>
           </div>
           <div className="quotation-products">
-            {isLoading ? <p role="status">Loading current products...</p> : null}
-            {loadError ? <p className="form-feedback form-error" role="alert">{loadError}</p> : null}
-            {!isLoading && !loadError && !sourceProducts.length ? <p>No products are currently available.</p> : null}
-            
-            {sourceProducts.slice(0, 8).map((product) => (
-              <div key={product.id} className="quotation-product">
-                <span>
-                  <strong>{product.name}</strong>
-                  <small>{formatCurrency(product.price)}</small>
-                </span>
+            <div className="quotation-product-search">
+              <input
+                type="search"
+                value={productSearch}
+                onChange={(event) => setProductSearch(event.target.value)}
+                placeholder="Search products by name or model..."
+                aria-label="Search products by name or model"
+              />
+            </div>
 
-                <div className="quotation-quantity-control">
-                  <button
-                    type="button"
-                    className="quotation-quantity-button"
-                    onClick={() => changeQuantity(product.id, -1)}
-                    disabled={Number(selected[product.id] || 0) <= 0}
-                    aria-label={`Decrease quantity for ${product.name}`}
-                  >
-                    −
-                  </button>
+            {isLoading ? (
+              <p role="status">Loading current products...</p>
+            ) : null}
+
+            {loadError ? (
+              <p className="form-feedback form-error" role="alert">
+                {loadError}
+              </p>
+            ) : null}
+
+            {!isLoading && !loadError && !sourceProducts.length ? (
+              <p>No products are currently available.</p>
+            ) : null}
+
+            {!isLoading &&
+              !loadError &&
+              sourceProducts.length > 0 &&
+              filteredProducts.length === 0 && (
+                <p className="quotation-no-results">
+                  No products found. Try another product name or model.
+                </p>
+              )}
+
+            {!isLoading &&
+              !loadError &&
+              filteredProducts.map((product) => (
+                <label key={product.id} className="quotation-product">
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{formatCurrency(product.price)}</small>
+                  </span>
 
                   <input
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={3}
-                    placeholder="0"
-                    value={selected[product.id] ?? ""}
-                    onChange={(event) => {
-                      const value = event.target.value.replace(/\D/g, "").slice(0, 3);
-
+                    type="number"
+                    min="0"
+                    max="999"
+                    step="1"
+                    value={selected[product.id] ?? 0}
+                    onChange={(event) =>
                       setSelected((current) => ({
                         ...current,
-                        [product.id]:
-                          value === "" ? "" : Math.min(999, Number(value)),
-                      }));
-                    }}
+                        [product.id]: Math.min(
+                          999,
+                          Math.max(0, Number(event.target.value)),
+                        ),
+                      }))
+                    }
                     aria-label={`Quantity for ${product.name}`}
                   />
-
-                  <button
-                    type="button"
-                    className="quotation-quantity-button"
-                    onClick={() => changeQuantity(product.id, 1)}
-                    disabled={Number(selected[product.id] || 0) >= 999}
-                    aria-label={`Increase quantity for ${product.name}`}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            ))}
-
+                </label>
+              ))}
           </div>
           {!isHydrated || !user || user.role !== "customer" ? (
             <p className="form-feedback" role="status">
