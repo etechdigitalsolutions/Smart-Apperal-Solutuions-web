@@ -2629,6 +2629,46 @@
 .order-detail-sidebar .order-history-section {
   margin-top: 0;
 }
+.account-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  padding: 0.5rem;
+  margin-bottom: 1.5rem;
+  min-height: var(--touch-min);
+}
+
+.account-brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+}
+
+.account-brand-logo img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.account-brand-title {
+  color: #fff;
+  text-decoration: none;
+}
+
+.account-brand-title strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.account-brand-logo {
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px;
+}
 
 
 /* =====================================================

@@ -168,7 +168,7 @@ export default function DashboardPage() {
 
           <span>{translate("Wishlist items")}</span>
 
-          <small>{translate("Saved on this device only")}</small>
+          <small>{translate("Saved machines & parts")}</small>
         </div>
 
         <div className="account-stat-card">
