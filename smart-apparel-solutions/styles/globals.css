@@ -2490,17 +2490,6 @@ p {
   color: #d33b62;
 }
 
-  .wishlist-toast {
-    position: absolute;
-    right: .75rem;
-    bottom: .75rem;
-    padding: .4rem .6rem;
-    border-radius: 7px;
-    color: #fff;
-    background: var(--color-navy);
-    font-size: .7rem;
-    box-shadow: var(--shadow-sm);
-  }
 
   @media (max-width: 900px) {
     .account-layout {

@@ -10,14 +10,13 @@ import {
 } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { customerService } from "@/services/customerService";
-import { useToast } from "@/context/ToastContext";
 
 interface WishlistContextType {
   wishlist: string[];
   error: string;
-  toggle: (id: string) => void;
-  add: (id: string) => void;
-  remove: (id: string) => void;
+  toggle: (id: string) => Promise<boolean>;
+  add: (id: string) => Promise<boolean>;
+  remove: (id: string) => Promise<boolean>;
 }
 
 const WishlistContext = createContext<WishlistContextType | undefined>(
@@ -37,7 +36,6 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const { user, isHydrated } = useAuth();
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const { showToast } = useToast();
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -149,38 +147,40 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 
   const update = useCallback(
-    (id: string, shouldAdd: boolean) => {
-      setError("");
+  async (id: string, shouldAdd: boolean): Promise<boolean> => {
+    setError("");
 
-      void save(id, shouldAdd)
-        .then(() => {
-          showToast(
-            shouldAdd
-              ? "Item added to your wishlist"
-              : "Item removed from your wishlist",
-            shouldAdd ? "success" : "error",
-          );
-        })
-        .catch((saveError: unknown) => {
-          const message =
-            saveError instanceof Error
-              ? saveError.message
-              : "Unable to update your wishlist.";
+    try {
+      await save(id, shouldAdd);
+      return true;
+    } catch (saveError: unknown) {
+      const message =
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to update your wishlist.";
 
-          setError(message);
-          showToast(message, "error");
-          console.error(message);
-        });
-    },
-    [save, showToast],
-  );
+      setError(message);
+      console.error(message);
+      return false;
+    }
+  },
+  [save],
+);
 
-  const toggle = useCallback(
-    (id: string) => update(id, !wishlist.includes(id)),
-    [update, wishlist],
-  );
-  const add = useCallback((id: string) => update(id, true), [update]);
-  const remove = useCallback((id: string) => update(id, false), [update]);
+const toggle = useCallback(
+  (id: string) => update(id, !wishlist.includes(id)),
+  [update, wishlist],
+);
+
+const add = useCallback(
+  (id: string) => update(id, true),
+  [update],
+);
+
+const remove = useCallback(
+  (id: string) => update(id, false),
+  [update],
+);
 
   return (
     <WishlistContext.Provider value={{ wishlist, error, toggle, add, remove }}>

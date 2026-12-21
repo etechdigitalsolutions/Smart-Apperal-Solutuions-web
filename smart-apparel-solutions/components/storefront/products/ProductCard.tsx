@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Plus, Tag } from "lucide-react";
 import { useToast } from "@/context/ToastContext";
@@ -35,7 +34,6 @@ export default function ProductCard({ product }: { product: Product }) {
   const { user } = useAuth();
   const { language, translate } = useLanguage();
   const router = useRouter();
-  const [wishlistMessage, setWishlistMessage] = useState("");
   const isWishlisted = wishlist.includes(product.id);
   const savings =
   product.comparePrice && product.comparePrice > product.price
@@ -84,19 +82,33 @@ export default function ProductCard({ product }: { product: Product }) {
           )}
         </div>
 
-        <motion.button type="button" whileTap={{ scale: 0.88 }} className={`product-favorite ${isWishlisted ? "is-wishlisted" : ""}`} aria-label={`${translate(isWishlisted ? "Remove" : "Save")} ${product.name}`} onClick={() => {
+        <motion.button type="button" whileTap={{ scale: 0.88 }} className={`product-favorite ${isWishlisted ? "is-wishlisted" : ""}`} aria-label={`${translate(isWishlisted ? "Remove" : "Save")} ${product.name}`} 
+        onClick={async () => {
           if (!user) {
             sessionStorage.setItem("pending-wishlist-product", product.id);
             router.push("/login?returnTo=%2Faccount");
             return;
           }
-          toggle(product.id);
-          setWishlistMessage(
-          isWishlisted
-            ? translate("Removed from this device's wishlist")
-            : translate("Saved on this device only")
-        );
-          window.setTimeout(() => setWishlistMessage(""), 2200);
+
+          const wasWishlisted = isWishlisted;
+          const success = await toggle(product.id);
+
+          if (!success) {
+            showToast(
+              translate("Unable to update your wishlist."),
+              "error",
+            );
+            return;
+          }
+
+          showToast(
+            translate(
+              wasWishlisted
+                ? "Removed from your wishlist"
+                : "Item added to your wishlist",
+            ),
+            wasWishlisted ? "error" : "success",
+          );
         }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={isWishlisted ? "saved" : "empty"} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
@@ -105,7 +117,6 @@ export default function ProductCard({ product }: { product: Product }) {
           </AnimatePresence>
           <span className="sr-only">{translate(isWishlisted ? "Saved" : "Save")}</span>
         </motion.button>
-        {wishlistMessage ? <span className="wishlist-toast" role="status">{wishlistMessage}</span> : null}
       </div>
 
       <div className="product-body">
