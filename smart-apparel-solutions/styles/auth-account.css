@@ -2632,6 +2632,258 @@
 
 
 /* =====================================================
+   Customer Quotation History
+   ===================================================== */
+
+.quotation-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.quotation-entry {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.quotation-list-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.quotation-list-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #e7f0ff;
+  color: #2872ad;
+}
+
+.quotation-list-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.quotation-list-info strong {
+  color: var(--color-heading);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.quotation-list-info small {
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+}
+
+.quotation-list-total {
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.quotation-status {
+  flex-shrink: 0;
+}
+
+.status-pill.pending {
+  color: #8a5a00;
+  background: #fff4d4;
+}
+
+.status-pill.quoted {
+  color: #155eef;
+  background: #e7f0ff;
+}
+
+.status-pill.approved {
+  color: #0a8f5c;
+  background: #e9f9f2;
+}
+
+.status-pill.rejected {
+  color: #b42318;
+  background: #fff0f0;
+}
+
+.quotation-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Expanded quotation details */
+
+.quotation-expanded-details {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.quotation-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quotation-detail-heading h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.quotation-detail-meta {
+  padding: 0.8rem 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.quotation-detail-section {
+  margin-top: 1rem;
+}
+
+.quotation-detail-section h4,
+.quotation-admin-message h4 {
+  margin: 0 0 0.7rem;
+  font-size: 0.95rem;
+}
+
+.quotation-detail-items {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.quotation-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.quotation-detail-item > div:first-child {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.quotation-detail-item small {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.quotation-item-pricing {
+  display: grid;
+  text-align: right;
+  gap: 0.2rem;
+}
+
+.quotation-item-pricing strong {
+  font-size: 0.9rem;
+}
+
+.quotation-customer-notes {
+  padding: 0.85rem;
+  border-radius: 10px;
+  background: var(--color-surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quotation-admin-message {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #c8dcf7;
+  border-radius: 10px;
+  background: #eaf3ff;
+  color: #174b7a;
+}
+
+.quotation-admin-message p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quotation-detail-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+/* Mobile layout */
+
+@media (max-width: 640px) {
+  .quotation-list-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    padding: 0.85rem;
+  }
+
+  .quotation-list-info {
+    min-width: 0;
+  }
+
+  .quotation-status {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .quotation-view-btn {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .quotation-expanded-details {
+    padding: 1rem;
+  }
+
+  .quotation-detail-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .quotation-item-pricing {
+    text-align: left;
+  }
+
+  .quotation-detail-total {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+
+/* =====================================================
    Mobile Wishlist - Keep Add to Cart on One Line
    ===================================================== */
 
