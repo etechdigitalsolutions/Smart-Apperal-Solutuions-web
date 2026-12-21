@@ -2627,6 +2627,27 @@
 }
 
 
+.account-inquiry-response {
+  margin-top: 18px;
+  padding: 16px;
+  border-left: 4px solid var(--color-blue, #3988bd);
+  border-radius: 8px;
+  background: #f1f6fb;
+}
+
+.account-inquiry-response h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--color-navy);
+}
+
+.account-inquiry-response p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+
 /* ---------- Saved addresses ---------- */
 .address-skeleton {
   height: 120px;
