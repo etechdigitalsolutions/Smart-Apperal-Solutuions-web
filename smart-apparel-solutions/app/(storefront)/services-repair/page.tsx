@@ -465,7 +465,7 @@ export default function ServicesRepairPage() {
               <h2>{translate("Submit a Service or Repair Inquiry")}</h2>
               <p>
                 {translate(
-                  "Sign in to link your request to your customer account. Add photos to help our technicians understand the issue."
+                  "Submit your service or repair request. Add photos to help our technicians understand the issue."
                 )}
               </p>
             </div>
