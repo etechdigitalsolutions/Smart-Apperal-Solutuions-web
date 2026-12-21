@@ -2629,6 +2629,45 @@
 .order-detail-sidebar .order-history-section {
   margin-top: 0;
 }
+
+/* ---------- Profile: input icons ---------- */
+.profile-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.profile-input-wrap input {
+  padding-right: 2.5rem;
+}
+
+.profile-input-icon {
+  position: absolute;
+  right: 0.9rem;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.profile-input-wrap:focus-within .profile-input-icon {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
+.profile-input-wrap.is-locked input {
+  cursor: not-allowed;
+}
+
+/* ---------- Profile: photo hint + save bar ---------- */
+.profile-photo-pending {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.form-actions.is-visible {
+  animation: auth-enter 200ms ease both;
+}
 .account-brand {
   display: flex;
   align-items: center;

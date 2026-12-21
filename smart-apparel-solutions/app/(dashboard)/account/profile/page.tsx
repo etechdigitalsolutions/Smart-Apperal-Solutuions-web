@@ -1,38 +1,39 @@
-
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
-import { Camera, UserRound } from "lucide-react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { Camera, CheckCircle2, Lock, Pencil, UserRound } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { customerService } from "@/services/customerService";
-import {
-  deleteImage,
-  listImages,
-  replaceImage,
-  uploadImage,
-} from "@/services/imageService";
+import { listImages, replaceImage, uploadImage } from "@/services/imageService";
 import ManagedImage from "@/components/ui/ManagedImage";
 import { useLanguage } from "@/context/LanguageContext";
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png"];
 
 export default function ProfilePage() {
   const { translate } = useLanguage();
   const { user, updateUser } = useAuth();
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState("");
+  const [initialName, setInitialName] = useState(user?.name ?? "");
+  const [initialPhone, setInitialPhone] = useState("");
+
   const [avatar, setAvatar] = useState<string | null>(null);
   const [avatarImageId, setAvatarImageId] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
-  const [avatarSuccess, setAvatarSuccess] = useState("");
-  const [submitError, setSubmitError] = useState("");
   const [avatarError, setAvatarError] = useState("");
-  const [initialName, setInitialName] = useState(user?.name ?? "");
-  const [initialPhone, setInitialPhone] = useState("");
+
+  const [submitError, setSubmitError] = useState("");
+  const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  /* ---------- Load profile (unchanged) ---------- */
   useEffect(() => {
     if (!user) return;
 
@@ -46,7 +47,6 @@ export default function ProfilePage() {
         }
 
         const profile = result.data[0];
-
         if (!active || !profile) return;
 
         const profileName = String(profile.full_name ?? user.name);
@@ -58,7 +58,6 @@ export default function ProfilePage() {
         setInitialPhone(profilePhone);
 
         const existingAvatar = profile.avatar_url ?? profile.avatar;
-
         if (typeof existingAvatar === "string" && existingAvatar) {
           setAvatar(existingAvatar);
           updateUser({ avatar: existingAvatar });
@@ -74,9 +73,7 @@ export default function ProfilePage() {
         })
           .then((images) => {
             if (!active || !images.length) return;
-
             const current = images[0];
-
             setAvatarImageId(current.image_id);
             setAvatar(current.public_url || null);
             updateUser({ avatar: current.public_url || undefined });
@@ -94,9 +91,7 @@ export default function ProfilePage() {
       .catch((error: unknown) => {
         if (active) {
           setSubmitError(
-            error instanceof Error
-              ? error.message
-              : "Unable to load your profile.",
+            error instanceof Error ? error.message : "Unable to load your profile.",
           );
         }
       });
@@ -104,7 +99,7 @@ export default function ProfilePage() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(
     () => () => {
@@ -113,53 +108,35 @@ export default function ProfilePage() {
     [avatarPreview],
   );
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  // Auto-hide the "Changes saved" message
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 3000);
+    return () => clearTimeout(timer);
+  }, [saved]);
 
-    setIsSaving(true);
-    setSubmitError("");
+  /* ---------- Derived state ---------- */
+  const detailsChanged =
+    name.trim() !== initialName || phone.trim() !== initialPhone;
+  const hasChanges = detailsChanged || Boolean(avatarFile);
 
-    try {
-      const result = await customerService.updateProfile({
-        full_name: name.trim(),
-        phone: phone.trim(),
-      });
+  /* ---------- Photo selection ---------- */
+  function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = ""; // allows re-selecting the same file
 
-      if (!result.success) {
-        throw new Error(result.message || "Unable to save your profile.");
-      }
-
-      setInitialName(name.trim());
-      setInitialPhone(phone.trim());
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Unable to save your profile.",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  function cancel() {
-    setName(initialName);
-    setPhone(initialPhone);
-  }
-
-  function onAvatarChange(file: File | null) {
     if (!file) return;
 
     setAvatarError("");
-    setAvatarSuccess("");
+    setSaved(false);
 
-    if (!file.type.startsWith("image/")) {
-      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setAvatarError("Please choose a JPG or PNG image.");
+      return;
+    }
 
-      setAvatarFile(null);
-      setAvatarPreview(null);
-      setAvatarError("Choose a valid image file.");
-
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError("Image is too large. Maximum size is 2MB.");
       return;
     }
 
@@ -169,78 +146,63 @@ export default function ProfilePage() {
     setAvatarPreview(URL.createObjectURL(file));
   }
 
-  async function saveAvatar() {
-    if (!avatarFile || isSavingAvatar) return;
+  /* ---------- Single save for details + photo ---------- */
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!hasChanges || isSaving) return;
 
-    setIsSavingAvatar(true);
+    setIsSaving(true);
+    setSubmitError("");
     setAvatarError("");
-    setAvatarSuccess("");
+    setSaved(false);
 
     try {
-      const saved = avatarImageId
-        ? await replaceImage(avatarImageId, avatarFile)
-        : await uploadImage(avatarFile, {
-            category: "user_avatar",
-            entityType: "user",
-          });
+      if (detailsChanged) {
+        const updatedName = name.trim();
+        const updatedPhone = phone.trim();
 
-      setAvatarImageId(saved.image_id);
-      setAvatar(saved.public_url || null);
-      updateUser({ avatar: saved.public_url || undefined });
-      setAvatarFile(null);
-      setAvatarPreview(null);
-      setAvatarSuccess("Profile photo saved.");
+        const result = await customerService.updateProfile({
+          full_name: updatedName,
+          phone: updatedPhone,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Unable to save your profile.");
+        }
+
+        setName(updatedName);
+        setPhone(updatedPhone);
+        setInitialName(updatedName);
+        setInitialPhone(updatedPhone);
+        updateUser({ name: updatedName });
+      }
+
+      if (avatarFile) {
+        const savedImage = avatarImageId
+          ? await replaceImage(avatarImageId, avatarFile)
+          : await uploadImage(avatarFile, {
+              category: "user_avatar",
+              entityType: "user",
+            });
+
+        setAvatarImageId(savedImage.image_id);
+        setAvatar(savedImage.public_url || null);
+        updateUser({ avatar: savedImage.public_url || undefined });
+        setAvatarFile(null);
+        setAvatarPreview(null);
+      }
+
+      setSaved(true);
     } catch (error) {
-      setAvatarError(
-        error instanceof Error
-          ? error.message
-          : "Unable to save your profile photo.",
+      setSubmitError(
+        error instanceof Error ? error.message : "Unable to save your changes.",
       );
     } finally {
-      setIsSavingAvatar(false);
+      setIsSaving(false);
     }
   }
 
-  async function removeAvatar() {
-    if (avatarFile) {
-      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
-
-      setAvatarPreview(null);
-      setAvatarFile(null);
-
-      return;
-    }
-
-    if (
-      !avatarImageId ||
-      !window.confirm(translate("Remove your profile photo?"))
-    ) {
-      return;
-    }
-
-    setIsSavingAvatar(true);
-    setAvatarError("");
-    setAvatarSuccess("");
-
-    try {
-      await deleteImage(avatarImageId);
-
-      setAvatarImageId(null);
-      setAvatar(null);
-      updateUser({ avatar: undefined });
-      setAvatarSuccess("Profile photo removed.");
-    } catch (error) {
-      setAvatarError(
-        error instanceof Error
-          ? error.message
-          : "Unable to remove your profile photo.",
-      );
-    } finally {
-      setIsSavingAvatar(false);
-    }
-  }
-
-  const dirty = name !== initialName || phone !== initialPhone;
+  const displayedAvatar = avatarPreview || avatar;
 
   return (
     <AccountPanel
@@ -252,77 +214,46 @@ export default function ProfilePage() {
       <form className="account-card account-form" onSubmit={save}>
         <div className="profile-hero">
           <div className="profile-photo-section">
-            <div className="profile-avatar-wrap">
-              <div className="account-avatar large profile-avatar-preview">
-                {avatarPreview || avatar ? (
-                  <ManagedImage
-                    src={avatarPreview || avatar}
-                    alt={translate("Profile photo")}
-                    width={96}
-                    height={96}
-                  />
-                ) : (
-                  <UserRound size={25} />
-                )}
-              </div>
-
-              <label
-                className="profile-avatar-action"
-                title={translate("Change photo")}
-              >
-                <Camera size={14} aria-hidden />
-
-                <span className="sr-only">
-                  {translate("Upload profile photo")}
-                </span>
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={isSavingAvatar}
-                  onChange={(event) =>
-                    onAvatarChange(event.target.files?.[0] ?? null)
-                  }
+            <div className="account-avatar large profile-avatar-preview">
+              {displayedAvatar ? (
+                <ManagedImage
+                  src={displayedAvatar}
+                  alt={translate("Profile photo")}
+                  width={96}
+                  height={96}
                 />
-              </label>
+              ) : (
+                <UserRound size={25} />
+              )}
             </div>
 
             <div className="profile-photo-controls">
+              <button
+                type="button"
+                className="btn btn-small-outline"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isSaving}
+              >
+                <Camera size={14} aria-hidden />
+                {translate("Update photo")}
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg"
+                hidden
+                onChange={onAvatarChange}
+              />
+
               <small>
-                {translate("Choose a photo and save it to your account.")}
+                {translate("Upload a profile picture (JPG or PNG, max 2MB)")}
               </small>
 
               {avatarFile ? (
-                <div className="profile-photo-buttons">
-                  <button
-                    type="button"
-                    className="btn btn-small-outline"
-                    onClick={() => void saveAvatar()}
-                    disabled={isSavingAvatar}
-                  >
-                    {isSavingAvatar
-                      ? translate("Saving photo...")
-                      : translate("Save photo")}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="profile-avatar-remove"
-                    onClick={() => void removeAvatar()}
-                    disabled={isSavingAvatar}
-                  >
-                    {translate("Cancel photo")}
-                  </button>
-                </div>
-              ) : avatarImageId ? (
-                <button
-                  type="button"
-                  className="profile-avatar-remove"
-                  onClick={() => void removeAvatar()}
-                  disabled={isSavingAvatar}
-                >
-                  {translate("Remove photo")}
-                </button>
+                <small className="profile-photo-pending">
+                  {translate("New photo selected. Click Save changes to apply it.")}
+                </small>
               ) : null}
 
               {avatarError ? (
@@ -330,18 +261,11 @@ export default function ProfilePage() {
                   {translate(avatarError)}
                 </p>
               ) : null}
-
-              {avatarSuccess ? (
-                <p className="form-success-text" role="status">
-                  {translate(avatarSuccess)}
-                </p>
-              ) : null}
             </div>
           </div>
 
           <div className="profile-information-heading">
             <h2>{translate("Personal information")}</h2>
-
             <p>
               {translate(
                 "Your profile is loaded and saved securely to your customer account.",
@@ -353,74 +277,77 @@ export default function ProfilePage() {
         <div className="account-form-grid">
           <label htmlFor="profile-name">
             {translate("Full name")}
-
-            <input
-              id="profile-name"
-              name="name"
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setSubmitError("");
-              }}
-              autoComplete="name"
-              required
-            />
+            <div className="profile-input-wrap">
+              <input
+                id="profile-name"
+                name="name"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setSubmitError("");
+                  setSaved(false);
+                }}
+                autoComplete="name"
+                required
+              />
+              <Pencil size={14} className="profile-input-icon" aria-hidden />
+            </div>
           </label>
 
           <label htmlFor="profile-email">
             {translate("Email address")}
-
-            <input
-              id="profile-email"
-              name="email"
-              value={user?.email ?? ""}
-              readOnly
-              autoComplete="email"
-            />
+            <div className="profile-input-wrap is-locked">
+              <input
+                id="profile-email"
+                name="email"
+                value={user?.email ?? ""}
+                readOnly
+                autoComplete="email"
+                title={translate("Email cannot be changed")}
+              />
+              <Lock size={14} className="profile-input-icon" aria-hidden />
+            </div>
           </label>
 
           <label htmlFor="profile-phone">
             {translate("Phone number")}
-
-            <input
-              id="profile-phone"
-              name="phone"
-              value={phone}
-              onChange={(event) => {
-                setPhone(event.target.value);
-                setSubmitError("");
-              }}
-              autoComplete="tel"
-            />
+            <div className="profile-input-wrap">
+              <input
+                id="profile-phone"
+                name="phone"
+                value={phone}
+                onChange={(event) => {
+                  setPhone(event.target.value);
+                  setSubmitError("");
+                  setSaved(false);
+                }}
+                autoComplete="tel"
+              />
+              <Pencil size={14} className="profile-input-icon" aria-hidden />
+            </div>
           </label>
         </div>
 
-        <div className="form-actions">
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={isSaving}
-          >
-            {isSaving
-              ? translate("Saving...")
-              : translate("Save changes")}
-          </button>
+        {submitError ? (
+          <p className="form-feedback form-error" role="alert">
+            {translate(submitError)}
+          </p>
+        ) : null}
 
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={cancel}
-            disabled={!dirty}
-          >
-            {translate("Cancel")}
-          </button>
-
-          {submitError ? (
-            <p className="form-feedback form-error" role="alert">
-              {translate(submitError)}
-            </p>
-          ) : null}
-        </div>
+        {hasChanges ? (
+          <div className="form-actions is-visible">
+            <button type="submit" className="btn btn-primary" disabled={isSaving}>
+              {isSaving ? translate("Saving...") : translate("Save changes")}
+            </button>
+          </div>
+        ) : saved ? (
+          <div className="form-actions is-visible" role="status">
+            <span className="saved-message">
+              <CheckCircle2 size={16} aria-hidden />
+              {translate("Changes saved")}
+            </span>
+          </div>
+        ) : null}
       </form>
     </AccountPanel>
   );
