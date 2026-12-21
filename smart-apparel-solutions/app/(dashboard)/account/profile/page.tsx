@@ -5,7 +5,12 @@ import { Camera, CheckCircle2, Lock, Pencil, UserRound } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { useAuth } from "@/hooks/useAuth";
 import { customerService } from "@/services/customerService";
-import { listImages, replaceImage, uploadImage } from "@/services/imageService";
+import {
+  deleteImage,
+  listImages,
+  replaceImage,
+  uploadImage,
+} from "@/services/imageService";
 import ManagedImage from "@/components/ui/ManagedImage";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
@@ -107,50 +112,17 @@ export default function ProfilePage() {
     [avatarPreview],
   );
 
-  async function save(event: FormEvent) {
-    event.preventDefault();
-
-    setIsSaving(true);
-    setSubmitError("");
-
-    try {
-      const result = await customerService.updateProfile({
-        full_name: name.trim(),
-        phone: phone.trim(),
-      });
-
-      if (!result.success) {
-        throw new Error(result.message || "Unable to save your profile.");
-      }
-
-      setInitialName(name.trim());
-      setInitialPhone(phone.trim());
-
-      updateUser({ name: name.trim() });
-
-      showToast(
-        translate("Profile updated successfully"),
-        "success",
-      );
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Unable to save your profile.";
-
-        setSubmitError(message);
-        showToast(translate(message), "error");
-      } finally {
-        setIsSaving(false);
-      }
-  }
-
   function cancel() {
     setName(initialName);
     setPhone(initialPhone);
   }
 
-  function onAvatarChange(file: File | null) {
+  const detailsChanged =
+    name.trim() !== initialName || phone.trim() !== initialPhone;
+  const hasChanges = detailsChanged || avatarFile !== null;
+
+  function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
     if (!file) return;
 
     setAvatarError("");
@@ -216,28 +188,32 @@ export default function ProfilePage() {
               entityType: "user",
             });
 
-      setAvatarImageId(saved.image_id);
-      setAvatar(saved.public_url || null);
-      updateUser({ avatar: saved.public_url || undefined });
-      setAvatarFile(null);
-      setAvatarPreview(null);
-      setAvatarSuccess("Profile photo saved.");
+        setAvatarImageId(savedImage.image_id);
+        setAvatar(savedImage.public_url || null);
+        updateUser({ avatar: savedImage.public_url || undefined });
+        setAvatarFile(null);
+        setAvatarPreview(null);
+      }
 
+      setSaved(true);
       showToast(
-        translate("Profile photo updated successfully"),
+        translate(
+          avatarFile
+            ? "Profile photo updated successfully"
+            : "Profile updated successfully",
+        ),
         "success",
       );
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Unable to save your profile photo.";
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to save your profile.";
 
-        setAvatarError(message);
-        showToast(translate(message), "error");
-      } finally {
-        setIsSavingAvatar(false);
-      }
+      setSubmitError(message);
+      if (avatarFile) setAvatarError(message);
+      showToast(translate(message), "error");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   async function removeAvatar() {
@@ -257,9 +233,9 @@ export default function ProfilePage() {
       return;
     }
 
-    setIsSavingAvatar(true);
+    setIsSaving(true);
     setAvatarError("");
-    setAvatarSuccess("");
+    setSaved(false);
 
     try {
       await deleteImage(avatarImageId);
@@ -267,7 +243,7 @@ export default function ProfilePage() {
       setAvatarImageId(null);
       setAvatar(null);
       updateUser({ avatar: undefined });
-      setAvatarSuccess("Profile photo removed.");
+      setSaved(true);
 
       showToast(
         translate("Profile photo removed successfully"),
