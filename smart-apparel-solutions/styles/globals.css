@@ -11097,6 +11097,13 @@ body .auth-field-input {
   color: var(--color-navy);
   text-decoration: underline;
 }
+.form-success .link-arrow {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--color-navy);
+  text-decoration: underline;
+}
 
 
 /* =====================================================
