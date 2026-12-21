@@ -4,12 +4,13 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 type SavedAddress = Record<string, unknown>;
 
 export default function AddressesPage() {
   const { translate } = useLanguage();
-
+  const { showToast } = useToast();
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -75,6 +76,12 @@ export default function AddressesPage() {
         throw new Error(result.message || "Unable to save this address.");
       }
       await loadAddresses();
+
+      showToast(
+        translate("Address saved successfully"),
+        "success",
+      );
+
       setRecipientName("");
       setPhone("");
       setLine1("");
@@ -85,6 +92,12 @@ export default function AddressesPage() {
         saveError instanceof Error
           ? saveError.message
           : "Unable to save this address.",
+      );
+      showToast(
+        saveError instanceof Error
+          ? saveError.message
+          : translate("Unable to save this address."),
+        "error",
       );
     } finally {
       setIsSaving(false);
@@ -100,16 +113,22 @@ export default function AddressesPage() {
       if (!result.success) {
         throw new Error(result.message || "Unable to remove this address.");
       }
+      showToast(
+          translate("Address removed successfully"),
+          "success",
+        );
       setAddresses((current) =>
         current.filter((entry) => entry.address_id !== id),
       );
     } catch (removeError) {
-      setError(
-        removeError instanceof Error
-          ? removeError.message
-          : "Unable to remove this address.",
-      );
-    }
+        const message =
+          removeError instanceof Error
+            ? removeError.message
+            : "Unable to remove this address.";
+
+        setError(message);
+        showToast(translate(message), "error");
+      }
   }
 
   return (

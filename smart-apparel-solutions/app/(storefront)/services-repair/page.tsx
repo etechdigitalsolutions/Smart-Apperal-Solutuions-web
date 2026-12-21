@@ -23,6 +23,7 @@ import { ApiError } from "@/lib/api/client";
 import { listImages } from "@/services/imageService";
 import { submitServiceInquiry } from "@/services/inquiryService";
 import type { ImageRecord } from "@/types/images";
+import { useToast } from "@/context/ToastContext";
 
 type SelectedImage = { file: File; previewUrl: string };
 const MAX_INQUIRY_IMAGES = 5;
@@ -67,7 +68,7 @@ const services = [
 export default function ServicesRepairPage() {
   const { user, isHydrated } = useAuth();
   const { translate } = useLanguage();
-
+  const { showToast } = useToast();
   const [attachments, setAttachments] = useState<SelectedImage[]>([]);
   const [imageError, setImageError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -115,17 +116,26 @@ export default function ServicesRepairPage() {
     event.currentTarget.value = "";
 
     if (attachments.length + files.length > MAX_INQUIRY_IMAGES) {
-      setImageError(translate("You can attach up to 5 images."));
+      const message = "You can attach up to 5 images.";
+
+      setImageError(translate(message));
+      showToast(translate(message), "error");
       return;
     }
 
     if (files.some((file) => !ALLOWED_IMAGE_TYPES.has(file.type))) {
-      setImageError(translate("Use JPEG, PNG, or WebP images."));
+      const message = "Use JPEG, PNG, or WebP images.";
+
+      setImageError(translate(message));
+      showToast(translate(message), "error");
       return;
     }
 
     if (files.some((file) => file.size < 1 || file.size > MAX_IMAGE_SIZE)) {
-      setImageError(translate("Each image must be between 1 byte and 5 MB."));
+      const message = "Each image must be between 1 byte and 5 MB.";
+
+      setImageError(translate(message));
+      showToast(translate(message), "error");
       return;
     }
 
@@ -205,11 +215,11 @@ export default function ServicesRepairPage() {
     setSuccessMessage("");
 
     if (!isHydrated || user?.role !== "customer") {
-      setSubmitError(
-        translate(
-          "Sign in with a customer account before submitting an inquiry."
-        )
-      );
+      const message =
+        "Sign in with a customer account before submitting an inquiry.";
+
+      setSubmitError(translate(message));
+      showToast(translate(message), "error");
       return;
     }
 
@@ -217,7 +227,10 @@ export default function ServicesRepairPage() {
     setFieldErrors(errors);
 
     if (Object.keys(errors).length) {
-      setSubmitError(translate("Please check the highlighted fields."));
+      const message = "Please check the highlighted fields.";
+
+      setSubmitError(translate(message));
+      showToast(translate(message), "error");
       return;
     }
 
@@ -254,26 +267,28 @@ export default function ServicesRepairPage() {
           "Your service inquiry has been submitted successfully. Our team will contact you soon."
         )
       );
+      showToast(
+        translate("Your service inquiry has been submitted successfully."),
+        "success",
+      );
     } catch (error) {
+      let message: string;
+
       if (error instanceof ApiError && error.status === 401) {
-        setSubmitError(
-          translate(
-            "Your sign-in has expired. Sign in again, then retry your inquiry."
-          )
-        );
+        message =
+          "Your sign-in has expired. Sign in again, then retry your inquiry.";
       } else if (error instanceof ApiError && error.status === 403) {
-        setSubmitError(
-          translate(
-            "A customer account is required to submit a service inquiry."
-          )
-        );
+        message =
+          "A customer account is required to submit a service inquiry.";
       } else {
-        setSubmitError(
+        message =
           error instanceof Error
             ? error.message
-            : translate("Unable to submit your inquiry. Please try again.")
-        );
+            : "Unable to submit your inquiry. Please try again.";
       }
+
+      setSubmitError(translate(message));
+      showToast(translate(message), "error");
     } finally {
       setIsSubmitting(false);
     }

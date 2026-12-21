@@ -14,9 +14,11 @@ import {
 } from "@/services/imageService";
 import ManagedImage from "@/components/ui/ManagedImage";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 export default function ProfilePage() {
   const { translate } = useLanguage();
+  const { showToast } = useToast();
   const { user, updateUser } = useAuth();
 
   const [name, setName] = useState(user?.name ?? "");
@@ -131,15 +133,24 @@ export default function ProfilePage() {
 
       setInitialName(name.trim());
       setInitialPhone(phone.trim());
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Unable to save your profile.",
+
+      updateUser({ name: name.trim() });
+
+      showToast(
+        translate("Profile updated successfully"),
+        "success",
       );
-    } finally {
-      setIsSaving(false);
-    }
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to save your profile.";
+
+        setSubmitError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsSaving(false);
+      }
   }
 
   function cancel() {
@@ -159,6 +170,11 @@ export default function ProfilePage() {
       setAvatarFile(null);
       setAvatarPreview(null);
       setAvatarError("Choose a valid image file.");
+
+      showToast(
+        translate("Choose a valid image file."),
+        "error",
+      );
 
       return;
     }
@@ -190,15 +206,22 @@ export default function ProfilePage() {
       setAvatarFile(null);
       setAvatarPreview(null);
       setAvatarSuccess("Profile photo saved.");
-    } catch (error) {
-      setAvatarError(
-        error instanceof Error
-          ? error.message
-          : "Unable to save your profile photo.",
+
+      showToast(
+        translate("Profile photo updated successfully"),
+        "success",
       );
-    } finally {
-      setIsSavingAvatar(false);
-    }
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to save your profile photo.";
+
+        setAvatarError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsSavingAvatar(false);
+      }
   }
 
   async function removeAvatar() {
@@ -229,12 +252,19 @@ export default function ProfilePage() {
       setAvatar(null);
       updateUser({ avatar: undefined });
       setAvatarSuccess("Profile photo removed.");
+
+      showToast(
+        translate("Profile photo removed successfully"),
+        "success",
+      );
     } catch (error) {
-      setAvatarError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Unable to remove your profile photo.",
-      );
+          : "Unable to remove your profile photo.";
+
+      setAvatarError(message);
+      showToast(translate(message), "error");
     } finally {
       setIsSavingAvatar(false);
     }
