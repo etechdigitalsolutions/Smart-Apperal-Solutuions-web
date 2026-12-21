@@ -26,9 +26,26 @@ export interface CreateOrderResponse {
   data?: unknown;
 }
 
+export interface TrackedOrder {
+  reference: string;
+  status: string;
+  tracking_number: string | null;
+  created_at: string;
+}
+
+export interface TrackOrderResponse {
+  success: boolean;
+  data: TrackedOrder;
+}
+
 export const orderService = {
   create: (data: CreateOrderRequest) =>
     apiFetch<CreateOrderResponse>("/orders", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  track: (data: { reference: string; phone: string }) =>
+    apiFetch<TrackOrderResponse>("/orders/track", {
       method: "POST",
       body: JSON.stringify(data),
     }),

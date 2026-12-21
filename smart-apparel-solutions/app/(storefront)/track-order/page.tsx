@@ -2,49 +2,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { customerService } from "@/services/customerService";
+import { ApiError } from "@/lib/api/client";
+import { orderService, type TrackedOrder } from "@/services/orderService";
 import { useLanguage } from "@/context/LanguageContext";
 
-type OrderSummary = {
-  status?: string;
-  tracking_number?: string;
-};
-
 type LookupState =
-  | { status: "idle" | "loading" | "not-found" | "unavailable" }
-  | { status: "found"; order: OrderSummary };
-
-function normalizePhone(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("94")) return digits.slice(2);
-  if (digits.startsWith("0")) return digits.slice(1);
-  return digits;
-}
-
-function normalizeReference(reference: string): string {
-  return reference.trim().toUpperCase();
-}
-
-function getOrderReference(order: Record<string, unknown>): string {
-  for (const key of ["order_reference", "order_number", "reference"]) {
-    const reference = order[key];
-    if (typeof reference === "string" && reference.trim()) return reference;
-  }
-  return "";
-}
-
-function getOrderPhone(order: Record<string, unknown>): string {
-  const address = order.shipping_address;
-  if (
-    !address ||
-    typeof address !== "object" ||
-    !("phone" in address)
-  ) {
-    return "";
-  }
-  const phone = address.phone;
-  return typeof phone === "string" ? phone : "";
-}
+  | {
+      status: "idle" | "loading" | "invalid" | "not-found" | "unavailable";
+    }
+  | { status: "found"; order: TrackedOrder };
 
 function formatStatus(status: string): string {
   return status
@@ -65,43 +31,21 @@ export default function TrackOrderPage() {
     const reference = String(formData.get("reference") ?? "").trim();
     const phone = String(formData.get("phone") ?? "").trim();
 
-    if (!reference || !phone) return;
+    if (!reference || !phone) {
+      setLookupState({ status: "invalid" });
+      return;
+    }
 
     setLookupState({ status: "loading" });
 
     try {
-      const result = await customerService.getOrders();
-      if (!result.success || !Array.isArray(result.data)) {
-        setLookupState({ status: "unavailable" });
-        return;
-      }
-
-      const matchingOrder = result.data.find(
-        (order) =>
-          normalizeReference(getOrderReference(order)) ===
-            normalizeReference(reference) &&
-          normalizePhone(getOrderPhone(order)) === normalizePhone(phone),
-      );
-
-      if (!matchingOrder) {
+      const result = await orderService.track({ reference, phone });
+      setLookupState({ status: "found", order: result.data });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
         setLookupState({ status: "not-found" });
         return;
       }
-
-      setLookupState({
-        status: "found",
-        order: {
-          status:
-            typeof matchingOrder.status === "string"
-              ? matchingOrder.status
-              : undefined,
-          tracking_number:
-            typeof matchingOrder.tracking_number === "string"
-              ? matchingOrder.tracking_number
-              : undefined,
-        },
-      });
-    } catch {
       setLookupState({ status: "unavailable" });
     }
   }
@@ -169,6 +113,16 @@ export default function TrackOrderPage() {
           </div>
         ) : null}
 
+        {lookupState.status === "invalid" ? (
+          <div className="form-feedback form-error" role="alert">
+            <p>
+              {translate(
+                "Enter both your order reference and phone number.",
+              )}
+            </p>
+          </div>
+        ) : null}
+
         {lookupState.status === "unavailable" ? (
           <div className="form-feedback form-error" role="alert">
             <p>
@@ -183,10 +137,11 @@ export default function TrackOrderPage() {
           <div className="form-feedback form-success" role="status">
             <h2>{translate("Order status")}</h2>
             <p>
+              {translate("Order reference")}: {lookupState.order.reference}
+            </p>
+            <p>
               {translate("Status")}:{" "}
-              {lookupState.order.status
-                ? translate(formatStatus(lookupState.order.status))
-                : translate("Not available yet")}
+              {translate(formatStatus(lookupState.order.status))}
             </p>
 
             {lookupState.order.tracking_number ? (
@@ -195,6 +150,10 @@ export default function TrackOrderPage() {
                 {lookupState.order.tracking_number}
               </p>
             ) : null}
+            <p>
+              {translate("Order date")}:{" "}
+              {new Date(lookupState.order.created_at).toLocaleDateString()}
+            </p>
           </div>
         ) : null}
       </div>
