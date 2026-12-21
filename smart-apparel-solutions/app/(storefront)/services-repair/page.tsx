@@ -490,7 +490,7 @@ export default function ServicesRepairPage() {
                   )}
                 </p>
                 <Link
-                  className="btn btn-small-outline"
+                  className="btn btn-small-outline guest-warning-button"
                   href="/login?returnTo=%2Fservices-repair%23service-inquiry"
                 >
                   {translate("Sign in")}
