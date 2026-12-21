@@ -58,7 +58,7 @@ export default function TrackOrderPage() {
           <h1>{translate("Track your order")}</h1>
           <p>
             {translate(
-              "Enter the reference number from your quotation or delivery confirmation."
+              "Enter your order reference number and phone number to track your order."
             )}
           </p>
         </div>
@@ -134,14 +134,20 @@ export default function TrackOrderPage() {
         ) : null}
 
         {lookupState.status === "found" ? (
-          <div className="form-feedback form-success" role="status">
-            <h2>{translate("Order status")}</h2>
+        <div className="form-feedback form-success tracking-result">
+          <div className="tracking-status-row">
+            <span className="tracking-status-label">
+              {translate("Order status")}
+            </span>
+
+            <span className="tracking-status-value">
+              {translate(formatStatus(lookupState.order.status))}
+            </span>
+          </div>
+
+          <div className="tracking-result-details">
             <p>
               {translate("Order reference")}: {lookupState.order.reference}
-            </p>
-            <p>
-              {translate("Status")}:{" "}
-              {translate(formatStatus(lookupState.order.status))}
             </p>
 
             {lookupState.order.tracking_number ? (
@@ -150,12 +156,14 @@ export default function TrackOrderPage() {
                 {lookupState.order.tracking_number}
               </p>
             ) : null}
+
             <p>
               {translate("Order date")}:{" "}
               {new Date(lookupState.order.created_at).toLocaleDateString()}
             </p>
           </div>
-        ) : null}
+        </div>
+      ) : null}
       </div>
     </main>
   );
