@@ -8,12 +8,11 @@ import { customerService } from "@/services/customerService";
 import { listImages, replaceImage, uploadImage } from "@/services/imageService";
 import ManagedImage from "@/components/ui/ManagedImage";
 import { useLanguage } from "@/context/LanguageContext";
-
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png"];
+import { useToast } from "@/context/ToastContext";
 
 export default function ProfilePage() {
   const { translate } = useLanguage();
+  const { showToast } = useToast();
   const { user, updateUser } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,35 +107,67 @@ export default function ProfilePage() {
     [avatarPreview],
   );
 
-  // Auto-hide the "Changes saved" message
-  useEffect(() => {
-    if (!saved) return;
-    const timer = setTimeout(() => setSaved(false), 3000);
-    return () => clearTimeout(timer);
-  }, [saved]);
+  async function save(event: FormEvent) {
+    event.preventDefault();
 
-  /* ---------- Derived state ---------- */
-  const detailsChanged =
-    name.trim() !== initialName || phone.trim() !== initialPhone;
-  const hasChanges = detailsChanged || Boolean(avatarFile);
+    setIsSaving(true);
+    setSubmitError("");
 
-  /* ---------- Photo selection ---------- */
-  function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
-    event.target.value = ""; // allows re-selecting the same file
+    try {
+      const result = await customerService.updateProfile({
+        full_name: name.trim(),
+        phone: phone.trim(),
+      });
 
+      if (!result.success) {
+        throw new Error(result.message || "Unable to save your profile.");
+      }
+
+      setInitialName(name.trim());
+      setInitialPhone(phone.trim());
+
+      updateUser({ name: name.trim() });
+
+      showToast(
+        translate("Profile updated successfully"),
+        "success",
+      );
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to save your profile.";
+
+        setSubmitError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsSaving(false);
+      }
+  }
+
+  function cancel() {
+    setName(initialName);
+    setPhone(initialPhone);
+  }
+
+  function onAvatarChange(file: File | null) {
     if (!file) return;
 
     setAvatarError("");
     setSaved(false);
 
-    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
-      setAvatarError("Please choose a JPG or PNG image.");
-      return;
-    }
+    if (!file.type.startsWith("image/")) {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
 
-    if (file.size > MAX_AVATAR_BYTES) {
-      setAvatarError("Image is too large. Maximum size is 2MB.");
+      setAvatarFile(null);
+      setAvatarPreview(null);
+      setAvatarError("Choose a valid image file.");
+
+      showToast(
+        translate("Choose a valid image file."),
+        "error",
+      );
+
       return;
     }
 
@@ -185,18 +216,71 @@ export default function ProfilePage() {
               entityType: "user",
             });
 
-        setAvatarImageId(savedImage.image_id);
-        setAvatar(savedImage.public_url || null);
-        updateUser({ avatar: savedImage.public_url || undefined });
-        setAvatarFile(null);
-        setAvatarPreview(null);
-      }
+      setAvatarImageId(saved.image_id);
+      setAvatar(saved.public_url || null);
+      updateUser({ avatar: saved.public_url || undefined });
+      setAvatarFile(null);
+      setAvatarPreview(null);
+      setAvatarSuccess("Profile photo saved.");
 
-      setSaved(true);
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error ? error.message : "Unable to save your changes.",
+      showToast(
+        translate("Profile photo updated successfully"),
+        "success",
       );
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to save your profile photo.";
+
+        setAvatarError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsSavingAvatar(false);
+      }
+  }
+
+  async function removeAvatar() {
+    if (avatarFile) {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+
+      setAvatarPreview(null);
+      setAvatarFile(null);
+
+      return;
+    }
+
+    if (
+      !avatarImageId ||
+      !window.confirm(translate("Remove your profile photo?"))
+    ) {
+      return;
+    }
+
+    setIsSavingAvatar(true);
+    setAvatarError("");
+    setAvatarSuccess("");
+
+    try {
+      await deleteImage(avatarImageId);
+
+      setAvatarImageId(null);
+      setAvatar(null);
+      updateUser({ avatar: undefined });
+      setAvatarSuccess("Profile photo removed.");
+
+      showToast(
+        translate("Profile photo removed successfully"),
+        "success",
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to remove your profile photo.";
+
+      setAvatarError(message);
+      showToast(translate(message), "error");
     } finally {
       setIsSaving(false);
     }

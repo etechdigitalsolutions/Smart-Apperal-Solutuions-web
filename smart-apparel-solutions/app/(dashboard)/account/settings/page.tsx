@@ -9,11 +9,13 @@ import { Modal } from "@/components/ui/modal";
 import { authService } from "@/services/authService";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 export default function UserSettingsPage() {
   const router = useRouter();
   const { translate } = useLanguage();
   const { logout } = useAuth();
+  const { showToast } = useToast();
   const [deleteError, setDeleteError] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -49,6 +51,14 @@ export default function UserSettingsPage() {
           setPreferencesError(
             error instanceof Error ? error.message : "Unable to load preferences.",
           );
+          showToast(
+            translate(
+              error instanceof Error
+                ? error.message
+                : "Unable to load preferences.",
+            ),
+            "error",
+          );
         }
       });
     return () => {
@@ -71,10 +81,18 @@ export default function UserSettingsPage() {
         throw new Error(result.message || "Unable to save preferences.");
       }
       setPreferencesSaved(true);
-    } catch (error) {
-      setPreferencesError(
-        error instanceof Error ? error.message : "Unable to save preferences.",
+      showToast(
+        translate("Preferences saved successfully."),
+        "success",
       );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to save preferences.";
+
+      setPreferencesError(message);
+      showToast(translate(message), "error");
     } finally {
       setIsSavingPreferences(false);
     }
@@ -84,9 +102,13 @@ export default function UserSettingsPage() {
     event.preventDefault();
     if (isChangingPassword) return;
     if (newPassword.length < 8 || newPassword !== confirmPassword) {
-      setPasswordError(newPassword.length < 8
-        ? "The new password must be at least 8 characters."
-        : "The new passwords do not match.");
+      const message =
+        newPassword.length < 8
+          ? "The new password must be at least 8 characters."
+          : "The new passwords do not match.";
+
+      setPasswordError(message);
+      showToast(translate(message), "error");
       return;
     }
 
@@ -100,14 +122,24 @@ export default function UserSettingsPage() {
       });
       if (!result.success) throw new Error(result.message || "Unable to update the password.");
       setPasswordChanged(true);
+      showToast(
+        translate("Password updated successfully."),
+        "success",
+      );
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (error) {
-      setPasswordError(error instanceof Error ? error.message : "Unable to update the password.");
-    } finally {
-      setIsChangingPassword(false);
-    }
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to update the password.";
+
+        setPasswordError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsChangingPassword(false);
+      }
   }
 
   async function handleLogout() {
@@ -116,17 +148,27 @@ export default function UserSettingsPage() {
       setConfirmLogout(false);
       router.replace("/login");
     } catch (error) {
-      setLogoutError(
-        error instanceof Error ? error.message : "Unable to sign out.",
-      );
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to sign out.";
+
+      setLogoutError(message);
+      showToast(translate(message), "error");
     }
   }
 
-  function handleDelete() {
-    setDeleteError(true);
-    setConfirmDelete(false);
-  }
+    function handleDelete() {
+      setDeleteError(true);
+      setConfirmDelete(false);
 
+      showToast(
+        translate(
+          "Account deletion is unavailable. No account data was deleted. Please contact support.",
+        ),
+        "error",
+      );
+    }
   return (
     <AccountPanel
       title={translate("Account settings")}

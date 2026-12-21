@@ -15,6 +15,7 @@ import {
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 type SavedAddress = Record<string, unknown>;
 
@@ -25,7 +26,7 @@ function getId(address: SavedAddress): string | null {
 
 export default function AddressesPage() {
   const { translate } = useLanguage();
-
+  const { showToast } = useToast();
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -155,12 +156,17 @@ export default function AddressesPage() {
       }
 
       await loadAddresses();
-      closeForm();
-      setNotice(
-        makeDefault && addresses.length > 0
-          ? "Address saved and set as your default."
-          : "Address saved.",
+
+      showToast(
+        translate("Address saved successfully"),
+        "success",
       );
+
+      setRecipientName("");
+      setPhone("");
+      setLine1("");
+      setCity("");
+      setPostalCode("");
     } catch (saveError) {
       // Roll back so the user never ends up with no default.
       if (demotedId) {
@@ -174,6 +180,12 @@ export default function AddressesPage() {
         saveError instanceof Error
           ? saveError.message
           : "Unable to save this address.",
+      );
+      showToast(
+        saveError instanceof Error
+          ? saveError.message
+          : translate("Unable to save this address."),
+        "error",
       );
     } finally {
       setIsSaving(false);
@@ -232,23 +244,22 @@ export default function AddressesPage() {
       if (!result.success) {
         throw new Error(result.message || "Unable to remove this address.");
       }
-
-      // If the default was removed, promote the next address.
-      const remaining = addresses.filter((entry) => getId(entry) !== id);
-      const next = remaining[0] ? getId(remaining[0]) : null;
-      if (wasDefault && next) await setDefaultFlag(next, true);
-
-      await loadAddresses();
-      setNotice("Address removed.");
-    } catch (removeError) {
-      setError(
-        removeError instanceof Error
-          ? removeError.message
-          : "Unable to remove this address.",
+      showToast(
+          translate("Address removed successfully"),
+          "success",
+        );
+      setAddresses((current) =>
+        current.filter((entry) => entry.address_id !== id),
       );
-    } finally {
-      setBusyId(null);
-    }
+    } catch (removeError) {
+        const message =
+          removeError instanceof Error
+            ? removeError.message
+            : "Unable to remove this address.";
+
+        setError(message);
+        showToast(translate(message), "error");
+      }
   }
 
   return (

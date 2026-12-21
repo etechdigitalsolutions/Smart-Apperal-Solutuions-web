@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
@@ -9,9 +8,11 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/hooks/useAuth";
 import { submitServiceInquiry } from "@/services/inquiryService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 export default function ContactPage() {
   const { translate } = useLanguage();
+  const { showToast } = useToast();
   const { user, isHydrated } = useAuth();
   const [submissionError, setSubmissionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -31,9 +32,11 @@ export default function ContactPage() {
     setSubmissionError("");
     setSuccessMessage("");
     if (!customerSignedIn) {
-      setSubmissionError(
-        "Sign in with a customer account before sending an enquiry."
-      );
+      const message =
+        "Sign in with a customer account before sending an enquiry.";
+
+      setSubmissionError(message);
+      showToast(translate(message), "error");
       return;
     }
 
@@ -53,28 +56,31 @@ export default function ContactPage() {
       });
       form.reset();
       referenceRef.current = null;
-      setSuccessMessage(
-        "Your enquiry has been sent. Our team will contact you soon."
+      showToast(
+        translate("Your enquiry has been sent successfully."),
+        "success",
       );
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        setSubmissionError(
-          "Your sign-in has expired. Sign in again, then retry your enquiry."
-        );
-      } else if (error instanceof ApiError && error.status === 403) {
-        setSubmissionError(
-          "A customer account is required to send an enquiry."
-        );
-      } else {
-        setSubmissionError(
-          error instanceof Error
-            ? error.message
-            : "Unable to send your enquiry. Please try again."
-        );
+      } catch (error) {
+        let message: string;
+
+        if (error instanceof ApiError && error.status === 401) {
+          message =
+            "Your sign-in has expired. Sign in again, then retry your enquiry.";
+        } else if (error instanceof ApiError && error.status === 403) {
+          message =
+            "A customer account is required to send an enquiry.";
+        } else {
+          message =
+            error instanceof Error
+              ? error.message
+              : "Unable to send your enquiry. Please try again.";
+        }
+
+        setSubmissionError(message);
+        showToast(translate(message), "error");
+      } finally {
+        setIsSubmitting(false);
       }
-    } finally {
-      setIsSubmitting(false);
-    }
   }
 
   return (
