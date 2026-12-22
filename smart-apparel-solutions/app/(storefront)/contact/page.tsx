@@ -56,6 +56,11 @@ export default function ContactPage() {
       });
       form.reset();
       referenceRef.current = null;
+
+      setSuccessMessage(
+        "Your enquiry has been sent. Our team will contact you soon."
+      );
+
       showToast(
         translate("Your enquiry has been sent successfully."),
         "success",
