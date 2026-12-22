@@ -11251,3 +11251,18 @@ body .auth-field-input {
     flex-shrink: 0;
   }
 }
+
+/* Hero slider: show the whole product photo */
+.home-hero-image {
+  background: #fff;
+}
+
+.home-hero-image img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center;
+  padding: 1.5rem 1.5rem 6rem; /* bottom space for the caption */
+}
