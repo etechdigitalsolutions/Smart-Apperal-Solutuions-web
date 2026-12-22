@@ -24,7 +24,10 @@ export type InquiryRecord = {
   inquiry_images?: InquiryImageRecord[];
 };
 
+export type InquiryType = "General" | "Service & Repair";
+
 export type ServiceInquirySubmission = {
+  inquiryType: InquiryType;
   reference: string;
   name: string;
   email: string;
@@ -38,6 +41,7 @@ export async function submitServiceInquiry(
   submission: ServiceInquirySubmission,
 ): Promise<InquiryRecord> {
   const body = new FormData();
+  body.set("inquiryType", submission.inquiryType);
   body.set("reference", submission.reference);
   body.set("name", submission.name);
   body.set("email", submission.email);

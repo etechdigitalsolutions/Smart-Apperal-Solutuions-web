@@ -46,6 +46,7 @@ export default function ContactPage() {
     setIsSubmitting(true);
     try {
       await submitServiceInquiry({
+        inquiryType: "General",
         reference: referenceRef.current,
         name: String(fields.get("name") ?? "").trim(),
         email: String(fields.get("email") ?? "").trim(),

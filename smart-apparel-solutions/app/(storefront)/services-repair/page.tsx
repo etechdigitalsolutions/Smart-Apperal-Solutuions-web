@@ -239,6 +239,7 @@ export default function ServicesRepairPage() {
 
     try {
       await submitServiceInquiry({
+        inquiryType: "Service & Repair",
         reference: referenceRef.current,
         name: nameValue.trim(),
         email: emailValue.trim(),
