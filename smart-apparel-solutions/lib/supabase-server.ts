@@ -14,7 +14,7 @@ type AuthSessionLike = {
   access_token: string;
 };
 
-function getSupabaseUrl(): string {
+export function getSupabaseUrl(): string {
   return (
     process.env.SUPABASE_URL ||
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -90,6 +90,13 @@ function decodeJwtPayload(accessToken: string): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+export function getAccessTokenAccountKind(
+  accessToken: string,
+): string | null {
+  const accountKind = decodeJwtPayload(accessToken)?.account_kind;
+  return typeof accountKind === "string" ? accountKind : null;
 }
 
 function firstId(value: unknown): string | null {

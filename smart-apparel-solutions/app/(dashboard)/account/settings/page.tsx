@@ -16,9 +16,12 @@ export default function UserSettingsPage() {
   const { translate } = useLanguage();
   const { logout } = useAuth();
   const { showToast } = useToast();
-  const [deleteError, setDeleteError] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteReason, setDeleteReason] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -158,17 +161,42 @@ export default function UserSettingsPage() {
     }
   }
 
-    function handleDelete() {
-      setDeleteError(true);
-      setConfirmDelete(false);
+  function closeDeleteModal() {
+    if (isDeleting) return;
+    setConfirmDelete(false);
+    setDeletePassword("");
+    setDeleteReason("");
+    setDeleteError("");
+  }
 
-      showToast(
-        translate(
-          "Account deletion is unavailable. No account data was deleted. Please contact support.",
-        ),
-        "error",
-      );
+  async function handleDelete(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isDeleting) return;
+
+    setIsDeleting(true);
+    setDeleteError("");
+    try {
+      const result = await authService.deleteAccount({
+        currentPassword: deletePassword,
+        reason: deleteReason,
+      });
+      if (!result.success) {
+        throw new Error(result.message || "Unable to delete your account.");
+      }
+
+      window.location.replace("/login?deleted=1");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to delete your account.";
+
+      setDeleteError(message);
+      showToast(translate(message), "error");
+    } finally {
+      setIsDeleting(false);
     }
+  }
   return (
     <AccountPanel
       title={translate("Account settings")}
@@ -244,7 +272,7 @@ export default function UserSettingsPage() {
           </span>
           <div>
             <h2 id="danger-zone-title">{translate("Danger zone")}</h2>
-            <p>{translate("Sign out of this device or request account deletion from support.")}</p>
+            <p>{translate("Delete your account while preserving your order and support history. You can restore it later by verifying your email.")}</p>
           </div>
         </div>
         <div className="danger-actions">
@@ -254,9 +282,12 @@ export default function UserSettingsPage() {
           <button
             type="button"
             className="btn btn-danger-outline"
-            onClick={() => setConfirmDelete(true)}
+            onClick={() => {
+              setDeleteError("");
+              setConfirmDelete(true);
+            }}
           >
-            <Trash2 size={16} aria-hidden /> {translate("Request account deletion")}
+            <Trash2 size={16} aria-hidden /> {translate("Delete account")}
           </button>
         </div>
         {logoutError ? (
@@ -265,8 +296,6 @@ export default function UserSettingsPage() {
           </p>
         ) : null}
       </section>
-
-      {deleteError ? <p className="form-feedback form-error" role="alert">{translate("Account deletion is unavailable. No account data was deleted. Please contact support.")}</p> : null}
 
       <Modal
         open={confirmLogout}
@@ -288,22 +317,52 @@ export default function UserSettingsPage() {
 
       <Modal
         open={confirmDelete}
-        title={translate("Delete account data?")}
-        onClose={() => setConfirmDelete(false)}
+        title={translate("Delete your account?")}
+        onClose={closeDeleteModal}
         actions={
           <>
-            <button type="button" className="btn btn-outline" onClick={() => setConfirmDelete(false)}>
+            <button type="button" className="btn btn-outline" onClick={closeDeleteModal} disabled={isDeleting}>
               {translate("Cancel")}
             </button>
-            <button type="button" className="btn btn-danger" onClick={handleDelete}>
-              {translate("Confirm request")}
+            <button type="submit" form="delete-account-form" className="btn btn-danger" disabled={isDeleting}>
+              {isDeleting ? translate("Deleting...") : translate("Delete account")}
             </button>
           </>
         }
       >
-        <p>
-          {translate("The backend does not provide an account-deletion API. No account data will be removed by this action.")}
-        </p>
+        <form id="delete-account-form" onSubmit={handleDelete}>
+          <p>
+            {translate("Your account will be deactivated, and your order history will be preserved. You can restore it later by verifying your email.")}
+          </p>
+          <label>
+            {translate("Current password")}
+            <input
+              type="password"
+              name="currentPassword"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(event) => setDeletePassword(event.target.value)}
+              required
+              disabled={isDeleting}
+            />
+          </label>
+          <label>
+            {translate("Reason (optional)")}
+            <textarea
+              name="reason"
+              value={deleteReason}
+              onChange={(event) => setDeleteReason(event.target.value)}
+              maxLength={500}
+              rows={3}
+              disabled={isDeleting}
+            />
+          </label>
+          {deleteError ? (
+            <p className="form-feedback form-error" role="alert">
+              {translate(deleteError)}
+            </p>
+          ) : null}
+        </form>
       </Modal>
     </AccountPanel>
   );

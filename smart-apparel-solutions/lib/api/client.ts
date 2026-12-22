@@ -24,6 +24,21 @@ export async function apiFetch<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
+  return requestJson<T>(getRequestUrl(endpoint), options);
+}
+
+export async function apiFetchSameOrigin<T>(
+  endpoint: string,
+  options?: RequestInit,
+): Promise<T> {
+  const path = `/${endpoint.replace(/^\/+/, "")}`;
+  return requestJson<T>(path, options);
+}
+
+async function requestJson<T>(
+  url: string,
+  options?: RequestInit,
+): Promise<T> {
   const headers = new Headers(options?.headers);
   const isFormData =
     typeof FormData !== "undefined" && options?.body instanceof FormData;
@@ -31,7 +46,7 @@ export async function apiFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(getRequestUrl(endpoint), {
+  const res = await fetch(url, {
     ...options,
     credentials: options?.credentials ?? "same-origin",
     headers,

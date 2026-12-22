@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, apiFetchSameOrigin } from "@/lib/api/client";
 import type { ApiResponse, User } from "@/types";
 
 interface AuthUser {
@@ -10,6 +10,11 @@ interface AuthUser {
   email?: string;
   account_kind?: string;
   user?: AuthUser;
+}
+
+interface DeleteAccountResponse {
+  success: boolean;
+  message?: string;
 }
 
 export const authService = {
@@ -60,6 +65,12 @@ export const authService = {
     apiFetch<ApiResponse<unknown>>("/auth", {
       method: "POST",
       body: JSON.stringify({ action: "change-password", ...data }),
+    }),
+
+  deleteAccount: (data: { currentPassword: string; reason?: string }) =>
+    apiFetchSameOrigin<DeleteAccountResponse>("/api/account/delete", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 
   logout: () =>
