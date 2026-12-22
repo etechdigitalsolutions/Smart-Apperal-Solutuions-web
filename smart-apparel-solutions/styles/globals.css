@@ -11260,16 +11260,12 @@ body .auth-field-input {
     width: auto;
     min-width: max-content;
     white-space: nowrap;
+    padding: 12px 20px;
+    line-height: 1.2;
     flex-shrink: 0;
   }
 }
 
-
-
-    padding: 12px 20px;
-    line-height: 1.2;
-  }
-}
 
 
 .quotation-quantity-controls {
