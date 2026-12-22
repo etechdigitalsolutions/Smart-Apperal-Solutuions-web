@@ -3186,3 +3186,40 @@
     flex-shrink: 0;
   }
 }
+
+.auth-language-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-language-bar label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.auth-language-bar select {
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.auth-language-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.auth-language-bar select {
+  width: 150px;
+  max-width: 150px;
+  min-width: 0;
+}
