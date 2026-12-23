@@ -21,7 +21,7 @@ import { Modal } from "@/components/ui/modal";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface AccountPanelProps {
-  title: string;
+  title: React.ReactNode;
   description: string;
   children?: React.ReactNode;
 }
@@ -171,7 +171,7 @@ export default function AccountPanel({
                 {translate("Customer account")}
               </p>
 
-              <h1>{title}</h1>
+              {typeof title === "string" ? <h1>{title}</h1> : title}
               <p>{description}</p>
             </div>
 
