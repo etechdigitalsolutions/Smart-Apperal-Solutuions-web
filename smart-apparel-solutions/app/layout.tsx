@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Sinhala } from "next/font/google";
+import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import { CartProvider } from "@/hooks/useCart";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
 import "@/styles/auth-account.css";
 import "@/styles/admin.css";
+import "@/styles/tamil.css"; // new, must be the last CSS import
+
+import "@/styles/sinhala.css";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -21,6 +24,14 @@ const notoSansSinhala = Noto_Sans_Sinhala({
   subsets: ["sinhala"],
   variable: "--font-sinhala",
   display: "swap",
+});
+
+// new
+const notoSansTamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  variable: "--font-tamil",
+  display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +53,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoSansSinhala.variable}`}>
+      <body className={`${inter.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable}`}>
         <LanguageProvider>
           <AuthProvider>
             <ToastProvider>

@@ -239,6 +239,7 @@ export default function ServicesRepairPage() {
 
     try {
       await submitServiceInquiry({
+        inquiryType: "Service & Repair",
         reference: referenceRef.current,
         name: nameValue.trim(),
         email: emailValue.trim(),
@@ -465,7 +466,7 @@ export default function ServicesRepairPage() {
               <h2>{translate("Submit a Service or Repair Inquiry")}</h2>
               <p>
                 {translate(
-                  "Sign in to link your request to your customer account. Add photos to help our technicians understand the issue."
+                  "Submit your service or repair request. Add photos to help our technicians understand the issue."
                 )}
               </p>
             </div>
@@ -490,7 +491,7 @@ export default function ServicesRepairPage() {
                   )}
                 </p>
                 <Link
-                  className="btn btn-small-outline"
+                  className="btn btn-small-outline guest-warning-button"
                   href="/login?returnTo=%2Fservices-repair%23service-inquiry"
                 >
                   {translate("Sign in")}

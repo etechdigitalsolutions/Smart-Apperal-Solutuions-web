@@ -34,9 +34,13 @@ export default function Footer() {
     setNewsletterMessage("");
     setNewsletterError("");
     try {
-      await subscribeToNewsletter(normalizedEmail);
+      const alreadySubscribed = await subscribeToNewsletter(normalizedEmail);
       setEmail("");
-      setNewsletterMessage("You have successfully subscribed.");
+      setNewsletterMessage(
+        alreadySubscribed
+          ? "This email address is already subscribed."
+          : "You have successfully subscribed.",
+      );
     } catch (error) {
       setNewsletterError(
         error instanceof Error

@@ -1,0 +1,113 @@
+/* Sinhala (සිංහල) overrides. Everything is scoped to <html lang="si">. */
+
+html:lang(si) body,
+html:lang(si) :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sinhala), "Nirmala UI", "Iskoola Pota", sans-serif;
+}
+
+html:lang(si) :is(h1, h2, h3, h4, strong),
+html:lang(si) .eyebrow {
+  letter-spacing: 0;
+}
+
+html:lang(si) h1 {
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+html:lang(si) h2 {
+  line-height: 1.35;
+}
+
+/* ---------- Home hero ---------- */
+html:lang(si) .home-hero-copy {
+  min-width: 0;
+}
+
+html:lang(si) .home-hero h1 {
+  font-size: clamp(1.6rem, 7.5vw, 2.4rem);
+  line-height: 1.35;
+  margin-block: 0.6rem 0.8rem;
+}
+
+@media (min-width: 981px) {
+  html:lang(si) .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  html:lang(si) .home-hero-copy {
+    justify-content: flex-start;
+    padding: 1.5rem 2rem 2rem 1rem;
+  }
+
+  html:lang(si) .home-hero h1 {
+    font-size: clamp(2rem, 2.9vw, 2.6rem);
+  }
+}
+
+html:lang(si) .hero-actions {
+  margin-top: 1rem;
+}
+
+/* ---------- Dark-blue CTA banner ---------- */
+html:lang(si) .service-callout h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+}
+
+@media (min-width: 981px) {
+  html:lang(si) .service-callout-inner {
+    gap: 2rem;
+  }
+
+  html:lang(si) .service-callout-inner > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  html:lang(si) .service-actions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  html:lang(si) .service-actions .btn {
+    white-space: nowrap;
+    padding-inline: 1.1rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---------- Inner page headings ---------- */
+html:lang(si) .page-heading {
+  max-width: 960px;
+}
+
+html:lang(si) :is(.page-heading, .about-hero-copy, .article-content) h1 {
+  max-width: none;
+}
+
+html:lang(si) .buy-box h1 {
+  font-size: clamp(1.4rem, 1.8vw, 1.75rem);
+}
+
+/* ---------- Products filter header ---------- */
+@media (min-width: 981px) {
+  html:lang(si) .catalog-layout {
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+}
+
+html:lang(si) .filter-heading {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+html:lang(si) .filter-heading > :first-child {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+html:lang(si) .filter-heading button {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}

@@ -17,6 +17,7 @@ const MAX_IMAGES = 5;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_REQUEST_SIZE = 27 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_INQUIRY_TYPES = new Set(["General", "Service & Repair"]);
 const REFERENCE_PATTERN = /^INQ-\d{8}-[0-9A-F]{32}$/;
 
 type InquiryImageInput = {
@@ -337,6 +338,13 @@ export async function POST(request: NextRequest) {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
+  const inquiryType = formData.get("inquiryType");
+  if (
+    typeof inquiryType !== "string" ||
+    !ALLOWED_INQUIRY_TYPES.has(inquiryType)
+  ) {
+    return jsonError("Select a valid inquiry type.", 400);
+  }
   const model = String(formData.get("model") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
   const reference = String(formData.get("reference") ?? "").trim().toUpperCase();
@@ -393,7 +401,7 @@ export async function POST(request: NextRequest) {
           headers: { Prefer: "return=representation" },
           body: JSON.stringify({
             reference,
-            inquiry_type: "Service & Repair",
+            inquiry_type: inquiryType,
             website_customer_id: customer.customerId,
             customer_name: name,
             customer_email: email,

@@ -46,6 +46,7 @@ export default function ContactPage() {
     setIsSubmitting(true);
     try {
       await submitServiceInquiry({
+        inquiryType: "General",
         reference: referenceRef.current,
         name: String(fields.get("name") ?? "").trim(),
         email: String(fields.get("email") ?? "").trim(),
@@ -56,6 +57,11 @@ export default function ContactPage() {
       });
       form.reset();
       referenceRef.current = null;
+
+      setSuccessMessage(
+        "Your enquiry has been sent. Our team will contact you soon."
+      );
+
       showToast(
         translate("Your enquiry has been sent successfully."),
         "success",

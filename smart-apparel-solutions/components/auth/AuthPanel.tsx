@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { authService } from "@/services/authService";
+import { useLanguage } from "@/context/LanguageContext";
 
 type Mode = "login" | "register" | "forgot" | "reset";
 
@@ -117,6 +118,7 @@ function Field({ id, label, icon, trailing, error, children }: FieldProps) {
 
 export default function AuthPanel({ mode }: AuthPanelProps) {
   const router = useRouter();
+  const { language, setLanguage, translate } = useLanguage();
   const { login, isLoading } = useAuth();
   const { add } = useWishlist();
 
@@ -146,20 +148,27 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
 
   function validateFields(): Record<string, string> {
     const next: Record<string, string> = {};
+
     if ((mode === "register" || mode === "reset") && password !== confirm) {
-      next.confirm = "Passwords do not match.";
+      next.confirm = translate("Passwords do not match.");
     }
+
     if (needsEmail && !/^\S+@\S+\.\S+$/.test(email.trim())) {
-      next.email = "Enter a valid email address.";
+      next.email = translate("Enter a valid email address.");
     }
+
     if (needsPassword && password.length < 8) {
-      next.password = "Your password must be at least 8 characters.";
+      next.password = translate("Your password must be at least 8 characters.");
     } else if ((mode === "register" || mode === "reset") && score < 2) {
-      next.password = "Choose a stronger password – mix upper/lower case letters, numbers or symbols.";
+      next.password = translate(
+        "Choose a stronger password – mix upper/lower case letters, numbers or symbols.",
+      );
     }
+
     if (mode === "reset" && password !== confirm) {
-      next.confirm = "Passwords do not match.";
+      next.confirm = translate("Passwords do not match.");
     }
+
     return next;
   }
 
@@ -198,7 +207,13 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
         }
         setSubmitted(true);
       } catch (submitError) {
-        setError(submitError instanceof Error ? submitError.message : "Something went wrong. Please try again.");
+        setError(
+          translate(
+            submitError instanceof Error
+              ? submitError.message
+              : "Something went wrong. Please try again.",
+          ),
+        );
       } finally {
         setPending(false);
       }
@@ -220,7 +235,11 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
       const returnTo = getSafeReturnTo();
       redirectTimer.current = setTimeout(() => router.replace(returnTo), 700);
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "Unable to sign in.");
+      setError(
+        translate(
+          loginError instanceof Error ? loginError.message : "Unable to sign in.",
+        ),
+      );
     }
   }
 
@@ -229,7 +248,10 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
     setFieldErrors(validateFields());
   }
 
-  const strength = strengthMeta[score];
+  const strength = {
+    ...strengthMeta[score],
+    label: translate(strengthMeta[score].label),
+  };
 
   return (
     <main className="auth-shell">
@@ -251,18 +273,22 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
 
           <div className="auth-visual-copy">
             <span className="auth-visual-kicker">
-              <Sparkles size={13} aria-hidden /> Built for better production
+              <Sparkles size={13} aria-hidden /> {translate("Built for better production")}
             </span>
-            <h2>Everything your workshop needs, in one place.</h2>
+
+            <h2>{translate("Everything your workshop needs, in one place.")}</h2>
+
             <p>
-              Save the equipment you love, track quotations and keep your next production upgrade
-              moving.
+              {translate(
+                "Save the equipment you love, track quotations and keep your next production upgrade moving.",
+              )}
             </p>
+
             <ul>
               {[
-                "Curated industrial equipment",
-                "Expert support when you need it",
-                "Simple, secure account access",
+                translate("Curated industrial equipment"),
+                translate("Expert support when you need it"),
+                translate("Simple, secure account access"),
               ].map((item) => (
                 <li key={item}>
                   <span>
@@ -280,9 +306,28 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
         </aside>
 
         <section className="auth-panel">
+          <div className="auth-language-bar">
+            <label htmlFor="auth-language">
+              {translate("Language")}
+            </label>
+
+            <select
+              id="auth-language"
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value as "en" | "si" | "ta")
+              }
+              aria-label={translate("Select language")}
+            >
+              <option value="en">English</option>
+              <option value="si">සිංහල</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+          </div>
+
           <div className="auth-mobile-home">
             <Link href="/" className="account-back-home">
-              <ArrowLeft size={16} aria-hidden /> Back to home
+              <ArrowLeft size={16} aria-hidden /> {translate("Back to home")}
             </Link>
           </div>
 
@@ -290,10 +335,11 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
             <span className="auth-heading-icon" aria-hidden>
               <LockKeyhole size={20} />
             </span>
+
             <div>
-              <p className="eyebrow">Customer account</p>
-              <h1>{titles[mode]}</h1>
-              <p>{descriptions[mode]}</p>
+              <p className="eyebrow">{translate("Customer account")}</p>
+              <h1>{translate(titles[mode])}</h1>
+              <p>{translate(descriptions[mode])}</p>
             </div>
           </div>
 
@@ -302,20 +348,23 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               <span className="success-icon" aria-hidden>
                 {mode === "login" ? <ShieldCheck size={28} /> : <MailCheck size={28} />}
               </span>
+
               <h2>
                 {mode === "login"
-                  ? "Welcome back!"
+                  ? translate("Welcome back!")
                   : mode === "reset"
-                    ? "Password updated"
-                    : "Request received"}
+                    ? translate("Password updated")
+                    : translate("Request received")}
               </h2>
+
               <p>
                 {mode === "login"
-                  ? "Taking you to your dashboard…"
+                  ? translate("Taking you to your dashboard…")
                   : mode === "reset"
-                    ? "You can now sign in with your new password."
-                    : "Check your inbox or continue browsing the catalogue."}
+                    ? translate("You can now sign in with your new password.")
+                    : translate("Check your inbox or continue browsing the catalogue.")}
               </p>
+
               {mode === "login" ? (
                 <LoaderCircle size={20} className="animate-spin" aria-hidden />
               ) : (
@@ -323,7 +372,9 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                   href={mode === "reset" || mode === "register" ? "/login" : "/"}
                   className="btn btn-primary"
                 >
-                  {mode === "reset" || mode === "register" ? "Go to sign in" : "Back to home"}{" "}
+                  {mode === "reset" || mode === "register"
+                    ? translate("Go to sign in")
+                    : translate("Back to home")}{" "}
                   <ArrowRight size={16} aria-hidden />
                 </Link>
               )}
@@ -333,7 +384,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               {mode === "register" ? (
                 <Field
                   id="name"
-                  label="Full name"
+                  label={translate("Full name")}
                   icon={<User size={17} />}
                   error={fieldErrors.name}
                 >
@@ -343,7 +394,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                       name="name"
                       type="text"
                       autoComplete="name"
-                      placeholder="Your name"
+                      placeholder={translate("Your name")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       onBlur={onBlurValidate}
@@ -359,7 +410,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               {needsEmail ? (
                 <Field
                   id="email"
-                  label="Email address"
+                  label={translate("Email address")}
                   icon={<Mail size={17} />}
                   error={fieldErrors.email}
                 >
@@ -369,7 +420,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                       name="email"
                       type="email"
                       autoComplete="email"
-                      placeholder="you@example.com"
+                      placeholder={translate("you@example.com")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       onBlur={onBlurValidate}
@@ -386,18 +437,24 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                 <div>
                   <Field
                     id="password"
-                    label={mode === "reset" ? "New password" : "Password"}
+                    label={mode === "reset" ? translate("New password") : translate("Password")}
                     icon={<LockKeyhole size={17} />}
                     error={fieldErrors.password}
                     trailing={
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={
+                          showPassword ? translate("Hide password") : translate("Show password")
+                        }
                         aria-pressed={showPassword}
                         className="auth-password-toggle"
                       >
-                        {showPassword ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+                        {showPassword ? (
+                          <EyeOff size={17} aria-hidden />
+                        ) : (
+                          <Eye size={17} aria-hidden />
+                        )}
                       </button>
                     }
                   >
@@ -407,7 +464,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                         name="password"
                         type={showPassword ? "text" : "password"}
                         autoComplete={mode === "login" ? "current-password" : "new-password"}
-                        placeholder="At least 8 characters"
+                        placeholder={translate("At least 8 characters")}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         onBlur={onBlurValidate}
@@ -438,14 +495,22 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               {mode === "register" || mode === "reset" ? (
                 <Field
                   id="confirm"
-                  label={mode === "reset" ? "Confirm new password" : "Confirm password"}
+                  label={
+                    mode === "reset"
+                      ? translate("Confirm new password")
+                      : translate("Confirm password")
+                  }
                   icon={<LockKeyhole size={17} />}
                   error={fieldErrors.confirm}
                   trailing={
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((v) => !v)}
-                      aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                      aria-label={
+                        showConfirmPassword
+                          ? translate("Hide confirm password")
+                          : translate("Show confirm password")
+                      }
                       aria-pressed={showConfirmPassword}
                       className="auth-password-toggle"
                     >
@@ -463,7 +528,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
                       name="confirm"
                       type={showConfirmPassword ? "text" : "password"}
                       autoComplete="new-password"
-                      placeholder="Re-enter your password"
+                      placeholder={translate("Re-enter your password")}
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
                       onBlur={onBlurValidate}
@@ -479,7 +544,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               {mode === "login" ? (
                 <div className="auth-options">
                   <Link href="/forgot-password" className="auth-link">
-                    Forgot password?
+                    {translate("Forgot password?")}
                   </Link>
                 </div>
               ) : null}
@@ -496,29 +561,31 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
               <button type="submit" disabled={busy} className="btn btn-primary" aria-busy={busy}>
                 {busy ? (
                   <>
-                    <LoaderCircle size={17} className="animate-spin" aria-hidden /> {busyLabels[mode]}
+                    <LoaderCircle size={17} className="animate-spin" aria-hidden />
+                    {translate(busyLabels[mode])}
                   </>
                 ) : (
                   <>
-                    {submitLabels[mode]}
+                    {translate(submitLabels[mode])}
                     <ArrowRight size={17} aria-hidden />
                   </>
                 )}
               </button>
-
             </form>
           )}
 
           <div className="auth-links">
             {mode === "login" ? (
               <span>
-                New to Smart Apparel?{" "}
-                <Link href="/register">Create an account</Link>
+                {translate("New to Smart Apparel?")}{" "}
+                <Link href="/register">{translate("Create an account")}</Link>
               </span>
             ) : (
               <span>
-                {mode === "register" ? "Already have an account?" : "Remembered your password?"}{" "}
-                <Link href="/login">Sign in</Link>
+                {mode === "register"
+                  ? translate("Already have an account?")
+                  : translate("Remembered your password?")}{" "}
+                <Link href="/login">{translate("Sign in")}</Link>
               </span>
             )}
           </div>

@@ -29,7 +29,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Railway
 
-Create a Railway service from this repository and deploy it using the included `Dockerfile`. Add the environment variables from `.env.example` to the Railway service. Make `NEXT_PUBLIC_*` variables available at build time because Next.js embeds them in the browser bundle; keep server-only variables such as `SUPABASE_ANON_KEY` available at runtime.
+Create a Railway service from this repository and deploy it using the included `Dockerfile`. Add the environment variables from `.env.example` to the Railway service. Make `NEXT_PUBLIC_*` variables available at build time because Next.js embeds them in the browser bundle; keep server-only variables such as `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` available at runtime. Never expose the service-role key to the browser.
 
 ## Deploy on Vercel
 

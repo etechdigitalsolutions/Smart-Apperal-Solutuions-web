@@ -63,13 +63,19 @@ export default function InquiriesPage() {
       ) : null}
       <div className="account-inquiry-list">
         
-      {inquiries.map((inquiry) => (
+      {inquiries.map((inquiry) => {
+        const inquiryLabel = translate(
+          inquiry.inquiry_type === "General"
+            ? "General Enquiry"
+            : inquiry.inquiry_type,
+        );
+        return (
         <article className="page-card account-inquiry-card" key={inquiry.inquiry_id}>
           <div className="account-inquiry-header">
             <div className="account-inquiry-title">
-              <p className="eyebrow">{translate(inquiry.inquiry_type)}</p>
+              <p className="eyebrow">{inquiryLabel}</p>
 
-              <h2>{inquiry.model || translate(inquiry.inquiry_type)}</h2>
+              <h2>{inquiry.model || inquiryLabel}</h2>
 
               <small className="account-inquiry-reference">
                 {translate("Reference")}: {inquiry.reference}
@@ -96,7 +102,8 @@ export default function InquiriesPage() {
 
           <InquiryAttachments images={inquiry.inquiry_images} />
         </article>
-      ))}
+        );
+      })}
 
       </div>
     </AccountPanel>

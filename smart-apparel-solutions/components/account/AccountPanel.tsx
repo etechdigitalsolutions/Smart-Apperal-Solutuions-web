@@ -13,6 +13,7 @@ import {
   UserRound,
   ClipboardList,
   ReceiptText,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar } from "@/components/ui/avatar";
@@ -31,6 +32,7 @@ const navigation = [
   { label: "My Orders", href: "/account/orders", icon: Package },
   { label: "My Inquiries", href: "/account/inquiries", icon: ClipboardList },
   { label: "My Quotations", href: "/account/quotations", icon: ReceiptText },
+  { label: "Credit Application", href: "/account/credit-application", icon: CreditCard },
   { label: "My Wishlist", href: "/account/wishlist", icon: Heart },
   { label: "Saved Addresses", href: "/account/addresses", icon: MapPin },
   { label: "Account Settings", href: "/account/settings", icon: Settings },
@@ -56,9 +58,9 @@ export default function AccountPanel({
 
   useEffect(() => {
     if (isHydrated && !user) {
-      router.replace("/login?returnTo=%2Faccount");
+      router.replace(`/login?returnTo=${encodeURIComponent(pathname)}`);
     }
-  }, [isHydrated, router, user]);
+  }, [isHydrated, pathname, router, user]);
 
   if (!isHydrated || !user) {
     return (
@@ -88,6 +90,13 @@ export default function AccountPanel({
       );
     }
   }
+
+  const visibleNavigation =
+    user.role === "customer"
+      ? navigation
+      : navigation.filter(
+          ({ href }) => href !== "/account/credit-application",
+        );
 
   return (
     <main className="account-shell">
@@ -125,7 +134,7 @@ export default function AccountPanel({
             className="account-nav"
             aria-label={translate("Account navigation")}
           >
-            {navigation.map(({ label, href, icon: Icon }) => {
+            {visibleNavigation.map(({ label, href, icon: Icon }) => {
               const active = isActivePath(pathname, href);
 
               return (

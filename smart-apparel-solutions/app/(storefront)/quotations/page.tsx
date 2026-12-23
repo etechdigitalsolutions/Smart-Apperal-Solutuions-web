@@ -162,30 +162,83 @@ export default function QuotationPage() {
             {!isLoading &&
               !loadError &&
               filteredProducts.map((product) => (
-                <label key={product.id} className="quotation-product">
+                <div key={product.id} className="quotation-product">
                   <span>
                     <strong>{product.name}</strong>
                     <small>{formatCurrency(product.price)}</small>
                   </span>
 
-                  <input
-                    type="number"
-                    min="0"
-                    max="999"
-                    step="1"
-                    value={selected[product.id] ?? 0}
-                    onChange={(event) =>
-                      setSelected((current) => ({
-                        ...current,
-                        [product.id]: Math.min(
+                  <div className="quotation-quantity-controls">
+                    <button
+                      type="button"
+                      className="quotation-quantity-btn"
+                      aria-label={`Decrease quantity for ${product.name}`}
+                      disabled={!selected[product.id] || selected[product.id] === ""}
+                      onClick={() =>
+                        setSelected((current) => ({
+                          ...current,
+                          [product.id]: Math.max(
+                            0,
+                            Number(current[product.id] || 0) - 1,
+                          ),
+                        }))
+                      }
+                    >
+                      −
+                    </button>
+
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      minLength={0}
+                      maxLength={3}
+                      placeholder="0"
+                      value={selected[product.id] ?? ""}
+                      onChange={(event) => {
+                        const digits = event.target.value.replace(/\D/g, "");
+
+                        if (digits === "") {
+                          setSelected((current) => ({
+                            ...current,
+                            [product.id]: "",
+                          }));
+                          return;
+                        }
+
+                        const normalisedValue = digits.replace(/^0+/, "");
+                        const quantity = Math.min(
                           999,
-                          Math.max(0, Number(event.target.value)),
-                        ),
-                      }))
-                    }
-                    aria-label={`Quantity for ${product.name}`}
-                  />
-                </label>
+                          Number(normalisedValue || 0),
+                        );
+
+                        setSelected((current) => ({
+                          ...current,
+                          [product.id]: quantity,
+                        }));
+                      }}
+                      aria-label={`Quantity for ${product.name}`}
+                    />
+
+                    <button
+                      type="button"
+                      className="quotation-quantity-btn"
+                      aria-label={`Increase quantity for ${product.name}`}
+                      disabled={Number(selected[product.id] || 0) >= 999}
+                      onClick={() =>
+                        setSelected((current) => ({
+                          ...current,
+                          [product.id]: Math.min(
+                            999,
+                            Number(current[product.id] || 0) + 1,
+                          ),
+                        }))
+                      }
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
               ))}
           </div>
           {!isHydrated || !user || user.role !== "customer" ? (
