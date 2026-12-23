@@ -24,7 +24,18 @@ export type InquiryRecord = {
   inquiry_images?: InquiryImageRecord[];
 };
 
-export type InquiryType = "General" | "Service & Repair";
+export type InquiryType =
+  | "General"
+  | "Service & Repair"
+  | "Mahamu Workshop Inquiry";
+
+export type MahamuWorkshopInquirySubmission = {
+  reference: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+};
 
 export type ServiceInquirySubmission = {
   inquiryType: InquiryType;
@@ -57,6 +68,29 @@ export async function submitServiceInquiry(
   });
   if (!result.success || !result.data) {
     throw new Error(result.message || "Unable to submit your inquiry.");
+  }
+  return result.data;
+}
+
+export async function submitMahamuWorkshopInquiry(
+  submission: MahamuWorkshopInquirySubmission,
+): Promise<InquiryRecord> {
+  const result = await apiFetch<ApiResponse<InquiryRecord>>("/inquiries", {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    body: JSON.stringify({
+      inquiryType: "Mahamu Workshop Inquiry",
+      reference: submission.reference,
+      name: submission.name,
+      phone: submission.phone,
+      email: submission.email,
+      model: "",
+      message: submission.message,
+    }),
+    cache: "no-store",
+  });
+  if (!result.success || !result.data) {
+    throw new Error(result.message || "Unable to submit your workshop inquiry.");
   }
   return result.data;
 }

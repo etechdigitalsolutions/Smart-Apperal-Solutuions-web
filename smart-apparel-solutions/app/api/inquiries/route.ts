@@ -17,7 +17,12 @@ const MAX_IMAGES = 5;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_REQUEST_SIZE = 27 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const ALLOWED_INQUIRY_TYPES = new Set(["General", "Service & Repair"]);
+const MAHAMU_INQUIRY_TYPE = "Mahamu Workshop Inquiry";
+const ALLOWED_INQUIRY_TYPES = new Set([
+  "General",
+  "Service & Repair",
+  MAHAMU_INQUIRY_TYPE,
+]);
 const REFERENCE_PATTERN = /^INQ-\d{8}-[0-9A-F]{32}$/;
 
 type InquiryImageInput = {
@@ -131,6 +136,29 @@ function validateInquiryFields(fields: {
   if (fields.model.length > 120) return "Machine or product model must be 120 characters or fewer.";
   if (fields.message.length < 10 || fields.message.length > 5000) {
     return "Describe the issue in 10 to 5,000 characters.";
+  }
+  return null;
+}
+
+function validateMahamuInquiryFields(fields: {
+  name: string;
+  email: string;
+  phone: string;
+  model: string;
+  message: string;
+  reference: string;
+}): string | null {
+  if (!REFERENCE_PATTERN.test(fields.reference)) return "Invalid request reference.";
+  if (fields.model) return "Workshop inquiries do not accept a model.";
+  if (fields.name.length < 2 || fields.name.length > 100) {
+    return "Enter your name (2 to 100 characters).";
+  }
+  if (!validEmail(fields.email)) return "Enter a valid email address.";
+  if (fields.phone.length > 25 || !validPhone(fields.phone)) {
+    return "Enter a valid phone number.";
+  }
+  if (!fields.message || fields.message.length > 2000) {
+    return "Workshop requirements must be between 1 and 2,000 characters.";
   }
   return null;
 }
@@ -329,10 +357,53 @@ export async function POST(request: NextRequest) {
   }
 
   let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
-    return jsonError("The inquiry form could not be read. Please try again.", 400);
+  if (request.headers.get("content-type")?.includes("application/json")) {
+    let payload: unknown;
+    try {
+      const body = await request.text();
+      if (new TextEncoder().encode(body).byteLength > MAX_REQUEST_SIZE) {
+        return jsonError("The inquiry request is too large.", 413);
+      }
+      payload = JSON.parse(body) as unknown;
+    } catch {
+      return jsonError("The inquiry form could not be read. Please try again.", 400);
+    }
+
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      Array.isArray(payload)
+    ) {
+      return jsonError("The inquiry form could not be read. Please try again.", 400);
+    }
+    const body = payload as Record<string, unknown>;
+    if (
+      body.inquiryType !== MAHAMU_INQUIRY_TYPE ||
+      !["reference", "name", "email", "phone", "model", "message"].every(
+        (key) => typeof body[key] === "string",
+      )
+    ) {
+      return jsonError("Enter valid workshop inquiry details.", 400);
+    }
+
+    formData = new FormData();
+    for (const key of [
+      "inquiryType",
+      "reference",
+      "name",
+      "email",
+      "phone",
+      "model",
+      "message",
+    ]) {
+      formData.set(key, String(body[key] ?? ""));
+    }
+  } else {
+    try {
+      formData = await request.formData();
+    } catch {
+      return jsonError("The inquiry form could not be read. Please try again.", 400);
+    }
   }
 
   const name = String(formData.get("name") ?? "").trim();
@@ -348,7 +419,17 @@ export async function POST(request: NextRequest) {
   const model = String(formData.get("model") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
   const reference = String(formData.get("reference") ?? "").trim().toUpperCase();
-  const fieldError = validateInquiryFields({ name, email, phone, model, message, reference });
+  const fieldError =
+    inquiryType === MAHAMU_INQUIRY_TYPE
+      ? validateMahamuInquiryFields({
+          name,
+          email,
+          phone,
+          model,
+          message,
+          reference,
+        })
+      : validateInquiryFields({ name, email, phone, model, message, reference });
   if (fieldError) return jsonError(fieldError, 400);
 
   const fileEntries = formData.getAll("images");
