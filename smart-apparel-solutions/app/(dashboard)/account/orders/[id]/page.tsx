@@ -15,6 +15,10 @@ import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils/helpers";
+import {
+  getCurrentOrderStatusHistory,
+  type OrderStatusHistoryEntry,
+} from "@/lib/orders/current-status-history";
 
 type OrderItem = {
   website_order_item_id?: string;
@@ -42,6 +46,7 @@ type OrderRecord = {
   order_number?: string;
   reference?: string;
   status?: string;
+  tracking_number?: string | null;
   currency?: string;
   subtotal?: number;
   discount?: number;
@@ -54,13 +59,6 @@ type OrderRecord = {
   coupon_code?: string | null;
   created_at?: string;
   website_order_items?: OrderItem[];
-};
-
-type HistoryEntry = {
-  history_id?: string;
-  status?: string;
-  message?: string;
-  created_at?: string;
 };
 
 const formatDate = (value?: string, language: string = "en") => {
@@ -110,7 +108,7 @@ export default function OrderDetailPage() {
   const { language, translate } = useLanguage();
 
   const [order, setOrder] = useState<OrderRecord | null>(null);
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [history, setHistory] = useState<OrderStatusHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -136,7 +134,7 @@ export default function OrderDetailPage() {
           setOrder(
             (orderResult.data[0] as OrderRecord | undefined) ?? null,
           );
-          setHistory(historyResult.data as HistoryEntry[]);
+          setHistory(historyResult.data as OrderStatusHistoryEntry[]);
         }
       })
       .catch((loadError: unknown) => {
@@ -160,6 +158,11 @@ export default function OrderDetailPage() {
   const currency = order?.currency || "LKR";
   const address = order?.shipping_address;
   const items = order?.website_order_items ?? [];
+  const currentHistory = getCurrentOrderStatusHistory(
+    history,
+    order?.status,
+  );
+  const trackingNumber = order?.tracking_number?.trim();
 
   const reference =
     order?.order_number || order?.reference || id;
@@ -323,9 +326,9 @@ export default function OrderDetailPage() {
           <section className="account-card order-history-section">
             <h3>{translate("Tracking history")}</h3>
 
-            {history.length ? (
+            {currentHistory.length ? (
               <ol className="order-history">
-                {history.map((entry, index) => (
+                {currentHistory.map((entry, index) => (
                   <li
                     className="order-history-item"
                     key={entry.history_id || index}
@@ -362,6 +365,13 @@ export default function OrderDetailPage() {
                 <span>{translate("Delivery method")}</span>
                 <strong>{translate(formatLabel(order.delivery_method))}</strong>
               </div>
+
+              {trackingNumber && (
+                <div className="order-info-row">
+                  <span>{translate("Courier tracking number")}</span>
+                  <strong>{trackingNumber}</strong>
+                </div>
+              )}
 
               {order.delivery_method === "delivery" && (
                 <div className="order-address">
