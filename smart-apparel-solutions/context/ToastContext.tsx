@@ -11,6 +11,7 @@ import {
 } from "react";
 import Toast from "@/components/ui/toast";
 import { CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 type ToastVariant = "success" | "error" | "default";
 
@@ -33,6 +34,7 @@ const ToastContext = createContext<ToastContextValue | undefined>(
 );
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { translate } = useLanguage();
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const nextId = useRef(0);
   const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(
@@ -80,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ showToast }}>
       {children}
 
-      <div className="toast-container" aria-label="Notifications">
+      <div className="toast-container" aria-label={translate("Notifications")}>
         {toasts.map((toast) => (
           <Toast
             key={toast.id}
@@ -95,13 +97,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <XCircle size={20} />
             )}
 
-            <span>{toast.message}</span>
+            <span>{translate(toast.message)}</span>
 
             <button
                 type="button"
                 className="toast-dismiss"
                 onClick={() => dismissToast(toast.id)}
-                aria-label="Dismiss notification"
+                aria-label={translate("Dismiss notification")}
             >
                 ×
             </button>

@@ -73,7 +73,7 @@ export default function Footer() {
                     type="email"
                     name="email"
                     required
-                    aria-label="Email address"
+                    aria-label={translate("Email address")}
                     placeholder={translate("Enter your email address")}
                     value={email}
                     onChange={(event) => {
@@ -88,15 +88,24 @@ export default function Footer() {
                 <button
                   type="submit"
                   className="footer-newsletter-button"
-                  aria-label="Subscribe to newsletter"
+                  aria-label={translate("Subscribe to newsletter")}
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Subscribing..." : translate("Subscribe")}
+                  {isSubmitting ? translate("Subscribing...") : translate("Subscribe")}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </form>
-              {newsletterError ? <p className="form-feedback form-error" role="alert">{newsletterError}</p> : null}
-              {newsletterMessage ? <p className="form-feedback" role="status">{newsletterMessage}</p> : null}
+              {newsletterError ? (
+                <p className="form-feedback form-error" role="alert">
+                  {translate(newsletterError)}
+                </p>
+              ) : null}
+
+              {newsletterMessage ? (
+                <p className="form-feedback" role="status">
+                  {translate(newsletterMessage)}
+                </p>
+              ) : null}
             </div>
 
             <div className="payment-row">
@@ -139,7 +148,7 @@ export default function Footer() {
 
             <div className="footer-contact-item">
               <Clock3 size={18} aria-hidden="true" />
-              <p>Mon–Sat: 9:00 AM – 7:00 PM</p>
+              <p>{translate("Mon–Sat: 9:00 AM – 7:00 PM")}</p>
             </div>
 
             <div className="footer-contact-item">
@@ -152,7 +161,7 @@ export default function Footer() {
               <p>{config.email}</p>
             </div>
 
-            <div className="social-links" aria-label="Social media links">
+            <div className="social-links" aria-label={translate("Social media links")}>
               <Link href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
                 <Image src="/images/social/facebook.png" alt="" width={18} height={18} />
               </Link>
@@ -172,7 +181,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 Smart Apparel Solutions. All rights reserved.</p>
+          <p>{translate("© 2026 Smart Apparel Solutions. All rights reserved.")}</p>
 
           <div className="footer-bottom-actions">
             <Link
@@ -180,13 +189,13 @@ export default function Footer() {
               target="_blank"
               rel="noreferrer"
               className="footer-whatsapp"
-              aria-label="Chat on WhatsApp"
-              title="Chat on WhatsApp"
+              aria-label={translate("Chat on WhatsApp")}
+              title={translate("Chat on WhatsApp")}
             >
               <Image src="/images/social/whatsapp.png" alt="" width={22} height={22} />
             </Link>
 
-            <Link href="#top" className="back-to-top" aria-label="Back to top" title="Back to top">
+            <Link href="#top" className="back-to-top" aria-label={translate("Back to top")} title={translate("Back to top")}>
               <ArrowUp size={20} strokeWidth={2.5} aria-hidden="true" />
             </Link>
           </div>

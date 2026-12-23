@@ -100,7 +100,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="koko-link"
-                aria-label="Learn more about Koko installments"
+                aria-label={translate("Learn more about Koko installments")}
               >
                 <Image
                   src="/images/payments/koko-logo.png"
@@ -116,7 +116,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="koko-link"
-                aria-label="Koko payment information"
+                aria-label={translate("Koko payment information")}
               >
                 <span className="koko-info-icon" aria-hidden="true">i</span>
               </a>
@@ -219,7 +219,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                 </div>
               ))}
               <div>
-                <dt>SKU</dt>
+                <dt>{translate("SKU")}</dt>
                 <dd>{product.sku}</dd>
               </div>
             </dl>

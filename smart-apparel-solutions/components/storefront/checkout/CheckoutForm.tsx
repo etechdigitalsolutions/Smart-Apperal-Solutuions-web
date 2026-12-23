@@ -117,7 +117,9 @@ function AddressFields({ value, onChange, prefix }: AddressFieldsProps) {
         <label className="co-field co-field-select co-span-2">
           <select name="country" value={value.country} onChange={handle} required autoComplete={`${prefix} country-name`}>
             {COUNTRIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {translate(c)}
+              </option>
             ))}
           </select>
           <span>{translate("Country/Region")}</span>
@@ -156,7 +158,9 @@ function AddressFields({ value, onChange, prefix }: AddressFieldsProps) {
           <select required name="city" value={value.city} onChange={handle} autoComplete={`${prefix} address-level2`}>
             <option value="">{translate("Select a city")}</option>
             {CITIES.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {translate(c)}
+              </option>
             ))}
           </select>
           <span>{translate("City")}</span>

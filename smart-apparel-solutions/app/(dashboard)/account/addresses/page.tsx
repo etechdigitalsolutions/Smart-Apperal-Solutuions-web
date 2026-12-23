@@ -210,7 +210,7 @@ export default function AddressesPage() {
       await setDefaultFlag(id, true);
 
       await loadAddresses();
-      setNotice("Default address updated.");
+      setNotice(translate("Default address updated."));
     } catch (updateError) {
       setError(
         updateError instanceof Error
@@ -329,7 +329,7 @@ export default function AddressesPage() {
                   <div className="saved-address-details">
                     <div className="saved-address-title">
                       <MapPin size={16} aria-hidden />
-                      <h2>{String(address.address_name ?? "Saved address")}</h2>
+                      <h2>{translate(String(address.address_name ?? "Saved address"))}</h2>
                       {isDefault ? (
                         <span className="default-badge">
                           <Star size={11} aria-hidden />
@@ -556,7 +556,7 @@ export default function AddressesPage() {
                   {translate("Remove this address?")}
                 </h2>
                 <p>
-                  {String(pendingRemove.address_name ?? "Saved address")} ·{" "}
+                  {translate(String(pendingRemove.address_name ?? "Saved address"))} ·{" "}
                   {String(pendingRemove.address_line_1 ?? "")}
                   {pendingRemove.is_default === true && addresses.length > 1
                     ? ` — ${translate("Your next address will become the default.")}`

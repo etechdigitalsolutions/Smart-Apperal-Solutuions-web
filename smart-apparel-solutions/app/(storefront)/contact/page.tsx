@@ -215,7 +215,7 @@ export default function ContactPage() {
             <p className="eyebrow">
               {translate("Direct contact")}
             </p>
-            <h2>Smart Apparel Solutions</h2>
+            <h2>{translate("Smart Apparel Solutions")}</h2>
             <p>{config.address}</p>
             <p><strong>{config.phone}</strong></p>
             <p>{config.email}</p>
