@@ -20,7 +20,6 @@ import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/i
 import type { Category, Product } from "@/types";
 import type { ImageRecord } from "@/types/images";
 import ManagedImage from "@/components/ui/ManagedImage";
-import PromotionalBanner from "@/components/storefront/home/PromotionalBanner";
 
 const applications = [
   {
@@ -117,7 +116,6 @@ export default function HomePage() {
 
   return (
     <>
-    <PromotionalBanner promotions={promotions} />
     <BannerSlideshow promotions={promotions} />
       <section className="home-hero">
         <div className="container home-hero-grid">
@@ -143,14 +141,6 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="hero-proof">
-              <span>01</span>
-              <p>
-                {translate("Trusted machines")}
-                <br />
-                {translate("for serious makers")}
-              </p>
-            </div>
           </div>
           <HeroSlideshow
             slides={heroSlides.length ? heroSlides : [{
