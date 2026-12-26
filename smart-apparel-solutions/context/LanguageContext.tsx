@@ -1109,6 +1109,41 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Show confirm password": "තහවුරු කිරීමේ මුරපදය පෙන්වන්න",
 "Hide confirm password": "තහවුරු කිරීමේ මුරපදය සඟවන්න",
 
+"Please enter your email address.": "කරුණාකර ඔබගේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න.",
+
+"Credit application": "ණය අයදුම්පත",
+"Request a business credit facility and track the review status of your application.": "ව්‍යාපාරික ණය පහසුකමක් සඳහා අයදුම් කර ඔබගේ අයදුම්පතේ සමාලෝචන තත්ත්වය නිරීක්ෂණය කරන්න.",
+"Application submitted": "අයදුම්පත ඉදිරිපත් කළ දිනය",
+"Contact person": "සම්බන්ධ කරගත යුතු පුද්ගලයා",
+"Contact number": "දුරකථන අංකය",
+"Business / company name": "ව්‍යාපාරයේ / සමාගමේ නම",
+"Business registration number": "ව්‍යාපාර ලියාපදිංචි අංකය",
+"Business address": "ව්‍යාපාරික ලිපිනය",
+"Reason for requesting credit": "ණය ඉල්ලීමට හේතුව",
+"Additional information": "අමතර තොරතුරු",
+"Customer request": "පාරිභෝගික ඉල්ලීම",
+"Business credit application": "ව්‍යාපාරික ණය අයදුම්පත",
+"Requested credit limit (LKR)": "ඉල්ලා සිටින ණය සීමාව (LKR)",
+"Enter a credit limit greater than zero with up to two decimals.": "ශුන්‍යයට වඩා වැඩි ණය සීමාවක් දශම ස්ථාන දෙකක් දක්වා ඇතුළත් කරන්න.",
+"Your credit application was submitted successfully.": "ඔබගේ ණය අයදුම්පත සාර්ථකව ඉදිරිපත් කරන ලදී.",
+"Unable to submit your application right now. Please try again.": "දැනට ඔබගේ අයදුම්පත ඉදිරිපත් කළ නොහැක. කරුණාකර නැවත උත්සාහ කරන්න.",
+"Some saved profile details could not be loaded. You can enter them below.": "සුරැකි පැතිකඩ තොරතුරු කිහිපයක් ලබාගත නොහැකි විය. ඔබට ඒවා පහතින් ඇතුළත් කළ හැක.",
+"You already have an application awaiting review. You can submit another after it has been reviewed.": "ඔබගේ එක් අයදුම්පතක් දැනටමත් සමාලෝචනය සඳහා පවතී. එය සමාලෝචනය කළ පසු තවත් අයදුම්පතක් ඉදිරිපත් කළ හැක.",
+"Submitting application...": "අයදුම්පත ඉදිරිපත් කරමින්...",
+"Submit credit application": "ණය අයදුම්පත ඉදිරිපත් කරන්න",
+"Application history": "අයදුම්පත් ඉතිහාසය",
+"Your credit applications": "ඔබගේ ණය අයදුම්පත්",
+"Loading your applications...": "ඔබගේ අයදුම්පත් පූරණය කරමින්...",
+"Your applications could not be loaded.": "ඔබගේ අයදුම්පත් ලබාගත නොහැකි විය.",
+"You have not submitted a credit application yet.": "ඔබ තවමත් ණය අයදුම්පතක් ඉදිරිපත් කර නැත.",
+"Under Review": "සමාලෝචනය වෙමින්",
+
+"Credit Application": "ණය අයදුම්පත",
+
+"Removed from your wishlist": "ඔබගේ කැමැත්ත ලැයිස්තුවෙන් ඉවත් කරන ලදී",
+"Item added to your wishlist": "භාණ්ඩය ඔබගේ කැමැත්ත ලැයිස්තුවට එක් කරන ලදී",
+
+
 },
   ta: {
     "The workshop partner": "பணிமனை துணை",
@@ -2186,6 +2221,41 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide password": "கடவுச்சொல்லை மறை",
 "Show confirm password": "உறுதிப்படுத்தும் கடவுச்சொல்லைக் காட்டு",
 "Hide confirm password": "உறுதிப்படுத்தும் கடவுச்சொல்லை மறை",
+
+"Please enter your email address.": "தயவுசெய்து உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+
+"Credit application": "கடன் விண்ணப்பம்",
+"Request a business credit facility and track the review status of your application.": "வணிகக் கடன் வசதிக்கு விண்ணப்பித்து, உங்கள் விண்ணப்பத்தின் பரிசீலனை நிலையை கண்காணிக்கவும்.",
+"Application submitted": "விண்ணப்பம் சமர்ப்பிக்கப்பட்டது",
+"Contact person": "தொடர்பு நபர்",
+"Contact number": "தொடர்பு எண்",
+"Business / company name": "வணிகம் / நிறுவனத்தின் பெயர்",
+"Business registration number": "வணிகப் பதிவு எண்",
+"Business address": "வணிக முகவரி",
+"Reason for requesting credit": "கடன் கோருவதற்கான காரணம்",
+"Additional information": "கூடுதல் தகவல்",
+"Customer request": "வாடிக்கையாளர் கோரிக்கை",
+"Business credit application": "வணிகக் கடன் விண்ணப்பம்",
+"Requested credit limit (LKR)": "கோரப்பட்ட கடன் வரம்பு (LKR)",
+"Enter a credit limit greater than zero with up to two decimals.": "பூஜ்ஜியத்தை விட அதிகமான கடன் வரம்பை இரண்டு தசம இடங்கள் வரை உள்ளிடவும்.",
+"Your credit application was submitted successfully.": "உங்கள் கடன் விண்ணப்பம் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது.",
+"Unable to submit your application right now. Please try again.": "தற்போது உங்கள் விண்ணப்பத்தைச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+"Some saved profile details could not be loaded. You can enter them below.": "சேமிக்கப்பட்ட சுயவிவர விவரங்களில் சிலவற்றை ஏற்ற முடியவில்லை. அவற்றை கீழே உள்ளிடலாம்.",
+"You already have an application awaiting review. You can submit another after it has been reviewed.": "உங்கள் விண்ணப்பம் ஒன்று ஏற்கனவே பரிசீலனைக்காகக் காத்திருக்கிறது. அது பரிசீலிக்கப்பட்ட பிறகு மற்றொரு விண்ணப்பத்தைச் சமர்ப்பிக்கலாம்.",
+"Submitting application...": "விண்ணப்பம் சமர்ப்பிக்கப்படுகிறது...",
+"Submit credit application": "கடன் விண்ணப்பத்தைச் சமர்ப்பிக்கவும்",
+"Application history": "விண்ணப்ப வரலாறு",
+"Your credit applications": "உங்கள் கடன் விண்ணப்பங்கள்",
+"Loading your applications...": "உங்கள் விண்ணப்பங்கள் ஏற்றப்படுகின்றன...",
+"Your applications could not be loaded.": "உங்கள் விண்ணப்பங்களை ஏற்ற முடியவில்லை.",
+"You have not submitted a credit application yet.": "நீங்கள் இன்னும் கடன் விண்ணப்பம் எதையும் சமர்ப்பிக்கவில்லை.",
+"Under Review": "பரிசீலனையில்",
+
+"Credit Application": "கடன் விண்ணப்பம்",
+
+
+"Removed from your wishlist": "உங்கள் விருப்பப் பட்டியலிலிருந்து அகற்றப்பட்டது",
+"Item added to your wishlist": "பொருள் உங்கள் விருப்பப் பட்டியலில் சேர்க்கப்பட்டது",
 
 },
 };
