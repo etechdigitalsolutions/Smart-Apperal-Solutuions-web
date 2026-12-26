@@ -11394,3 +11394,20 @@ body .auth-field-input {
   object-position: center;
   padding: 1.5rem 1.5rem 6rem; /* bottom space for the caption */
 }
+
+
+/* Build your line section subtitle layout */
+.build-line-intro {
+  display: block;
+}
+
+.build-line-intro > div {
+  max-width: 620px;
+}
+
+.build-line-intro .build-line-subtitle {
+  margin-top: 0.75rem;
+  max-width: 580px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
