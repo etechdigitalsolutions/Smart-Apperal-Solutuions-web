@@ -226,8 +226,48 @@ const filteredProducts = useMemo(() => {
           </div>
         </aside>
           <section className="catalog-results">
-            <div className="catalog-toolbar"><p><strong>{filteredProducts.length}</strong> products</p><label className="sort-control">Sort<select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div>
-            {isLoading ? <div className="empty-state"><p>Loading live products...</p></div> : loadError ? <div className="empty-state" role="alert"><h2>Catalogue unavailable</h2><p>{loadError}</p></div> : filteredProducts.length ? <div className="product-grid">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <div className="empty-state"><h2>No matching products</h2><p>Try a different model, category or stock filter.</p></div>}
+            <div className="catalog-toolbar">
+              <p>
+                <strong>{filteredProducts.length}</strong>{" "}
+                {translate("products")}
+              </p>
+
+              <label className="sort-control">
+                {translate("Sort")}
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value)}
+                >
+                  <option value="featured">{translate("Featured")}</option>
+                  <option value="newest">{translate("Newest")}</option>
+                  <option value="price-low">{translate("Price: low to high")}</option>
+                  <option value="price-high">{translate("Price: high to low")}</option>
+                </select>
+              </label>
+            </div>
+            {isLoading ? (
+                <div className="empty-state">
+                  <p>{translate("Loading live products...")}</p>
+                </div>
+              ) : loadError ? (
+                <div className="empty-state" role="alert">
+                  <h2>{translate("Catalogue unavailable")}</h2>
+                  <p>{translate(loadError)}</p>
+                </div>
+              ) : filteredProducts.length ? (
+                <div className="product-grid">
+                  {filteredProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <h2>{translate("No matching products")}</h2>
+                  <p>
+                    {translate("Try a different model, category or stock filter.")}
+                  </p>
+                </div>
+              )}
           </section>
         </div>
       </div>

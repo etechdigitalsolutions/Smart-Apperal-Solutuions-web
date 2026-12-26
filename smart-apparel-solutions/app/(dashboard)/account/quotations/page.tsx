@@ -161,7 +161,7 @@ export default function QuotationHistoryPage() {
 
                     <small>
                       {translate("Requested on")}{" "}
-                      {formatDate(quotation.created_at, language)}
+                      {translate(formatDate(quotation.created_at, language))}
                     </small>
 
                     {showPricing && (
@@ -220,7 +220,7 @@ export default function QuotationHistoryPage() {
                     <div className="quotation-detail-meta">
                       <p>
                         <strong>{translate("Requested on")}:</strong>{" "}
-                        {formatDate(quotation.created_at, language)}
+                        {translate(formatDate(quotation.created_at, language))}
                       </p>
                     </div>
 

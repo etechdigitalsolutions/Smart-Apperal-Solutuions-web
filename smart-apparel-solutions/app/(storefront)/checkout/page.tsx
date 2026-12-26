@@ -216,7 +216,7 @@ export default function CheckoutPage() {
 
           {checkoutError ? (
             <div className="form-feedback form-error" role="alert">
-              {checkoutError}
+              {translate(checkoutError)}
             </div>
           ) : null}
 
