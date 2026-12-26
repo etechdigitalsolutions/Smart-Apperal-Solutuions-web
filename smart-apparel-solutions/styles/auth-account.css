@@ -225,10 +225,12 @@
 
 /* ---------- Auth shell ---------- */
 .auth-shell {
+  min-height: 100vh;
   min-height: 100svh;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: clamp(1rem, 4vw, 2.5rem);
+  overflow-y: auto;
   background:
     radial-gradient(circle at 8% 10%, rgba(21, 94, 239, 0.1), transparent 28rem),
     linear-gradient(135deg, #f8fbff 0%, #eef4fb 100%);
@@ -239,7 +241,7 @@
   grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1fr);
   width: min(100%, 1080px);
   min-height: min(700px, calc(100svh - 5rem));
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(11, 31, 58, 0.08);
   border-radius: 28px;
   background: #fff;
