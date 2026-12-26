@@ -972,6 +972,9 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide password": "මුරපදය සඟවන්න",
 "Show confirm password": "තහවුරු කිරීමේ මුරපදය පෙන්වන්න",
 "Hide confirm password": "තහවුරු කිරීමේ මුරපදය සඟවන්න",
+
+"Unable to sign in with those credentials.": "එම පිවිසුම් තොරතුරු භාවිතයෙන් පුරනය විය නොහැක.",
+"Name, valid email, and a password of at least 8 characters are required.": "නම, වලංගු විද්‍යුත් තැපැල් ලිපිනයක් සහ අවම වශයෙන් අක්ෂර 8ක මුරපදයක් අවශ්‍ය වේ.",
 },
   ta: {
     "The workshop partner": "பணிமனை துணை",
@@ -1904,6 +1907,9 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide password": "கடவுச்சொல்லை மறை",
 "Show confirm password": "உறுதிப்படுத்தும் கடவுச்சொல்லைக் காட்டு",
 "Hide confirm password": "உறுதிப்படுத்தும் கடவுச்சொல்லை மறை",
+
+"Unable to sign in with those credentials.": "இந்த உள்நுழைவுத் தகவல்களைப் பயன்படுத்தி உள்நுழைய முடியவில்லை.",
+"Name, valid email, and a password of at least 8 characters are required.": "பெயர், சரியான மின்னஞ்சல் முகவரி மற்றும் குறைந்தது 8 எழுத்துகளைக் கொண்ட கடவுச்சொல் தேவை.",
 
 },
 };
