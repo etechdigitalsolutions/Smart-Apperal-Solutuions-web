@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUp, Mail, MapPin, Phone, Clock3, Music2 } from "lucide-react";
+import { ArrowRight, ArrowUp, Mail, MapPin, Phone, Clock3 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import config from "@/config";
@@ -157,20 +157,15 @@ export default function Footer() {
             </div>
 
             <div className="social-links" aria-label="Social media links">
-              <Link href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
+              <Link href="https://www.facebook.com/smartapparelsolutions.lk/" target="_blank" rel="noreferrer" aria-label="Facebook">
                 <Image src="/images/social/facebook.png" alt="" width={18} height={18} />
               </Link>
-              <Link href="https://www.youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube">
+              <Link href="https://www.youtube.com/@smartapparelsolutions3306" target="_blank" rel="noreferrer" aria-label="YouTube">
                 <Image src="/images/social/youtube.png" alt="" width={18} height={18} />
               </Link>
-              <Link href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
-                <Image src="/images/social/instagram.png" alt="" width={18} height={18} />
+              <Link href="https://www.tiktok.com/@smart.apparel.solutions" target="_blank" rel="noreferrer" aria-label="TikTok">
+                <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
               </Link>
-              {process.env.NEXT_PUBLIC_TIKTOK_URL ? (
-                <Link href={process.env.NEXT_PUBLIC_TIKTOK_URL} target="_blank" rel="noreferrer" aria-label="TikTok">
-                  <Music2 size={18} aria-hidden="true" />
-                </Link>
-              ) : null}
             </div>
           </div>
         </div>
