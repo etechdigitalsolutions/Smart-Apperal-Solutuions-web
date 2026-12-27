@@ -6,6 +6,7 @@ import AccountPanel from "@/components/account/AccountPanel";
 import InquiryAttachments from "@/components/inquiries/InquiryAttachments";
 import { listInquiries, type InquiryRecord } from "@/services/inquiryService";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatStatus, getStatusClass } from "@/lib/account/status";
 
 export default function InquiriesPage() {
   const { translate, language } = useLanguage();
@@ -69,13 +70,15 @@ export default function InquiriesPage() {
             ? "General Enquiry"
             : inquiry.inquiry_type,
         );
+        const status = inquiry.status || "Pending";
+        const statusClass = getStatusClass(status);
         return (
         <article className="page-card account-inquiry-card" key={inquiry.inquiry_id}>
           <div className="account-inquiry-header">
             <div className="account-inquiry-title">
               <p className="eyebrow">{inquiryLabel}</p>
 
-              <h2>{inquiry.model || inquiryLabel}</h2>
+              {inquiry.model ? <h2>{inquiry.model}</h2> : null}
 
               <small className="account-inquiry-reference">
                 {translate("Reference")}: {inquiry.reference}
@@ -86,8 +89,8 @@ export default function InquiriesPage() {
               </small>
             </div>
 
-            <span className={`account-inquiry-status status-${(inquiry.status || "Pending").toLowerCase()}`}>
-              {translate(inquiry.status || "Pending")}
+            <span className={`status-pill quotation-status ${statusClass}`}>
+              {translate(formatStatus(status))}
             </span>
           </div>
 
@@ -100,7 +103,9 @@ export default function InquiriesPage() {
             </div>
           ) : null}
 
-          <InquiryAttachments images={inquiry.inquiry_images} />
+          {inquiry.inquiry_images?.length ? (
+            <InquiryAttachments images={inquiry.inquiry_images} />
+          ) : null}
         </article>
         );
       })}

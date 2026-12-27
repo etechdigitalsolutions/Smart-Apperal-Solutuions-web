@@ -15,6 +15,7 @@ import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils/helpers";
+import { formatStatus, getStatusClass } from "@/lib/account/status";
 import {
   getCurrentOrderStatusHistory,
   type OrderStatusHistoryEntry,
@@ -168,6 +169,7 @@ export default function OrderDetailPage() {
     order?.order_number || order?.reference || id;
 
   const status = String(order?.status || "pending").toLowerCase();
+  const statusClass = getStatusClass(status);
 
   return (
     <AccountPanel
@@ -218,8 +220,8 @@ export default function OrderDetailPage() {
                 </p>
               </div>
 
-              <span className={`status-pill ${status.replace(/[_\s]+/g, "-")}`}>
-                {translate(formatLabel(status))}
+              <span className={`status-pill quotation-status ${statusClass}`}>
+                {translate(formatStatus(status))}
               </span>
             </div>
 

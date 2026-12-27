@@ -7,6 +7,7 @@ import { Package } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
+import { formatStatus, getStatusClass } from "@/lib/account/status";
 
 type CustomerOrder = Record<string, unknown>;
 
@@ -104,8 +105,9 @@ export default function OrdersPage() {
                 ? reference.slice(0, 8).toUpperCase()
                 : reference;
 
-            const status = String(order.status ?? "Processing");
-            const statusClass = status.toLowerCase().replace(/\s+/g, "-");
+            const statusValue = String(order.status ?? "Processing");
+            const status = formatStatus(statusValue);
+            const statusClass = getStatusClass(statusValue);
             const createdAt = String(order.created_at ?? "");
 
             return (
@@ -120,7 +122,7 @@ export default function OrdersPage() {
                       {translate("Order")} #{displayReference}
                     </h2>
 
-                    <span className={`status-pill ${statusClass}`}>
+                    <span className={`status-pill quotation-status ${statusClass}`}>
                       {translate(status)}
                     </span>
                   </div>

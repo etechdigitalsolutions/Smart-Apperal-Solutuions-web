@@ -6,6 +6,7 @@ import { Package, ChevronDown, ChevronUp } from "lucide-react";
 import AccountPanel from "@/components/account/AccountPanel";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatCurrency } from "@/lib/utils/helpers";
+import { formatStatus, getStatusClass } from "@/lib/account/status";
 import {
   listQuotations,
   type QuotationRecord,
@@ -26,34 +27,6 @@ function formatDate(value?: string, language: string = "en"): string {
   return Number.isNaN(date.getTime())
     ? "Date unavailable"
     : date.toLocaleString(locale);
-}
-
-function formatStatus(status?: string): string {
-  if (!status) return "Pending";
-
-  return status
-    .replace(/[_-]/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function getStatusClass(status?: string): string {
-  const normalized = (status ?? "pending")
-    .toLowerCase()
-    .replace(/[_\s-]/g, "");
-
-  if (normalized === "quoted") return "quoted";
-
-  if (
-    ["approved", "accepted", "converted"].includes(normalized)
-  ) {
-    return "approved";
-  }
-
-  if (["rejected", "declined", "cancelled"].includes(normalized)) {
-    return "rejected";
-  }
-
-  return "pending";
 }
 
 export default function QuotationHistoryPage() {
