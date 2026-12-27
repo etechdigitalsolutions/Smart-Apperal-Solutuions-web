@@ -476,6 +476,26 @@
   border-bottom: 0;
 }
 
+.customer-admin-search {
+  max-width: 32rem;
+  margin-bottom: 1rem;
+}
+
+.customer-account-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  color: #16794a;
+  background: #e8f7ee;
+  font-weight: 700;
+}
+
+.customer-account-status.is-soft-deleted {
+  color: #9a5b16;
+  background: #fff4dc;
+}
+
 .admin-content input,
 .admin-content select,
 .admin-content textarea {

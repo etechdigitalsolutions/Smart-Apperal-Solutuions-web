@@ -199,19 +199,27 @@ All routes below live on the storefront server (same-origin BFF). Never expose `
    }
    ```
 
+### 3.3.1. Admin-Initiated Recovery
+
+**Endpoints:** `GET` and `POST /api/admin/customers`
+**Auth:** Supabase staff session (`app_metadata.account_kind = 'staff'`)
+
+- `GET` lists active and soft-deleted customer accounts for the admin Customers screen.
+- `POST` accepts a `website_customer_id` and sends a recovery email to that customer's verified address.
+- Sending the email does **not** change `account_status`. A soft-deleted account stays disabled until the customer opens the recovery link, sets a new password, and the authenticated reactivation RPC succeeds.
+- Active customers can also receive a password-reset email from this screen.
+
 ---
 
 ### 3.4. Complete Account Reactivation (After Email Verification)
 
 **Endpoint:** `POST /api/account/reactivate`  
-**Auth:** Verified Supabase recovery session (obtained after clicking the email link on `/account/restore` and exchanging the PKCE `?code=...` via `exchangeCodeForSession`)
+**Auth:** Verified Supabase recovery session (obtained after clicking the email link on `/reset-password` and exchanging the PKCE `?code=...` via `/auth/callback`)
 
 #### Request Body
 ```json
 {
-  "newPassword": "NewStrongPassword123!",
-  "fullName": "Jane Doe (optional)",
-  "phone": "0771234567 (optional)"
+  "newPassword": "NewStrongPassword123!"
 }
 ```
 
@@ -232,8 +240,8 @@ All routes below live on the storefront server (same-origin BFF). Never expose `
    const { data, error: reactivateErr } = await userSupabase.rpc(
      "reactivate_soft_deleted_customer",
      {
-       p_full_name: fullName?.trim() || null,
-       p_phone: phone?.trim() || null,
+       p_full_name: customer.full_name,
+       p_phone: customer.phone,
      }
    );
    if (reactivateErr) {
@@ -245,6 +253,7 @@ All routes below live on the storefront server (same-origin BFF). Never expose `
    ```
 5. **Critical:** Refresh the session (`await userSupabase.auth.refreshSession()`) and set the updated session cookies on the response.
    - Refreshing triggers `public.custom_access_token_hook`, which now sees `account_status = 'active'` and `deleted_at IS NULL`, issuing a fresh JWT stamped with `account_kind: 'customer'` and `website_customer_id`.
+6. If the customer row is already `active` with `deleted_at IS NULL`, update the password and refresh the session without calling the reactivation RPC. This supports accounts already restored by an administrator.
 
 #### Success Response (`200 OK`)
 ```json
@@ -265,9 +274,9 @@ All routes below live on the storefront server (same-origin BFF). Never expose `
 | Screen | Change |
 | --- | --- |
 | `/account/settings` (Danger zone) | Replace the `"Account deletion is unavailable"` stub with a confirmation modal asking for `currentPassword` (and optional reason) calling `POST /api/account/delete`. On `200`, clear local client state and redirect to `/login?deleted=1`. |
+| `/admin/users` | List active and soft-deleted customers. Staff can send a recovery email; this does not activate a deleted account before the customer verifies and sets a new password. |
 | `/register` | Route submission through `POST /api/auth/register`. Show inline error on `409 EMAIL_EXISTS`. Show restoration inbox instructions on `200 REACTIVATION_REQUIRED`. |
-| `/login` | Add a `"Previously deleted your account? Restore it"` link pointing to `/account/restore` (or trigger `POST /api/account/reactivate/request`). |
-| `/account/restore` (New page) | 1) Exchanges `?code=...` from the email link for a Supabase session. 2) Displays a form for **New Password** (+ optional Name/Phone). 3) Submits to `POST /api/account/reactivate` and redirects to `/account`. |
+| `/reset-password` | Exchanges the recovery code through `/auth/callback`, collects a new password, and submits to `POST /api/account/reactivate`. |
 
 ---
 
@@ -297,7 +306,7 @@ All routes below live on the storefront server (same-origin BFF). Never expose `
    - Try to register with an active customer email → must return `409` (`"This email is already registered. Please sign in instead."`).
 4. **Re-Registration / Account Retrieval (Soft-Deleted Email):**
    - Try to register with the soft-deleted customer's email → verify no duplicate row is created, response is `REACTIVATION_REQUIRED`, and verification email arrives in inbox.
-   - Click the email link → lands on `/account/restore` → set new password → submit.
+   - Click the email link → lands on `/reset-password` → set new password → submit.
    - Verify `website_customers.account_status = 'active'`, `deleted_at IS NULL`, `reactivated_at IS NOT NULL`.
    - Verify customer is logged in and can see all previous orders, saved addresses, wishlist items, quotations, and inquiries.
 5. **Suspended Account Protection:**

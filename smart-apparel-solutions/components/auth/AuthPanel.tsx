@@ -205,7 +205,7 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
         } else if (mode === "forgot") {
           await authService.resetPasswordForEmail(email.trim());
         } else if (mode === "reset") {
-          await authService.updatePassword(password);
+          await authService.completePasswordRecovery(password);
         }
         setSubmitted(true);
         showToast(

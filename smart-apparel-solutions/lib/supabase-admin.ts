@@ -7,6 +7,22 @@ function getServiceRoleKey(): string {
   return process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
 }
 
+function hasServiceRoleKey(): boolean {
+  const key = getServiceRoleKey();
+  if (key.startsWith("sb_secret_")) return true;
+
+  const encodedPayload = key.split(".")[1];
+  if (!encodedPayload) return false;
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encodedPayload, "base64url").toString("utf8"),
+    ) as { role?: unknown };
+    return payload.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
 const authOptions = {
   auth: {
     autoRefreshToken: false,
@@ -16,13 +32,13 @@ const authOptions = {
 };
 
 export function isSupabaseAdminConfigured(): boolean {
-  return Boolean(getSupabaseUrl() && getServiceRoleKey());
+  return Boolean(getSupabaseUrl() && hasServiceRoleKey());
 }
 
 export function createSupabaseAdminClient() {
   const url = getSupabaseUrl();
   const key = getServiceRoleKey();
-  if (!url || !key) {
+  if (!url || !hasServiceRoleKey()) {
     throw new Error("Supabase service-role configuration is required.");
   }
   return createClient(url, key, authOptions);

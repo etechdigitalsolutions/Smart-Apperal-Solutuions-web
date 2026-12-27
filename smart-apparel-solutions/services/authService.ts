@@ -61,6 +61,12 @@ export const authService = {
       body: JSON.stringify({ action: "update-password", password }),
     }),
 
+  completePasswordRecovery: (newPassword: string) =>
+    apiFetchSameOrigin<ApiResponse<unknown>>("/api/account/reactivate", {
+      method: "POST",
+      body: JSON.stringify({ newPassword }),
+    }),
+
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
     apiFetch<ApiResponse<unknown>>("/auth", {
       method: "POST",
