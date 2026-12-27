@@ -4,6 +4,7 @@ import {
   isSupabaseConfigured,
   supabaseFetch,
 } from "@/lib/supabase-server";
+import { isAllowedRequestOrigin } from "@/lib/request-origin";
 
 const CUSTOMER_TABLES = new Set([
   "carts",
@@ -15,51 +16,6 @@ const CUSTOMER_TABLES = new Set([
 ]);
 const MAX_BODY_SIZE = 16 * 1024;
 type CustomerMethod = "GET" | "POST" | "PATCH" | "DELETE";
-
-function getAllowedOrigins(request: NextRequest): Set<string> {
-  const origins = new Set([request.nextUrl.origin]);
-  const forwardedHost = request.headers
-    .get("x-forwarded-host")
-    ?.split(",")[0]
-    .trim();
-  const forwardedProtocol = request.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    .trim();
-
-  if (forwardedHost && forwardedProtocol) {
-    try {
-      origins.add(new URL(`${forwardedProtocol}://${forwardedHost}`).origin);
-    } catch {
-      // Ignore malformed proxy headers; the direct request origin remains available.
-    }
-  }
-
-  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (configuredAppUrl) {
-    try {
-      const configuredOrigin = new URL(configuredAppUrl).origin;
-      if (
-        process.env.NODE_ENV !== "production" ||
-        !new URL(configuredOrigin).hostname.match(/^(localhost|127\.0\.0\.1)$/)
-      ) {
-        origins.add(configuredOrigin);
-      }
-    } catch {
-      // Ignore malformed optional configuration.
-    }
-  }
-
-  return origins;
-}
-
-function isAllowedOrigin(request: NextRequest, origin: string): boolean {
-  try {
-    return getAllowedOrigins(request).has(new URL(origin).origin);
-  } catch {
-    return false;
-  }
-}
 
 function validateProfileUpdate(
   record: Record<string, unknown>,
@@ -160,7 +116,15 @@ async function handleCustomerRequest(
   }
 
   const origin = request.headers.get("origin");
-  if (method !== "GET" && origin && !isAllowedOrigin(request, origin)) {
+  if (
+    method !== "GET" &&
+    origin &&
+    !isAllowedRequestOrigin(
+      request,
+      origin,
+      process.env.NEXT_PUBLIC_APP_URL,
+    )
+  ) {
     return NextResponse.json(
       { success: false, message: "Cross-origin customer requests are not allowed." },
       { status: 403 },

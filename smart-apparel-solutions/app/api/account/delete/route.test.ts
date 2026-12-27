@@ -172,6 +172,32 @@ describe("soft-delete account API", () => {
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 
+  it("accepts the public forwarded origin when the configured site URL is stale", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://old-store.example");
+    const request = new NextRequest(
+      "http://internal.railway:8080/api/account/delete",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://smart-apperal.up.railway.app",
+          "x-forwarded-host": "smart-apperal.up.railway.app",
+          "x-forwarded-proto": "https",
+        },
+        body: JSON.stringify({
+          currentPassword: "Correct current password",
+        }),
+      },
+    );
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith("soft_delete_customer_account", {
+      p_reason: null,
+    });
+  });
+
   it("does not delete the account when the temporary verification session cannot be cleared", async () => {
     mocks.anonSignOut.mockResolvedValue({
       error: { code: "SESSION_CLEANUP_FAILED" },

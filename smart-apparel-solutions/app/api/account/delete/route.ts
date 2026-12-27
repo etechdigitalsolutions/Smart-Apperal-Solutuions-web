@@ -5,6 +5,7 @@ import {
   authError,
   readJsonBody,
 } from "@/lib/auth-http";
+import { isAllowedRequestOrigin } from "@/lib/request-origin";
 import { createSupabaseAnonClient } from "@/lib/supabase-admin";
 import {
   createSupabaseServerClient,
@@ -16,20 +17,6 @@ import {
 const MAX_BODY_SIZE = 16 * 1024;
 const SUCCESS_MESSAGE =
   "Your account has been deleted. Your order history is preserved, and you can restore your account anytime by verifying your email.";
-
-function hasSameOrigin(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-
-  try {
-    const expectedOrigin = process.env.NEXT_PUBLIC_SITE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin
-      : request.nextUrl.origin;
-    return new URL(origin).origin === expectedOrigin;
-  } catch {
-    return false;
-  }
-}
 
 function isRejectedRpcResult(value: unknown): boolean {
   if (value === false) return true;
@@ -46,7 +33,13 @@ async function clearSupabaseCookies(): Promise<void> {
 }
 
 export async function POST(request: NextRequest) {
-  if (!hasSameOrigin(request)) {
+  if (
+    !isAllowedRequestOrigin(
+      request,
+      request.headers.get("origin"),
+      process.env.NEXT_PUBLIC_SITE_URL,
+    )
+  ) {
     return authError("Invalid request origin.", 403);
   }
 
