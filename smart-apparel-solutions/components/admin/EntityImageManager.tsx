@@ -28,6 +28,7 @@ const HOMEPAGE_SECTIONS = [
   { id: "2", label: "02 - Cutting & Preparation" },
   { id: "3", label: "03 - Finishing & Pressing" },
   { id: "4", label: "04 - Embroidery & Detail" },
+  { id: "facebook-flyer", label: "Facebook promotional flyer" },
 ];
 
 const DEFAULT_ENTITY_TYPE: Record<ImageCategory, string> = {

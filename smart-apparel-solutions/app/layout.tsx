@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import localFont from "next/font/local";
 import { CartProvider } from "@/hooks/useCart";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
@@ -14,21 +14,23 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { ToastProvider } from "@/context/ToastContext";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
 });
 
-const notoSansSinhala = Noto_Sans_Sinhala({
-  subsets: ["sinhala"],
+const notoSansSinhala = localFont({
+  src: "./fonts/noto-sans-sinhala.woff2",
+  weight: "100 900",
   variable: "--font-sinhala",
   display: "swap",
 });
 
-// new
-const notoSansTamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
+const notoSansTamil = localFont({
+  src: "./fonts/noto-sans-tamil.woff2",
+  weight: "100 900",
   variable: "--font-tamil",
   display: "swap",
   adjustFontFallback: false,

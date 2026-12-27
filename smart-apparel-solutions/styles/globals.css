@@ -11394,3 +11394,218 @@ body .auth-field-input {
   object-position: center;
   padding: 1.5rem 1.5rem 6rem; /* bottom space for the caption */
 }
+
+.featured-deals-banner {
+  max-width: 1500px;
+  margin: 1rem auto 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  border-radius: 18px;
+  background: #dbeafe;
+  color: #0b1f3a;
+}
+
+.featured-deals-copy p {
+  margin: 0 0 .35rem;
+  color: #274d70;
+  font-size: .82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.featured-deals-copy h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.featured-deals-copy span {
+  display: block;
+  margin-top: .35rem;
+  color: #274d70;
+}
+
+.featured-deals-countdown {
+  display: flex;
+  gap: .55rem;
+  flex-shrink: 0;
+}
+
+.featured-deals-countdown span {
+  min-width: 58px;
+  padding: .65rem .5rem;
+  border-radius: 12px;
+  background: rgba(255,255,255,.82);
+  text-align: center;
+}
+
+.featured-deals-countdown strong,
+.featured-deals-countdown small {
+  display: block;
+}
+
+.featured-deals-countdown strong {
+  font-size: 1.25rem;
+}
+
+.featured-deals-countdown small {
+  margin-top: .15rem;
+  font-size: .65rem;
+  text-transform: uppercase;
+}
+
+.featured-deals-status {
+  padding: .8rem 1rem;
+  border-radius: 12px;
+  background: rgba(255,255,255,.82);
+}
+
+.featured-products-section {
+  padding-block: 2.5rem 3.5rem;
+}
+
+.featured-products-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.featured-products-heading h2 {
+  margin: 0;
+}
+
+.featured-products-controls {
+  display: flex;
+  gap: .5rem;
+}
+
+.featured-products-controls button,
+.facebook-flyer-control {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-heading);
+  cursor: pointer;
+}
+
+.featured-products-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  touch-action: pan-y;
+}
+
+.featured-product-slide {
+  min-width: 0;
+}
+
+.facebook-flyers-slider {
+  position: relative;
+  min-height: 650px;
+  overflow: hidden;
+  border-radius: 0 0 0 28px;
+  background: var(--color-surface-2);
+  touch-action: pan-y;
+}
+
+.facebook-flyers-slider .facebook-flyer-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.facebook-flyer-control {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  box-shadow: var(--shadow-md);
+}
+
+.facebook-flyer-control.is-prev { left: 1rem; }
+.facebook-flyer-control.is-next { right: 1rem; }
+
+.facebook-flyer-dots {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: .4rem;
+  transform: translateX(-50%);
+}
+
+.facebook-flyer-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(11,31,58,.35);
+}
+
+.facebook-flyer-dots button.is-active {
+  background: var(--color-accent);
+}
+
+@media (max-width: 1024px) {
+  .featured-products-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .featured-deals-banner {
+    margin-inline: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .featured-deals-countdown {
+    width: 100%;
+  }
+
+  .featured-deals-countdown span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .featured-products-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-hero.has-facebook-flyers .home-hero-grid {
+    display: block;
+  }
+
+  .home-hero.has-facebook-flyers .home-hero-copy {
+    display: none;
+  }
+
+  .facebook-flyers-slider {
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .facebook-flyers-slider .facebook-flyer-image {
+    height: auto;
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .featured-products-track {
+    grid-template-columns: 1fr;
+  }
+}

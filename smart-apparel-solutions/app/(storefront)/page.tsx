@@ -20,7 +20,18 @@ import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/i
 import type { Category, Product } from "@/types";
 import type { ImageRecord } from "@/types/images";
 import ManagedImage from "@/components/ui/ManagedImage";
-import PromotionalBanner from "@/components/storefront/home/PromotionalBanner";
+import FeaturedDealsBanner from "@/components/storefront/home/FeaturedDealsBanner";
+import FeaturedProductsCarousel from "@/components/storefront/home/FeaturedProductsCarousel";
+import FacebookFlyersSlider from "@/components/storefront/home/FacebookFlyersSlider";
+
+type FeaturedCampaign = {
+  campaign_id: string;
+  title: string;
+  subtitle: string;
+  promo_start_at: string | null;
+  promo_end_at: string | null;
+  is_published: boolean;
+};
 
 const applications = [
   {
@@ -58,6 +69,8 @@ export default function HomePage() {
   const [promotions, setPromotions] = useState<ManagedPromotion[]>([]);
   const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
   const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
+  const [featuredCampaign, setFeaturedCampaign] = useState<FeaturedCampaign | null>(null);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [catalogError, setCatalogError] = useState("");
   const { translate } = useLanguage();
 
@@ -71,6 +84,25 @@ export default function HomePage() {
       })
       .catch((error: unknown) => {
         if (active) setCatalogError(error instanceof Error ? error.message : "The live catalogue is unavailable.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/featured-products", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to load featured products.");
+        return result.data as { campaign: FeaturedCampaign | null; products: Product[] };
+      })
+      .then((featured) => {
+        if (!active) return;
+        setFeaturedCampaign(featured.campaign);
+        setFeaturedProducts(featured.products.slice(0, 12));
+      })
+      .catch((error: unknown) => {
+        if (active) console.error(error instanceof Error ? error.message : "Unable to load featured products.");
       });
     return () => { active = false; };
   }, []);
@@ -114,12 +146,16 @@ export default function HomePage() {
     title: product.name,
   }));
   const collections = liveCategories.slice(0, 5);
+  const facebookFlyers = homepageImages
+    .filter((image) => image.entity_type === "homepage" && image.entity_id === "facebook-flyer")
+    .sort((a, b) => a.display_order - b.display_order);
 
   return (
     <>
-    <PromotionalBanner promotions={promotions} />
     <BannerSlideshow promotions={promotions} />
-      <section className="home-hero">
+    <FeaturedDealsBanner campaign={featuredCampaign} />
+    <FeaturedProductsCarousel products={featuredProducts} />
+      <section className={`home-hero${facebookFlyers.length ? " has-facebook-flyers" : ""}`}>
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
             <p className="eyebrow">{translate("The workshop partner")}</p>
@@ -152,14 +188,18 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <HeroSlideshow
-            slides={heroSlides.length ? heroSlides : [{
-              image: "/images/logo/smart-apperal-logo.png",
-              alt: "Smart Apparel Solutions",
-              eyebrow: "Equipment catalogue",
-              title: "the right tools for your workshop.",
-            }]}
-          />
+          {facebookFlyers.length ? (
+            <FacebookFlyersSlider flyers={facebookFlyers} />
+          ) : (
+            <HeroSlideshow
+              slides={heroSlides.length ? heroSlides : [{
+                image: "/images/logo/smart-apperal-logo.png",
+                alt: "Smart Apparel Solutions",
+                eyebrow: "Equipment catalogue",
+                title: "the right tools for your workshop.",
+              }]}
+            />
+          )}
         </div>
       </section>
 
@@ -169,20 +209,6 @@ export default function HomePage() {
         <span>{translate("Island-wide delivery")}</span>
         <span>{translate("Technician support")}</span>
         <span>{translate("Koko 3× installments")}</span>
-      </div>
-    </section>
-
-      <section className="container">
-      <div
-        className="special-discount-banner"
-        role="region"
-        aria-label={translate("Special discounts")}
-      >
-        <div>
-          <p>{translate("Lowest Price Guaranteed")}</p>
-          <strong>{translate("Special discounts available")}</strong>
-        </div>
-        <span>{translate("Lowest price – Guaranteed!")}</span>
       </div>
     </section>
 
