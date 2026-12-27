@@ -14,7 +14,7 @@ export default function CartPage() {
   const { translate } = useLanguage();
   const handleClearCart = () => {
     clearCart();
-    showToast(translate("Cart cleared successfully"), "error");
+    showToast(translate("Cart updated successfully"), "success");
   };
 
   if (items.length === 0) {

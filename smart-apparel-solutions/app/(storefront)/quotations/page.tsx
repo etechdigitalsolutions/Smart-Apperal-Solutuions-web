@@ -7,6 +7,8 @@ import { formatCurrency } from "@/lib/utils/helpers";
 import { fetchProducts } from "@/lib/api/catalog";
 import { createQuotation } from "@/services/quotationService";
 import type { Product } from "@/types";
+import { useToast } from "@/context/ToastContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 type SubmissionState =
   | { status: "idle" | "submitting" | "missing-items" | "error" }
@@ -14,6 +16,8 @@ type SubmissionState =
 
 export default function QuotationPage() {
   const { user, isHydrated } = useAuth();
+  const { showToast } = useToast();
+  const { translate } = useLanguage();
   const [selected, setSelected] = useState<
     Record<string, number | "">
   >({});
@@ -80,8 +84,18 @@ export default function QuotationPage() {
         status: "success",
         reference: quotation.reference,
       });
+      showToast(
+        {
+          type: "success",
+          message: translate("Quotation request submitted successfully"),
+        },
+      );
     } catch {
       setSubmissionState({ status: "error" });
+      showToast(
+        translate("Unable to submit your quotation request. Please try again."),
+        "error",
+      );
     } finally {
       submissionInFlight.current = false;
     }

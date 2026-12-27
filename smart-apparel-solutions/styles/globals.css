@@ -10227,7 +10227,7 @@ body .auth-field-input {
   position: fixed;
   top: 24px;
   right: 24px;
-  z-index: 99999;
+  z-index: 1000000;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -10263,19 +10263,36 @@ body .auth-field-input {
 
 .toast-container .ui-toast-success {
   background: #ecfdf5;
-  color: #047857;
+  color: #065f46;
   border: 1px solid #a7f3d0;
 }
 
 .toast-container .ui-toast-error {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border: 1px solid #fecaca;
+}
+
+.toast-container .ui-toast-warning {
+  background: #fffbeb;
+  color: #78350f;
+  border: 1px solid #fcd34d;
+}
+
+.toast-container .ui-toast-info {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
 }
 
 .toast-container .ui-toast svg {
   flex-shrink: 0;
 }
+
+.toast-container .ui-toast-exiting {
+  animation: toast-slide-out 180ms ease both;
+}
+
 .toast-dismiss {
   flex-shrink: 0;
   margin-left: auto;
@@ -10304,12 +10321,22 @@ body .auth-field-input {
   }
 }
 
+@keyframes toast-slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
 @media (max-width: 600px) {
   .toast-container {
     top: 16px;
-    right: 16px;
-    left: 16px;
-    max-width: none;
+    right: 12px;
+    left: 12px;
+    align-items: center;
+    width: auto;
+    max-width: 440px;
+    margin: 0 auto;
   }
 
   .toast-container .ui-toast {
@@ -10321,6 +10348,10 @@ body .auth-field-input {
 
 @media (prefers-reduced-motion: reduce) {
   .toast-container .ui-toast {
+    animation: none;
+  }
+
+  .toast-container .ui-toast-exiting {
     animation: none;
   }
 }

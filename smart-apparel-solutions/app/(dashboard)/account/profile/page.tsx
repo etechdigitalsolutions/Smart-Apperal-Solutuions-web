@@ -135,11 +135,6 @@ export default function ProfilePage() {
       setAvatarPreview(null);
       setAvatarError("Choose a valid image file.");
 
-      showToast(
-        translate("Choose a valid image file."),
-        "error",
-      );
-
       return;
     }
 

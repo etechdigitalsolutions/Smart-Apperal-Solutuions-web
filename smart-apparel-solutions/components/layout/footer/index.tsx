@@ -8,10 +8,12 @@ import { useRef, useState, type FormEvent } from "react";
 
 import config from "@/config";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 import { subscribeToNewsletter } from "@/services/newsletterService";
 
 export default function Footer() {
   const { translate } = useLanguage();
+  const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState("");
@@ -41,12 +43,21 @@ export default function Footer() {
           ? "This email address is already subscribed."
           : "You have successfully subscribed.",
       );
+      showToast(
+        translate(
+          alreadySubscribed
+            ? "This email address is already subscribed."
+            : "You have successfully subscribed.",
+        ),
+        alreadySubscribed ? "info" : "success",
+      );
     } catch (error) {
-      setNewsletterError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Unable to subscribe right now. Please try again.",
-      );
+          : "Unable to subscribe right now. Please try again.";
+      setNewsletterError(message);
+      showToast(translate(message), "error");
     } finally {
       submissionInProgress.current = false;
       setIsSubmitting(false);

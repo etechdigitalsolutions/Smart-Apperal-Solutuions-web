@@ -23,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { authService } from "@/services/authService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 type Mode = "login" | "register" | "forgot" | "reset";
 
@@ -119,6 +120,7 @@ function Field({ id, label, icon, trailing, error, children }: FieldProps) {
 export default function AuthPanel({ mode }: AuthPanelProps) {
   const router = useRouter();
   const { language, setLanguage, translate } = useLanguage();
+  const { showToast } = useToast();
   const { login, isLoading } = useAuth();
   const { add } = useWishlist();
 
@@ -206,14 +208,23 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
           await authService.updatePassword(password);
         }
         setSubmitted(true);
-      } catch (submitError) {
-        setError(
+        showToast(
           translate(
-            submitError instanceof Error
-              ? submitError.message
-              : "Something went wrong. Please try again.",
+            mode === "register"
+              ? "Account created successfully"
+              : mode === "forgot"
+                ? "Password reset instructions sent"
+                : "Password updated successfully",
           ),
+          mode === "forgot" ? "info" : "success",
         );
+      } catch (submitError) {
+        const message =
+          submitError instanceof Error
+            ? submitError.message
+            : "Something went wrong. Please try again.";
+        setError(translate(message));
+        showToast(translate(message), "error");
       } finally {
         setPending(false);
       }
@@ -222,24 +233,36 @@ export default function AuthPanel({ mode }: AuthPanelProps) {
 
     try {
       await login({ email: email.trim(), password });
+      let pendingWishlistUpdated = false;
       try {
         const pendingProduct = sessionStorage.getItem("pending-wishlist-product");
         if (pendingProduct) {
-          add(pendingProduct);
+          pendingWishlistUpdated = true;
+          const added = await add(pendingProduct);
           sessionStorage.removeItem("pending-wishlist-product");
+          showToast(
+            translate(
+              added
+                ? "Item added to wishlist"
+                : "Unable to update wishlist. Please try again.",
+            ),
+            added ? "success" : "error",
+          );
         }
       } catch {
         /* storage unavailable – ignore */
+      }
+      if (!pendingWishlistUpdated) {
+        showToast(translate("Signed in successfully"), "success");
       }
       setSubmitted(true);
       const returnTo = getSafeReturnTo();
       redirectTimer.current = setTimeout(() => router.replace(returnTo), 700);
     } catch (loginError) {
-      setError(
-        translate(
-          loginError instanceof Error ? loginError.message : "Unable to sign in.",
-        ),
-      );
+      const message =
+        loginError instanceof Error ? loginError.message : "Unable to sign in.";
+      setError(translate(message));
+      showToast(translate(message), "error");
     }
   }
 

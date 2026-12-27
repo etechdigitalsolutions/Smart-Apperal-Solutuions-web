@@ -3,20 +3,22 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 interface ToastProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
-  variant?: "default" | "success" | "error";
+  variant?: "success" | "error" | "warning" | "info";
+  isExiting?: boolean;
 }
 
 export function Toast({
   children,
-  variant = "default",
+  variant = "info",
+  isExiting = false,
   className = "",
   role = "status",
   ...props
 }: ToastProps) {
   const classes = [
     "ui-toast",
-    variant === "success" ? "ui-toast-success" : "",
-    variant === "error" ? "ui-toast-error" : "",
+    `ui-toast-${variant}`,
+    isExiting ? "ui-toast-exiting" : "",
     className,
   ]
     .filter(Boolean)

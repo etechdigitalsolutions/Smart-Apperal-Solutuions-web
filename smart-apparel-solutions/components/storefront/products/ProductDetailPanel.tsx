@@ -64,19 +64,26 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                 className={`detail-wishlist ${isWishlisted ? "is-wishlisted" : ""}`}
                 title={translate(isWishlisted ? "Remove from wishlist" : "Add to wishlist")}
                 aria-label={translate(isWishlisted ? "Remove from wishlist" : "Add to wishlist")}
-                onClick={() => {
+                onClick={async () => {
                   if (!user) {
                     sessionStorage.setItem("pending-wishlist-product", product.id);
                     router.push("/login?returnTo=%2Faccount");
                     return;
                   }
 
-                  toggle(product.id);
+                  const updated = await toggle(product.id);
+                  if (!updated) {
+                    showToast(
+                      translate("Unable to update wishlist. Please try again."),
+                      "error",
+                    );
+                    return;
+                  }
 
                   showToast(
                     translate(
                       isWishlisted
-                        ? "Removed from your wishlist"
+                        ? "Item removed from wishlist"
                         : "Item added to your wishlist"
                     ),
                     "success"

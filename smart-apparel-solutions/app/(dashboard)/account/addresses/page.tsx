@@ -211,12 +211,14 @@ export default function AddressesPage() {
 
       await loadAddresses();
       setNotice("Default address updated.");
+      showToast(translate("Address updated successfully"), "success");
     } catch (updateError) {
-      setError(
+      const message =
         updateError instanceof Error
           ? updateError.message
-          : "Unable to update the default address.",
-      );
+          : "Unable to update the default address.";
+      setError(message);
+      showToast(translate(message), "error");
       try {
         await loadAddresses();
       } catch {
@@ -245,9 +247,9 @@ export default function AddressesPage() {
         throw new Error(result.message || "Unable to remove this address.");
       }
       showToast(
-          translate("Address removed successfully"),
-          "success",
-        );
+        translate("Address deleted successfully"),
+        "success",
+      );
       setAddresses((current) =>
         current.filter((entry) => entry.address_id !== id),
       );
@@ -258,7 +260,7 @@ export default function AddressesPage() {
             : "Unable to remove this address.";
 
         setError(message);
-        showToast(translate(message), "error");
+      showToast(translate(message), "error");
       }
   }
 

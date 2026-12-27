@@ -119,7 +119,6 @@ export default function ServicesRepairPage() {
       const message = "You can attach up to 5 images.";
 
       setImageError(translate(message));
-      showToast(translate(message), "error");
       return;
     }
 
@@ -127,7 +126,6 @@ export default function ServicesRepairPage() {
       const message = "Use JPEG, PNG, or WebP images.";
 
       setImageError(translate(message));
-      showToast(translate(message), "error");
       return;
     }
 
@@ -135,7 +133,6 @@ export default function ServicesRepairPage() {
       const message = "Each image must be between 1 byte and 5 MB.";
 
       setImageError(translate(message));
-      showToast(translate(message), "error");
       return;
     }
 
@@ -219,7 +216,6 @@ export default function ServicesRepairPage() {
         "Sign in with a customer account before submitting an inquiry.";
 
       setSubmitError(translate(message));
-      showToast(translate(message), "error");
       return;
     }
 
@@ -230,7 +226,6 @@ export default function ServicesRepairPage() {
       const message = "Please check the highlighted fields.";
 
       setSubmitError(translate(message));
-      showToast(translate(message), "error");
       return;
     }
 
@@ -269,7 +264,7 @@ export default function ServicesRepairPage() {
         )
       );
       showToast(
-        translate("Your service inquiry has been submitted successfully."),
+        translate("Repair request submitted successfully"),
         "success",
       );
     } catch (error) {

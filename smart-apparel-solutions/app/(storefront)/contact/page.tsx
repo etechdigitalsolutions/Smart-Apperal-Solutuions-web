@@ -36,7 +36,6 @@ export default function ContactPage() {
         "Sign in with a customer account before sending an enquiry.";
 
       setSubmissionError(message);
-      showToast(translate(message), "error");
       return;
     }
 
@@ -63,7 +62,7 @@ export default function ContactPage() {
       );
 
       showToast(
-        translate("Your enquiry has been sent successfully."),
+        translate("Inquiry submitted successfully"),
         "success",
       );
       } catch (error) {

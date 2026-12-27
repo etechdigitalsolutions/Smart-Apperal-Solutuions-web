@@ -16,12 +16,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { orderService } from "@/services/orderService";
 import { customerService } from "@/services/customerService";
 import { useLanguage } from "@/context/LanguageContext";
+import { useToast } from "@/context/ToastContext";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items } = useCart();
   const { user, isHydrated } = useAuth();
   const { translate } = useLanguage();
+  const { showToast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
@@ -118,13 +120,15 @@ export default function CheckoutPage() {
       sessionStorage.setItem("checkoutDetails", JSON.stringify(data));
       sessionStorage.setItem("orderReference", apiResult.reference);
 
+      showToast(translate("Order placed successfully"), "success");
       router.push("/checkout/confirmation");
     } catch (error) {
-      setCheckoutError(
+      const message =
         error instanceof Error
           ? error.message
-          : translate("Unable to submit your checkout.")
-      );
+          : translate("Unable to submit your checkout.");
+      setCheckoutError(message);
+      showToast(translate(message), "error");
       setIsSubmitting(false);
     }
   }

@@ -104,10 +104,10 @@ export default function ProductCard({ product }: { product: Product }) {
           showToast(
             translate(
               wasWishlisted
-                ? "Removed from your wishlist"
+                ? "Item removed from wishlist"
                 : "Item added to your wishlist",
             ),
-            wasWishlisted ? "error" : "success",
+            "success",
           );
         }}>
           <AnimatePresence mode="wait" initial={false}>

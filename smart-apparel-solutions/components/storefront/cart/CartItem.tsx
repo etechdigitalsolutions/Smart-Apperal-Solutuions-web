@@ -26,17 +26,19 @@ export default function CartItem({ item }: CartItemProps) {
   const handleDecrease = () => {
     if (atMin) return;
     updateQuantity(item.productId, item.quantity - 1, item.size, item.color);
+    showToast(translate("Cart updated successfully"), "success");
   };
 
   const handleIncrease = () => {
     if (atMax) return;
     updateQuantity(item.productId, item.quantity + 1, item.size, item.color);
+    showToast(translate("Cart updated successfully"), "success");
   };
 
   const handleRemove = () => {
-  removeItem(item.productId, item.size, item.color);
-  showToast(translate("Item removed from cart"), "error");
-};
+    removeItem(item.productId, item.size, item.color);
+    showToast(translate("Item removed from cart"), "success");
+  };
 
   return (
     <article className="cart-item">
