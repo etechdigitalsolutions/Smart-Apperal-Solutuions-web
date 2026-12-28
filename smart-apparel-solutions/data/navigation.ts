@@ -1,4 +1,9 @@
-export type NavChild = { label: string; slug: string; href?: string; image?: string };
+export type NavChild = {
+  label: string;
+  slug: string;
+  href?: string;
+  image?: string;
+};
 
 export type NavItem = {
   label: string;
@@ -7,7 +12,6 @@ export type NavItem = {
   image?: string;
   children?: NavChild[];
 };
-
 export const navigation: NavItem[] = [
   {
     label: "Equipment",
@@ -32,17 +36,14 @@ export const navigation: NavItem[] = [
     ],
   },
   {
-    label: "Brands",
-    slug: "brands",
-    href: "/products",
-    children: [
-      { label: "Worlden", slug: "worlden", href: "/products?brand=Worlden" },
-      { label: "Jack", slug: "jack", href: "/products?brand=Jack" },
-      { label: "Silverstar", slug: "silverstar", href: "/products?brand=Silverstar" },
-      { label: "Singer", slug: "singer", href: "/products?brand=Singer" },
-      { label: "Golden Eagle", slug: "golden-eagle", href: "/products?brand=Golden%20Eagle" },
-      { label: "Juki", slug: "juki", href: "/products?brand=Juki" },
-    ],
+    label: "Installments",
+    slug: "installments",
+    href: "/installments",
+  },
+  {
+    label: "මහමු (Mahamu)",
+    slug: "mahamu",
+    href: "/mahamu",
   },
   {
     label: "Services & Support",
@@ -50,7 +51,6 @@ export const navigation: NavItem[] = [
     href: "/services-repair",
     children: [
       { label: "Services & Repair", slug: "services-repair", href: "/services-repair" },
-      { label: "Installments", slug: "installments", href: "/installments" },
       { label: "Track Order", slug: "track-order", href: "/track-order" },
       { label: "Apply for Credit Account", slug: "apply-for-credit-account", href: "/account/credit-application" },
     ],
@@ -60,7 +60,6 @@ export const navigation: NavItem[] = [
     slug: "company",
     href: "/contact",
     children: [
-      { label: "මහමු (Mahamu)", slug: "mahamu", href: "/mahamu" },
       { label: "News / Blog", slug: "blog", href: "/blog" },
       { label: "Contact", slug: "contact", href: "/contact" },
     ],
