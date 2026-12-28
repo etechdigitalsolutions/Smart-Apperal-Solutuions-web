@@ -133,7 +133,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
               <span className={`stock-dot ${product.stockStatus}`} />
 
               {product.stockStatus === "in_stock"
-                ? `${translate("In stock")} · ${product.stock} ${translate("available")}`
+                ? translate("In stock")
                 : product.stockStatus === "pre_order"
                   ? translate("Available for pre-order")
                   : translate("Currently unavailable")}
