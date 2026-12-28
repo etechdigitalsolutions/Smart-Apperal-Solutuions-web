@@ -219,8 +219,22 @@ export default function Header() {
               </strong>
             </Link>
 
-            <Link href={user ? "/account" : "/login"} className="header-action header-icon-action" aria-label="Account">
-              <UserRound size={18} />
+            <Link
+              href={user ? "/account" : "/login"}
+              className="header-action header-icon-action"
+              aria-label={translate("Account")}
+            >
+              {user?.avatar ? (
+                <Image
+                  src={user.avatar}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="header-avatar"
+                />
+              ) : (
+                <UserRound size={18} />
+              )}
               <span>{translate("Account")}</span>
             </Link>
             <label className="language-select" aria-label="Language">
