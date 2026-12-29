@@ -376,6 +376,21 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="section home-section">
+        <div className="container">
+          <div className="section-intro build-line-intro">
+            <div>
+              <p className="eyebrow">
+                {translate("The right tools, together")}
+              </p>
+
+              <h2>{translate("Build your line")}</h2>
+
+              <p className="build-line-subtitle">
+                {translate(
+                  "From first stitch to final press, explore the equipment families that make a complete workshop."
+                )}
+              </p>
       {categoryTilesForDisplay.length ? (
         <section className="storefront-category-index">
           <div className="container">
