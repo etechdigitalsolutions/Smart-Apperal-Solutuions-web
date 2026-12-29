@@ -61,7 +61,6 @@ export default function Header() {
   const reducedMotion = useReducedMotion();
   const isNavItemActive = (slug: string) => {
     if (slug === "equipment") return pathname === "/products";
-    if (slug === "brands") return false;
     return pathname.includes(slug);
   };
 
@@ -311,7 +310,7 @@ export default function Header() {
             <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu"><X size={20} /></button>
           </div>
           <MobileMegaMenu openGroup={mobileCategoryOpen} onToggle={(slug) => setMobileCategoryOpen((value) => value === slug ? null : slug)} onClose={() => setMobileOpen(false)} />
-          {navigation.filter((item) => item.slug === "services-support" || item.slug === "company").map((item) => (
+          {navigation.filter((item) => item.children?.length).map((item) => (
             <div key={item.slug} className="mobile-menu-group">
               <div className="mobile-menu-heading"><Link href={item.href ?? `/products?category=${item.slug}`} onClick={() => setMobileOpen(false)}>{translate(item.label)}</Link>{item.children?.length ? <button type="button" aria-label={`Expand ${item.label}`} aria-expanded={expandedMobile === item.slug} onClick={() => setExpandedMobile((value) => value === item.slug ? null : item.slug)}><ChevronDown size={17} /></button> : null}</div>
               <AnimatePresence>{expandedMobile === item.slug ? <motion.div className="mobile-menu-children" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>{item.children?.map((child) => <Link key={child.slug} href={child.href ?? `/products?tag=${child.slug}`} onClick={() => setMobileOpen(false)} className="mobile-menu-subitem">{translate(child.label)}</Link>)}</motion.div> : null}</AnimatePresence>
