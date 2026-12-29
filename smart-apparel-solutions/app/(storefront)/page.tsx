@@ -7,13 +7,6 @@ import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
 import { Shirt, Scissors, Sparkles, Flower2 } from "lucide-react";
-import {
-PackageSearch,
-  Wrench,
-  CreditCard,
-  PackageCheck,
-  ArrowUpRight,
-} from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
@@ -283,63 +276,57 @@ export default function HomePage() {
           </div>
 
           <div className="dashboard-grid">
-
-            <Link href="/products" className="dashboard-card dashboard-card-primary">
-              <span className="dashboard-card-icon">
-                <PackageSearch size={25} />
-              </span>
+            <Link
+              href="/products"
+              className="dashboard-card dashboard-card-primary"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/browse-equipment.png')",
+              }}
+            >
               <span className="dashboard-card-content">
-                <small>{translate("01 / EXPLORE")}</small>
                 <h3>{translate("Browse Equipment")}</h3>
-                <p>{translate("Find the right machines and equipment for your production needs.")}</p>
               </span>
-              <span className="dashboard-card-arrow">
-                <ArrowUpRight size={22} />
-              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
             </Link>
 
-            <Link href="/services-repair" className="dashboard-card">
-              <span className="dashboard-card-icon">
-                <Wrench size={25} />
-              </span>
+            <Link
+              href="/services-repair"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/services-repair.png')",
+              }}
+            >
               <span className="dashboard-card-content">
-                <small>{translate("02 / SUPPORT")}</small>
                 <h3>{translate("Services & Repair")}</h3>
-                <p>{translate("Get technical assistance, maintenance and repair support.")}</p>
               </span>
-              <span className="dashboard-card-arrow">
-                <ArrowUpRight size={22} />
-              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
             </Link>
 
-            <Link href="/installments" className="dashboard-card">
-              <span className="dashboard-card-icon">
-                <CreditCard size={25} />
-              </span>
+            <Link
+              href="/installments"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/installment-plans.png')",
+              }}
+            >
               <span className="dashboard-card-content">
-                <small>{translate("03 / PAYMENT")}</small>
                 <h3>{translate("Installment Plans")}</h3>
-                <p>{translate("Explore flexible payment options for your equipment purchases.")}</p>
               </span>
-              <span className="dashboard-card-arrow">
-                <ArrowUpRight size={22} />
-              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
             </Link>
 
-            <Link href="/track-order" className="dashboard-card">
-              <span className="dashboard-card-icon">
-                <PackageCheck size={25} />
-              </span>
+            <Link
+              href="/track-order"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/track-order.png')",
+              }}
+            >
               <span className="dashboard-card-content">
-                <small>{translate("04 / DELIVERY")}</small>
                 <h3>{translate("Track Your Order")}</h3>
-                <p>{translate("Stay informed about the progress of your order.")}</p>
               </span>
-              <span className="dashboard-card-arrow">
-                <ArrowUpRight size={22} />
-              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
             </Link>
-
           </div>
         </div>
       </section>
