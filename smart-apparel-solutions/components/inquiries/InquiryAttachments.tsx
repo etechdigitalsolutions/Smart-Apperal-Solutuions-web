@@ -40,8 +40,10 @@ export default function InquiryAttachments({
       }}
     >
       <summary>
-        {translate("View")} {images.length} {translate("attached image")}
-        {images.length === 1 ? "" : translate("s")}
+        {translate("View")} {images.length}{" "}
+        {images.length === 1
+          ? translate("attached image")
+          : translate("attached images")}
       </summary>
       {loading ? <p role="status">{translate("Loading images...")}</p> : null}
       {error ? <p className="form-error-text" role="alert">{translate(error)}</p> : null}

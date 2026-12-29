@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import ProductDetailPanel from "@/components/storefront/products/ProductDetailPanel";
 import { fetchProductBySlug } from "@/lib/api/catalog";
 import type { Product } from "@/types";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ProductDetailPage() {
+  const { translate } = useLanguage();
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const [result, setResult] = useState<{
@@ -36,8 +38,32 @@ export default function ProductDetailPage() {
   const isLoading = result?.slug !== slug;
   const product = result?.slug === slug ? result.product : null;
   const error = result?.slug === slug ? result.error : "";
-  if (isLoading) return <main className="page-shell"><div className="container"><div className="empty-state"><p>Loading live product details...</p></div></div></main>;
-  if (error) return <main className="page-shell"><div className="container"><div className="empty-state" role="alert"><h2>Product unavailable</h2><p>{error}</p></div></div></main>;
-  if (!product) notFound();
-  return <ProductDetailPanel product={product} />;
+if (isLoading) {
+  return (
+    <main className="page-shell">
+      <div className="container">
+        <div className="empty-state">
+          <p>{translate("Loading live product details...")}</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+if (error) {
+  return (
+    <main className="page-shell">
+      <div className="container">
+        <div className="empty-state" role="alert">
+          <h2>{translate("Product unavailable")}</h2>
+          <p>{translate(error)}</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+if (!product) notFound();
+
+return <ProductDetailPanel product={product} />;
 }

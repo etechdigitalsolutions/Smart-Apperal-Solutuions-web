@@ -14,6 +14,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/context/LanguageContext";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { ToastProvider } from "@/context/ToastContext";
+import FormValidationMessages from "@/components/ui/FormValidationMessages"; // new
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable}`}>
+        <FormValidationMessages /> {/* new */}
         <LanguageProvider>
           <AuthProvider>
             <ToastProvider>
