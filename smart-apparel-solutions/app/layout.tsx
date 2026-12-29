@@ -8,6 +8,7 @@ import "@/styles/admin.css";
 import "@/styles/tamil.css"; // new, must be the last CSS import
 
 import "@/styles/sinhala.css";
+import "@/styles/storefront.css";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/context/LanguageContext";

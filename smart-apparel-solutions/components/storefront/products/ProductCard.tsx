@@ -10,12 +10,28 @@ import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { formatCurrency } from "@/lib/utils/helpers";
 import { formatKokoInstallment } from "@/lib/utils/koko";
 import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
-export default function ProductCard({ product }: { product: Product }) {
+type ProductCardProps = {
+  product: Product;
+  promotionEndsAt?: string;
+};
+
+function getRemainingTime(end: number, now: number) {
+  const remaining = Math.max(0, end - now);
+  return {
+    days: Math.floor(remaining / 86_400_000),
+    hours: Math.floor((remaining / 3_600_000) % 24),
+    minutes: Math.floor((remaining / 60_000) % 60),
+    seconds: Math.floor((remaining / 1000) % 60),
+  };
+}
+
+export default function ProductCard({ product, promotionEndsAt }: ProductCardProps) {
   const { showToast } = useToast();
   const mediaImage = product.images[0] || "/images/logo/smart-apperal-logo.png";
   const isUnavailable =
@@ -33,6 +49,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const { wishlist, toggle } = useWishlist();
   const { user } = useAuth();
   const { language, translate } = useLanguage();
+  const [countdownNow, setCountdownNow] = useState<number | null>(null);
   const router = useRouter();
   const isWishlisted = wishlist.includes(product.id);
   const savings =
@@ -44,27 +61,40 @@ export default function ProductCard({ product }: { product: Product }) {
     : 0;
 
   const labelBadges = product.badges.filter((b) => !b.includes("%") && b !== "Out of Stock");
+  const promotionEnd = promotionEndsAt ? Date.parse(promotionEndsAt) : Number.NaN;
+  const remainingTime = Number.isFinite(promotionEnd) && countdownNow !== null
+    ? getRemainingTime(promotionEnd, countdownNow)
+    : null;
+
+  useEffect(() => {
+    if (!Number.isFinite(promotionEnd)) return;
+    const timer = window.setInterval(() => setCountdownNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [promotionEnd]);
 
   return (
     <article className="product-card">
+      <Link
+        href={`/products/${product.slug}`}
+        className="product-card-main-link"
+        aria-label={`${translate("View")} ${product.name}`}
+      />
       <div className="product-media">
-        <Link href={`/products/${product.slug}`} aria-label={product.name}>
+        <ManagedImage
+          src={mediaImage}
+          alt={product.name}
+          fill
+          sizes="(max-width: 640px) 48vw, (max-width: 1024px) 24vw, 16vw"
+        />
+        {product.images[1] ? (
           <ManagedImage
-            src={mediaImage}
-            alt={product.name}
+            src={product.images[1]}
+            alt=""
             fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 24vw, 16vw"
+            className="product-image-alt"
           />
-          {product.images[1] ? (
-            <ManagedImage
-              src={product.images[1]}
-              alt=""
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-              className="product-image-alt"
-            />
-          ) : null}
-        </Link>
+        ) : null}
 
         <div className="product-badges">
           {savings > 0 && (
@@ -122,6 +152,26 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="product-body">
         <p className="product-brand">{product.brand}</p>
         <h3>{product.name}</h3>
+
+        {Number.isFinite(promotionEnd) ? (
+          <div className="product-card-countdown" role="timer" aria-live="off">
+            <span className="product-countdown-label">{translate("Offer Ends In")}</span>
+            <div className="product-countdown-units">
+              {([
+                { label: "Days", value: remainingTime ? String(remainingTime.days) : "--" },
+                { label: "Hr", value: remainingTime ? String(remainingTime.hours).padStart(2, "0") : "--" },
+                { label: "Min", value: remainingTime ? String(remainingTime.minutes).padStart(2, "0") : "--" },
+                { label: "Sec", value: remainingTime ? String(remainingTime.seconds).padStart(2, "0") : "--" },
+              ] as const).map((unit, index) => (
+                <span className="product-countdown-unit" key={unit.label}>
+                  <small>{translate(unit.label)}</small>
+                  <strong>{unit.value}</strong>
+                  {index < 3 ? <span className="product-countdown-separator" aria-hidden="true">:</span> : null}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="product-pricing">
           <strong>{formatCurrency(product.price, "LKR", language)}</strong>
@@ -204,7 +254,7 @@ export default function ProductCard({ product }: { product: Product }) {
               : <><Plus size={15} /> {translate("Add to cart")}</>}
           </motion.button>
           <Link href={`/products/${product.slug}`} className="btn btn-small-outline btn-small">
-            {translate("Read more")}
+            {translate("View details")}
           </Link>
         </div>
       </div>

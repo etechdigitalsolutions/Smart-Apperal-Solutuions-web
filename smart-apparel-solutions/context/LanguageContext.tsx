@@ -22,6 +22,11 @@ const translations = {
 const interfaceTranslations: Record<Language, Record<string, string>> = {
   en: {},
   si: {
+    "Offer Ends In": "දීමනාව අවසන් වීමට",
+    Days: "දින",
+    Hr: "පැය",
+    Min: "මිනි",
+    Sec: "තත්",
     "The workshop partner": "වැඩමුළු සහකරු",
     "Make more.": "වැඩි නිෂ්පාදනයක්.",
     "Make it better.": "වඩා හොඳ නිමාවක්.",
@@ -974,6 +979,11 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide confirm password": "තහවුරු කිරීමේ මුරපදය සඟවන්න",
 },
   ta: {
+  "Offer Ends In": "சலுகை முடிவதற்கு",
+  Days: "நாட்கள்",
+  Hr: "மணி",
+  Min: "நிமி",
+  Sec: "நொடி",
     "The workshop partner": "பணிமனை துணை",
     "Make more.": "மேலும் உருவாக்குங்கள்.",
     "Make it better.": "இன்னும் சிறப்பாகச் செய்யுங்கள்.",

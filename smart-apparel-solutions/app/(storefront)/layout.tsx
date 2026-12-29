@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import WhatsAppButton from "@/components/layout/whatsapp-button";
 
 export default function StorefrontLayout({
   children,
@@ -15,6 +16,7 @@ export default function StorefrontLayout({
 
       <main className="main-content">{children}</main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 }
