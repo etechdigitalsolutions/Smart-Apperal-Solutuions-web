@@ -19,6 +19,9 @@ import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/i
 import type { Category, Product } from "@/types";
 import type { ImageRecord } from "@/types/images";
 import ManagedImage from "@/components/ui/ManagedImage";
+
+const applications = [
+  {
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import CategoryTile from "@/components/storefront/home/CategoryTile";
 import FlashDealCard from "@/components/storefront/home/FlashDealCard";
@@ -258,6 +261,31 @@ export default function HomePage() {
   const heroes = promotions.filter((promotion) => promotion.category === "hero_banner");
   return (
     <>
+    <BannerSlideshow promotions={promotions} />
+      <section className="home-hero">
+        <div className="container home-hero-grid">
+          <div className="home-hero-copy">
+            <p className="eyebrow">{translate("The workshop partner")}</p>
+
+            <h1>
+              {translate("Make more.")}
+              <br />
+              <em>{translate("Make it better.")}</em>
+            </h1>
+
+            <p className="hero-lede">
+              {translate("Industrial sewing, cutting and finishing equipment selected for the people who keep Sri Lanka's apparel industry moving.")}
+            </p>
+
+            <div className="hero-actions">
+              <Link href="/products" className="btn btn-primary">
+                {translate("Explore equipment")} <span>↗</span>
+              </Link>
+              <Link href="/services-repair" className="text-link">
+                {translate("Talk to a specialist")} <span>↗</span>
+              </Link>
+            </div>
+
       <BannerSlideshow promotions={heroes} />
 
       {hasLiveCampaignEnd && featuredDeals.length ? (
