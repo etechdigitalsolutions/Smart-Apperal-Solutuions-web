@@ -1110,6 +1110,7 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide confirm password": "තහවුරු කිරීමේ මුරපදය සඟවන්න",
 
 "Unable to sign in with those credentials.": "එම පිවිසුම් තොරතුරු භාවිතයෙන් පුරනය විය නොහැක.",
+"This account has been deleted.": "මෙම ගිණුම මකා දමා ඇත.",
 "Name, valid email, and a password of at least 8 characters are required.": "නම, වලංගු විද්‍යුත් තැපැල් ලිපිනයක් සහ අවම වශයෙන් අක්ෂර 8ක මුරපදයක් අවශ්‍ය වේ.",
 
 "Please enter your email address.": "කරුණාකර ඔබගේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න.",
@@ -2226,6 +2227,7 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Hide confirm password": "உறுதிப்படுத்தும் கடவுச்சொல்லை மறை",
 
 "Unable to sign in with those credentials.": "இந்த உள்நுழைவுத் தகவல்களைப் பயன்படுத்தி உள்நுழைய முடியவில்லை.",
+"This account has been deleted.": "இந்தக் கணக்கு நீக்கப்பட்டுள்ளது.",
 "Name, valid email, and a password of at least 8 characters are required.": "பெயர், சரியான மின்னஞ்சல் முகவரி மற்றும் குறைந்தது 8 எழுத்துகளைக் கொண்ட கடவுச்சொல் தேவை.",
 
 "Please enter your email address.": "தயவுசெய்து உங்கள் மின்னஞ்சல் முகவரியை உள்ளிடவும்.",

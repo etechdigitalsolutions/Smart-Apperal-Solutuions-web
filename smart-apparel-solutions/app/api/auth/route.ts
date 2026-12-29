@@ -7,12 +7,42 @@ import {
   readJsonBody,
 } from "@/lib/auth-http";
 import {
+  createSupabaseAdminClient,
+  isSupabaseAdminConfigured,
+} from "@/lib/supabase-admin";
+import {
   createSupabaseServerClient,
   customerAuthPayload,
   customerSessionFromAuth,
   getCustomerSession,
   isSupabaseConfigured,
 } from "@/lib/supabase-server";
+
+async function isSoftDeletedCustomer(email: string): Promise<boolean | null> {
+  if (!isSupabaseAdminConfigured()) return false;
+
+  try {
+    const { data, error } = await createSupabaseAdminClient()
+      .from("website_customers")
+      .select("account_status")
+      .eq("email", email.toLowerCase())
+      .maybeSingle();
+
+    if (error) {
+      console.error("[auth/login] Customer account status lookup failed", {
+        code: error.code ?? "UNKNOWN",
+      });
+      return null;
+    }
+
+    return data?.account_status === "soft_deleted";
+  } catch (error) {
+    console.error("[auth/login] Customer account status lookup failed", {
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
+    return null;
+  }
+}
 
 export async function GET() {
   if (!isSupabaseConfigured()) {
@@ -134,7 +164,27 @@ export async function POST(request: NextRequest) {
       password,
     });
     if (error || !data.user || !data.session) {
+      const deletedAccount = await isSoftDeletedCustomer(email);
+      if (deletedAccount === true) {
+        return authError("This account has been deleted.", 403);
+      }
+      if (deletedAccount === null) {
+        return authError("Unable to verify account status. Please try again.", 503);
+      }
       return authError("Unable to sign in with those credentials.", 401);
+    }
+
+    const deletedAccount = await isSoftDeletedCustomer(email);
+    if (deletedAccount !== false) {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        console.error("[auth/login] Unable to sign out deleted customer", {
+          code: signOutError.code ?? "UNKNOWN",
+        });
+      }
+      return deletedAccount
+        ? authError("This account has been deleted.", 403)
+        : authError("Unable to verify account status. Please try again.", 503);
     }
 
     const customer = await customerSessionFromAuth(data.user, data.session);

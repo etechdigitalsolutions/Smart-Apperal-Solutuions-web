@@ -452,21 +452,37 @@ export default function HomePage() {
                 <h2>{translate("Made to work hard")}</h2>
               </div>
             </div>
-            <div className="brand-grid" aria-label={translate("Our brands")}>
-              {brandLogos.map((brand) => (
-                <Link
-                  className="brand-wordmark"
-                  href={`/products?brand=${encodeURIComponent(brand.entity_id || brand.alt_text || "")}`}
-                  key={brand.image_id}
-                >
-                  <ManagedImage
-                    src={brand.public_url || FALLBACK_IMAGE_URL}
-                    alt={brand.alt_text || brand.entity_id || translate("Brand")}
-                    width={190}
-                    height={72}
-                  />
-                </Link>
-              ))}
+            <div className="brand-marquee" aria-label={translate("Our brands")}>
+              <div className="brand-marquee-track">
+                <div className="brand-marquee-group">
+                  {brandLogos.map((brand) => (
+                    <Link
+                      className="brand-wordmark"
+                      href={`/products?brand=${encodeURIComponent(brand.entity_id || brand.alt_text || "")}`}
+                      key={brand.image_id}
+                    >
+                      <ManagedImage
+                        src={brand.public_url || FALLBACK_IMAGE_URL}
+                        alt={brand.alt_text || brand.entity_id || translate("Brand")}
+                        width={190}
+                        height={72}
+                      />
+                    </Link>
+                  ))}
+                </div>
+                <div className="brand-marquee-group" aria-hidden="true">
+                  {brandLogos.map((brand) => (
+                    <div className="brand-wordmark" key={`duplicate-${brand.image_id}`}>
+                      <ManagedImage
+                        src={brand.public_url || FALLBACK_IMAGE_URL}
+                        alt=""
+                        width={190}
+                        height={72}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
