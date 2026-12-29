@@ -256,10 +256,9 @@ export default function HomePage() {
   };
   const categoryTilesForDisplay = categoryTiles;
   const heroes = promotions.filter((promotion) => promotion.category === "hero_banner");
-  const fallbackHeroProducts = featuredProducts.length ? featuredProducts : liveProducts;
   return (
     <>
-      <BannerSlideshow promotions={heroes} products={fallbackHeroProducts} />
+      <BannerSlideshow promotions={heroes} />
 
       {hasLiveCampaignEnd && featuredDeals.length ? (
         <section className="flash-deals-section" aria-label="Featured discounts">
