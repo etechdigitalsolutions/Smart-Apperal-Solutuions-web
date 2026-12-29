@@ -1,6 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
+import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
+import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
+import { Shirt, Scissors, Sparkles, Flower2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   Boxes,
@@ -363,6 +369,59 @@ export default function HomePage() {
             <SectionHeader eyebrow="Your workshop, simplified" title="Ready for the next run?" />
             <p>Everything you need to keep your production moving, all in one place.</p>
           </div>
+
+          <div className="dashboard-grid">
+            <Link
+              href="/products"
+              className="dashboard-card dashboard-card-primary"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/browse-equipment.png')",
+              }}
+            >
+              <span className="dashboard-card-content">
+                <h3>{translate("Browse Equipment")}</h3>
+              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
+            </Link>
+
+            <Link
+              href="/services-repair"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/services-repair.png')",
+              }}
+            >
+              <span className="dashboard-card-content">
+                <h3>{translate("Services & Repair")}</h3>
+              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
+            </Link>
+
+            <Link
+              href="/installments"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/installment-plans.png')",
+              }}
+            >
+              <span className="dashboard-card-content">
+                <h3>{translate("Installment Plans")}</h3>
+              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
+            </Link>
+
+            <Link
+              href="/track-order"
+              className="dashboard-card"
+              style={{
+                backgroundImage: "url('/images/dashboard-cards/track-order.png')",
+              }}
+            >
+              <span className="dashboard-card-content">
+                <h3>{translate("Track Your Order")}</h3>
+              </span>
+              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
+            </Link>
           <div className="shortcut-grid">
             {quickLinks.map((quickLink, index) => (
               <ShortcutTile
