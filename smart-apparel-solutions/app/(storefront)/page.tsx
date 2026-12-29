@@ -1,42 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
-import { Shirt, Scissors, Sparkles, Flower2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import {
-  Boxes,
-  CreditCard,
-  Flower2,
-  PackageOpen,
-  Scissors,
-  Shirt,
-  Truck,
-  Wrench,
-} from "lucide-react";
-import { useLanguage } from "@/context/LanguageContext";
+import { Flower2, PackageOpen, Scissors, Shirt, Sparkles } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
 import type { Category, Product } from "@/types";
 import type { ImageRecord } from "@/types/images";
 import ManagedImage from "@/components/ui/ManagedImage";
-
-const applications = [
-  {
-import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
-import CategoryTile from "@/components/storefront/home/CategoryTile";
-import FlashDealCard from "@/components/storefront/home/FlashDealCard";
-import FindFitCard from "@/components/storefront/home/FindFitCard";
+import FeaturedDealsBanner from "@/components/storefront/home/FeaturedDealsBanner";
 import ProductCarousel from "@/components/storefront/home/ProductCarousel";
-import PromoBanner from "@/components/storefront/home/PromoBanner";
-import SectionHeader from "@/components/storefront/home/SectionHeader";
-import ShortcutTile from "@/components/storefront/home/ShortcutTile";
-import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
+import CategoryTile from "@/components/storefront/home/CategoryTile";
+import "@/styles/homepage-reference.css";
 
 type FeaturedCampaign = {
   campaign_id: string;
@@ -47,67 +27,44 @@ type FeaturedCampaign = {
   is_published: boolean;
 };
 
-const categoryDefinitions = [
-  { title: "Sewing Machines", terms: ["sewing-machines", "sewing-machine", "sewing"] },
-  { title: "Cutting", terms: ["cutting", "cutters"] },
-  { title: "Ironing & Finishing", terms: ["ironing-finishing", "ironing", "finishing", "pressing"] },
-  { title: "Spare Parts", terms: ["spare-parts", "spares", "parts"] },
-  { title: "Accessories", terms: ["accessories", "accessory"] },
-];
-
-const fitCards = [
+const applications = [
   {
-    imageId: "find-fit-cutting",
-    number: "01",
     title: "Cutting & Preparation",
-    detail: "Tools that keep every cut accurate and efficient.",
+    copy: "Tools that keep every cut accurate and efficient.",
+    tag: "cutting",
+    terms: ["cutting", "cutters"],
     icon: Scissors,
   },
   {
-    imageId: "find-fit-sewing",
-    number: "02",
     title: "Sewing & Construction",
-    detail: "Single needle, overlock and interlock systems.",
+    copy: "Single needle, overlock and interlock systems.",
+    tag: "sewing-machines",
+    terms: ["sewing", "overlock", "interlock"],
     icon: Shirt,
   },
   {
-    imageId: "find-fit-embroidery",
-    number: "03",
     title: "Embroidery & Detail",
-    detail: "Bring precision and personality to every piece.",
+    copy: "Bring precision and personality to every piece.",
+    tag: "embroidery",
+    terms: ["embroidery"],
     icon: Flower2,
   },
   {
-    imageId: "find-fit-finishing",
-    number: "04",
     title: "Finishing & Pressing",
-    detail: "A polished finish for every production line.",
-    icon: Wrench,
+    copy: "A polished finish for every production line.",
+    tag: "ironing-finishing",
+    terms: ["ironing", "pressing", "finishing"],
+    icon: Sparkles,
   },
-];
-
-const quickLinks = [
-  { title: "Browse Equipment", href: "/products", icon: Boxes },
-  { title: "New Arrivals", href: "/products?sort=newest", icon: PackageOpen },
-  { title: "Services & Repair", href: "/services-repair", icon: Wrench },
-  { title: "Installment Plans", href: "/installments", icon: CreditCard },
-  { title: "Track Your Order", href: "/track-order", icon: Truck },
 ];
 
 const toCategorySlug = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-function isDiscounted(product: Product) {
-  return (product.comparePrice ?? product.price) > product.price;
-}
-
-function matchesTerms(product: Product, terms: string[]) {
+function productMatchesCategory(product: Product, category: Category) {
   const productCategory = toCategorySlug(product.category);
-  return terms.some((term) => productCategory === term || productCategory.includes(term));
-}
-
-function productTerms(product: Product) {
-  return [...product.tags, ...product.badges].join(" ").toLowerCase();
+  const categoryNames = [toCategorySlug(category.name), toCategorySlug(category.slug)];
+  return categoryNames.some((name) => productCategory === name || productCategory.includes(name));
 }
 
 export default function HomePage() {
@@ -115,13 +72,20 @@ export default function HomePage() {
   const [liveCategories, setLiveCategories] = useState<Category[]>([]);
   const [promotions, setPromotions] = useState<ManagedPromotion[]>([]);
   const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
-  const [promotionalImages, setPromotionalImages] = useState<ImageRecord[]>([]);
   const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
   const [featuredCampaign, setFeaturedCampaign] = useState<FeaturedCampaign | null>(null);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [catalogError, setCatalogError] = useState("");
-  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
   const { translate } = useLanguage();
+
+  useEffect(() => {
+    const updateTime = () => setCurrentTime(Date.now());
+    updateTime();
+    const timer = window.setInterval(updateTime, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -133,9 +97,6 @@ export default function HomePage() {
       })
       .catch((error: unknown) => {
         if (active) setCatalogError(error instanceof Error ? error.message : "The live catalogue is unavailable.");
-      })
-      .finally(() => {
-        if (active) setCatalogLoading(false);
       });
     return () => { active = false; };
   }, []);
@@ -155,6 +116,9 @@ export default function HomePage() {
       })
       .catch((error: unknown) => {
         if (active) console.error(error instanceof Error ? error.message : "Unable to load featured products.");
+      })
+      .finally(() => {
+        if (active) setFeaturedLoading(false);
       });
     return () => { active = false; };
   }, []);
@@ -162,112 +126,92 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
     fetchPromotions()
-      .then((items) => { if (active) setPromotions(items); })
+      .then((items) => {
+        if (active) setPromotions(items);
+      })
       .catch((error: unknown) => {
-        if (active) console.error(error instanceof Error ? error.message : "Unable to load promotions.");
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load promotions.");
+        }
       });
     listImages({ category: "homepage", perPage: 100 })
-      .then((items) => { if (active) setHomepageImages(items); })
+      .then((items) => {
+        if (active) setHomepageImages(items);
+      })
       .catch((error: unknown) => {
-        if (active) console.error(error instanceof Error ? error.message : "Unable to load homepage images.");
-      });
-    listImages({ category: "promotional", perPage: 100 })
-      .then((items) => { if (active) setPromotionalImages(items); })
-      .catch((error: unknown) => {
-        if (active) console.error(error instanceof Error ? error.message : "Unable to load promotional image details.");
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load homepage images.");
+        }
       });
     listImages({ category: "brand", perPage: 100 })
-      .then((items) => { if (active) setBrandImages(items); })
+      .then((items) => {
+        if (active) setBrandImages(items);
+      })
       .catch((error: unknown) => {
-        if (active) console.error(error instanceof Error ? error.message : "Unable to load brand images.");
+        if (active) {
+          console.error(error instanceof Error ? error.message : "Unable to load brand images.");
+        }
       });
     return () => { active = false; };
   }, []);
 
-  const discountedProducts = useMemo(
-    () => liveProducts.filter(isDiscounted).sort((a, b) => {
-      const discountA = (a.comparePrice ?? a.price) - a.price;
-      const discountB = (b.comparePrice ?? b.price) - b.price;
-      return discountB - discountA;
-    }),
-    [liveProducts],
-  );
-  const onlineExclusiveProducts = liveProducts.filter((product) =>
-    /online[-_\s]?exclusive/.test(productTerms(product)),
-  );
-  const topSellingProducts = liveProducts.filter((product) =>
-    /(top[-_\s]?sell|best[-_\s]?sell|bestseller)/.test(productTerms(product)),
-  );
-  const featuredDeals = featuredProducts.filter(isDiscounted).slice(0, 4);
-  const hasLiveCampaignEnd = Boolean(
-    featuredCampaign?.is_published &&
-    featuredCampaign.promo_end_at &&
-    !Number.isNaN(Date.parse(featuredCampaign.promo_end_at)),
-  );
-
-  const categoryRows = categoryDefinitions.map((definition) => {
-    const category = liveCategories.find((item) =>
-      definition.terms.some((term) =>
-        [toCategorySlug(item.name), toCategorySlug(item.slug)].some((slug) => slug.includes(term)),
-      ),
-    );
-    const products = liveProducts.filter((product) => matchesTerms(product, definition.terms));
-    return { title: category?.name || definition.title, category, products, terms: definition.terms };
-  }).filter((row) => row.category && row.products.length > 0);
-
-  const remainingCategoryRows = liveCategories
-    .filter((category) => !categoryRows.some((row) => row.category?.slug === category.slug))
-    .map((category) => ({
-      title: category.name,
-      category,
-      products: liveProducts.filter((product) => {
-        const categorySlugs = new Set([toCategorySlug(category.name), toCategorySlug(category.slug)]);
-        return categorySlugs.has(toCategorySlug(product.category));
-      }),
-      terms: [toCategorySlug(category.slug)],
-    }))
-    .filter((row) => row.products.length > 0);
-  const visibleCategoryRows = [...categoryRows, ...remainingCategoryRows].slice(0, 5);
-  const categoryTiles = liveCategories
-    .map((category) => ({
-      category,
-      productCount: liveProducts.filter((product) =>
-        toCategorySlug(product.category) === toCategorySlug(category.name) ||
-        toCategorySlug(product.category) === toCategorySlug(category.slug),
-      ).length,
-    }))
-    .filter((item) => item.productCount > 0)
-    .slice(0, 6);
-
-  const facebookFlyers = homepageImages
-    .filter((image) => image.entity_type === "homepage" && image.entity_id === "facebook-flyer" && image.public_url)
-    .sort((a, b) => a.display_order - b.display_order);
-  const flyerPromotions: ManagedPromotion[] = facebookFlyers.map((image) => ({
-    id: image.image_id,
-    name: image.caption || image.alt_text || "Smart Apparel Solutions promotion",
-    desktop: image.public_url || null,
-    mobile: image.public_url || null,
-    alt: image.alt_text || "Smart Apparel Solutions promotion",
-    href: image.link_url || "",
-    category: "promotional",
-    display_order: image.display_order,
+  const heroProducts = (featuredProducts.length ? featuredProducts : liveProducts)
+    .filter((product) => product.images[0])
+    .slice(0, 3);
+  const heroSlides = heroProducts.map((product, index) => ({
+    image: product.images[0],
+    alt: product.name,
+    eyebrow: index === 0 ? "Selected for your workshop" : "Available now",
+    title: product.name,
   }));
-  const promotionalBanners = [
-    ...promotions.filter((promotion) => promotion.category === "promotional"),
-    ...flyerPromotions,
-  ].sort((a, b) => a.display_order - b.display_order);
-  const splitPromotions = promotionalBanners.slice(1, 3);
-  const tallPromotions = promotionalBanners.slice(3, 7);
-  const getPromotionImageDimensions = (promotion: ManagedPromotion) => {
-    const source = promotion.desktop || promotion.mobile;
-    const image = [...promotionalImages, ...homepageImages].find((item) => item.public_url === source);
-    return image?.width && image.height ? { width: image.width, height: image.height } : undefined;
-  };
-  const categoryTilesForDisplay = categoryTiles;
-  const heroes = promotions.filter((promotion) => promotion.category === "hero_banner");
+  const collections = useMemo(
+    () => liveCategories
+      .filter((category) => liveProducts.some((product) => productMatchesCategory(product, category)))
+      .slice(0, 5),
+    [liveCategories, liveProducts],
+  );
+  const collectionCounts = useMemo(
+    () => new Map(collections.map((category) => [
+      category.slug,
+      liveProducts.filter((product) => productMatchesCategory(product, category)).length,
+    ])),
+    [collections, liveProducts],
+  );
+  const campaignEnd = featuredCampaign?.promo_end_at
+    ? Date.parse(featuredCampaign.promo_end_at)
+    : Number.NaN;
+  const campaignStart = featuredCampaign?.promo_start_at
+    ? Date.parse(featuredCampaign.promo_start_at)
+    : Number.NaN;
+  const campaignAvailable = currentTime !== null && Boolean(
+    featuredCampaign?.is_published &&
+    Number.isFinite(campaignEnd) &&
+    campaignEnd > currentTime &&
+    (!Number.isFinite(campaignStart) || campaignStart < campaignEnd),
+  );
+  const campaignActive = campaignAvailable &&
+    currentTime !== null &&
+    (!Number.isFinite(campaignStart) || campaignStart <= currentTime);
+  const brandLogos = brandImages.slice(0, 8);
+
   return (
-    <>
-    <BannerSlideshow promotions={promotions} />
+    <div className="homepage-reference">
+      <BannerSlideshow promotions={promotions} />
+
+      {campaignAvailable && (featuredProducts.length > 0 || featuredLoading) ? (
+        <FeaturedDealsBanner campaign={featuredCampaign} />
+      ) : null}
+
+      {featuredProducts.length > 0 || featuredLoading ? (
+        <ProductCarousel
+          title="Promotional picks"
+          eyebrow="Featured products"
+          products={featuredProducts}
+          loading={featuredLoading}
+          promotionEndsAt={campaignActive ? featuredCampaign?.promo_end_at ?? undefined : undefined}
+        />
+      ) : null}
+
       <section className="home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
@@ -292,70 +236,86 @@ export default function HomePage() {
               </Link>
             </div>
 
-      <BannerSlideshow promotions={heroes} />
-
-      {hasLiveCampaignEnd && featuredDeals.length ? (
-        <section className="flash-deals-section" aria-label="Featured discounts">
-          <div className="container">
-            <SectionHeader eyebrow="Live campaign" title={featuredCampaign?.title || "Featured deals"} />
-            <div className="flash-deals-grid">
-              {featuredDeals.map((product) => (
-                <FlashDealCard key={product.id} product={product} endsAt={featuredCampaign!.promo_end_at!} />
-              ))}
-            </div>
+            <p className="hero-proof">
+              <span>01</span>
+              {translate("Trusted machines for serious makers")}
+            </p>
           </div>
-        </section>
-      ) : null}
-
-      {featuredProducts.length ? (
-        <ProductCarousel
-          title="Promotional picks"
-          eyebrow="Featured products"
-          products={featuredProducts}
-          href="/products"
-          promotionEndsAt={hasLiveCampaignEnd ? featuredCampaign?.promo_end_at ?? undefined : undefined}
-        />
-      ) : null}
-      {discountedProducts.length ? (
-        <ProductCarousel
-          title="Deals"
-          eyebrow="Real catalogue savings"
-          products={discountedProducts}
-          href="/products?discounted=true"
-        />
-      ) : null}
-      {onlineExclusiveProducts.length ? (
-        <ProductCarousel
-          title="Online Exclusive"
-          products={onlineExclusiveProducts}
-          href="/products?tag=online-exclusive"
-        />
-      ) : null}
-      {topSellingProducts.length ? (
-        <ProductCarousel title="Top Selling" products={topSellingProducts} href="/products?tag=top-selling" />
-      ) : null}
-
-      <section className="trust-strip" aria-label="Customer services">
-        <div className="container trust-strip-inner">
-          <span>Genuine brands</span>
-          <span>Island-wide delivery</span>
-          <span>Technician support</span>
-          <span>KOKO 3x installments</span>
+          {heroSlides.length ? (
+            <HeroSlideshow slides={heroSlides} />
+          ) : (
+            <div className="home-hero-image home-hero-placeholder" aria-label={translate("Workshop equipment")}>
+              <PackageOpen size={58} strokeWidth={1.2} aria-hidden="true" />
+              <span>{translate("Equipment for your workshop")}</span>
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="find-fit-section">
+      <section className="trust-strip" aria-label={translate("Customer services")}>
+        <div className="container trust-strip-inner">
+          <span>{translate("Genuine brands")}</span>
+          <span>{translate("Island-wide delivery")}</span>
+          <span>{translate("Technician support")}</span>
+          <span>{translate("Koko 3× installments")}</span>
+        </div>
+      </section>
+
+      <section className="section home-section homepage-fit-section">
         <div className="container">
-          <div className="find-fit-heading">
-            <SectionHeader eyebrow="Find your fit" title="What are you making?" />
-            <p>Start with the work you do. We&apos;ll help you find equipment that earns its place on the floor.</p>
+          <div className="section-intro homepage-section-intro">
+            <div>
+              <p className="eyebrow">{translate("Find your fit")}</p>
+              <h2>{translate("What are you making?")}</h2>
+            </div>
+            <p>{translate("Start with the work you do. We'll help you find equipment that earns its place on the floor.")}</p>
           </div>
-          <div className="find-fit-grid">
-            {fitCards.map(({ imageId, ...card }) => {
-              const image = homepageImages.find(
-                (item) => item.entity_type === "homepage" && item.entity_id === imageId,
+          <div className="application-grid">
+            {applications.map((application, index) => {
+              const Icon = application.icon;
+              const applicationTerms = application.terms.map(toCategorySlug);
+              const matchingProduct = liveProducts.find((product) => {
+                const searchable = toCategorySlug(
+                  [product.category, product.name, ...product.tags].join(" "),
+                );
+                return applicationTerms.some((term) => searchable.includes(term));
+              });
+              const managedImage = homepageImages.find(
+                (image) => image.entity_id === String(index + 1) || image.entity_id === application.tag,
               )?.public_url;
-              return <FindFitCard key={card.number} {...card} image={image || undefined} />;
+              const image = managedImage || matchingProduct?.images[0] || FALLBACK_IMAGE_URL;
+
+              return (
+                <Link
+                  key={application.tag}
+                  href={`/products?category=${application.tag}`}
+                  className="application-card"
+                >
+                  <ManagedImage
+                    src={image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="application-image"
+                  />
+
+                  <span className="application-overlay" />
+
+                  <span className="application-topline">
+                    <span className="application-number">0{index + 1}</span>
+                    <span className="application-icon">
+                      <Icon size={21} strokeWidth={1.7} />
+                    </span>
+                  </span>
+
+                  <span className="application-content">
+                    <h3>{translate(application.title)}</h3>
+                    <p>{translate(application.copy)}</p>
+                  </span>
+
+                  <span className="card-arrow">↗</span>
+                </Link>
+              );
             })}
           </div>
         </div>
@@ -363,172 +323,137 @@ export default function HomePage() {
 
       <WhatDoYouSew />
 
-      <section className="storefront-shortcuts-section">
+      <section className="section home-section home-dashboard-section">
         <div className="container">
-          <div className="quick-links-heading">
-            <SectionHeader eyebrow="Your workshop, simplified" title="Ready for the next run?" />
-            <p>Everything you need to keep your production moving, all in one place.</p>
+          <div className="section-intro homepage-section-intro">
+            <div>
+              <p className="eyebrow">{translate("Your workshop, simplified")}</p>
+              <h2>{translate("Ready for the next run?")}</h2>
+            </div>
+            <p className="dashboard-description">
+              {translate("Everything you need to keep your production moving, all in one place.")}
+            </p>
           </div>
 
           <div className="dashboard-grid">
-            <Link
-              href="/products"
-              className="dashboard-card dashboard-card-primary"
-              style={{
-                backgroundImage: "url('/images/dashboard-cards/browse-equipment.png')",
-              }}
-            >
-              <span className="dashboard-card-content">
-                <h3>{translate("Browse Equipment")}</h3>
-              </span>
-              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
-            </Link>
-
-            <Link
-              href="/services-repair"
-              className="dashboard-card"
-              style={{
-                backgroundImage: "url('/images/dashboard-cards/services-repair.png')",
-              }}
-            >
-              <span className="dashboard-card-content">
-                <h3>{translate("Services & Repair")}</h3>
-              </span>
-              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
-            </Link>
-
-            <Link
-              href="/installments"
-              className="dashboard-card"
-              style={{
-                backgroundImage: "url('/images/dashboard-cards/installment-plans.png')",
-              }}
-            >
-              <span className="dashboard-card-content">
-                <h3>{translate("Installment Plans")}</h3>
-              </span>
-              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
-            </Link>
-
-            <Link
-              href="/track-order"
-              className="dashboard-card"
-              style={{
-                backgroundImage: "url('/images/dashboard-cards/track-order.png')",
-              }}
-            >
-              <span className="dashboard-card-content">
-                <h3>{translate("Track Your Order")}</h3>
-              </span>
-              <span className="dashboard-card-arrow" aria-hidden="true">›</span>
-            </Link>
-          <div className="shortcut-grid">
-            {quickLinks.map((quickLink, index) => (
-              <ShortcutTile
-                key={quickLink.title}
-                {...quickLink}
-                title={translate(quickLink.title)}
-                tone={index + 1}
-              />
-            ))}
+            {[
+              {
+                title: "Browse Equipment",
+                href: "/products",
+                image: "/images/dashboard-cards/browse-equipment.png",
+              },
+              {
+                title: "New Arrivals",
+                href: "/products?sort=newest",
+                icon: PackageOpen,
+              },
+              {
+                title: "Services & Repair",
+                href: "/services-repair",
+                image: "/images/dashboard-cards/services-repair.png",
+              },
+              {
+                title: "Installment Plans",
+                href: "/installments",
+                image: "/images/dashboard-cards/installment-plans.png",
+              },
+              {
+                title: "Track Your Order",
+                href: "/track-order",
+                image: "/images/dashboard-cards/track-order.png",
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.title}
+                  href={card.href}
+                  className={`dashboard-card${card.icon ? " dashboard-card-new" : ""}`}
+                  style={card.image ? { backgroundImage: `url('${card.image}')` } : undefined}
+                >
+                  <span className="dashboard-card-content">
+                    <h3>{translate(card.title)}</h3>
+                  </span>
+                  {Icon ? (
+                    <span className="dashboard-card-symbol" aria-hidden="true">
+                      <Icon size={48} strokeWidth={1.3} />
+                      <small>NEW</small>
+                    </span>
+                  ) : null}
+                  <span className="dashboard-card-arrow" aria-hidden="true">›</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="section home-section">
+      {collections.length ? (
+      <section className="section home-section homepage-category-section">
         <div className="container">
-          <div className="section-intro build-line-intro">
+          <div className="section-intro homepage-section-intro">
             <div>
-              <p className="eyebrow">
-                {translate("The right tools, together")}
-              </p>
-
+              <p className="eyebrow">{translate("The right tools, together")}</p>
               <h2>{translate("Build your line")}</h2>
-
-              <p className="build-line-subtitle">
-                {translate(
-                  "From first stitch to final press, explore the equipment families that make a complete workshop."
-                )}
-              </p>
-      {categoryTilesForDisplay.length ? (
-        <section className="storefront-category-index">
-          <div className="container">
-            <SectionHeader eyebrow="The right tools, together" title="Build your line" href="/products" />
-            <div className="category-tile-grid">
-              {categoryTilesForDisplay.map(({ category, productCount }) => (
-                <CategoryTile key={category.slug} category={category} productCount={productCount} />
-              ))}
             </div>
+            <p>
+              {translate("From first stitch to final press, explore the equipment families that make a complete workshop.")}
+            </p>
           </div>
-        </section>
+          <div className="category-tile-grid">
+            {collections.map((category) => {
+              return (
+                <CategoryTile
+                  key={category.slug}
+                  category={category}
+                  productCount={collectionCounts.get(category.slug) ?? 0}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </section>
       ) : null}
 
-      {visibleCategoryRows.map((row, index) => (
-        <div key={`${row.title}-${index}`}>
-          <ProductCarousel
-            title={row.title}
-            eyebrow="Shop the collection"
-            products={row.products}
-            href={`/products?category=${encodeURIComponent(row.category?.slug || row.terms[0])}`}
-            loading={catalogLoading}
-          />
-          {index === 1 && splitPromotions.length === 2 ? (
-            <section className="storefront-promo-row storefront-promo-row-split container" aria-label="More promotions">
-              {splitPromotions.map((promotion) => (
-                <PromoBanner
-                  key={promotion.id}
-                  promotion={promotion}
-                  variant="split"
-                  imageDimensions={getPromotionImageDimensions(promotion)}
-                />
-              ))}
-            </section>
-          ) : null}
-          {index === 3 && tallPromotions.length === 4 ? (
-            <section className="storefront-promo-row storefront-promo-row-tall container" aria-label="Featured promotions">
-              {tallPromotions.map((promotion) => (
-                <PromoBanner
-                  key={promotion.id}
-                  promotion={promotion}
-                  variant="portrait"
-                  imageDimensions={getPromotionImageDimensions(promotion)}
-                />
-              ))}
-            </section>
-          ) : null}
-        </div>
-      ))}
-
-      {catalogLoading && !visibleCategoryRows.length ? (
-        <div className="container storefront-category-loading" aria-hidden="true">
-          <ProductCarousel title="Sewing Machines" products={[]} loading />
-          <ProductCarousel title="Cutting" products={[]} loading />
-        </div>
-      ) : null}
       {catalogError ? (
-        <div className="container"><p className="form-error-text" role="alert">{translate("Live catalogue data is unavailable:")} {catalogError}</p></div>
+        <div className="container homepage-catalog-error">
+          <p className="form-error-text" role="alert">
+            {translate("Live catalogue data is unavailable:")} {catalogError}
+          </p>
+        </div>
       ) : null}
 
-      <section className="installment-callout">
-        <div className="container installment-callout-inner">
+      <section className="section service-callout">
+        <div className="container service-callout-inner">
           <div>
-            <p className="eyebrow">More than a machine</p>
-            <h2>Keep production moving.</h2>
-            <p>Need a recommendation, installation, or a part that keeps a familiar machine running? Our team knows the work behind the work.</p>
+            <p className="eyebrow">{translate("More than a machine")}</p>
+            <h2>{translate("Keep production moving.")}</h2>
+            <p>
+              {translate("Need a recommendation, installation, or a part that keeps a familiar machine running? Our team knows the work behind the work.")}
+            </p>
           </div>
-          <div className="installment-callout-actions">
-            <Link href="/services-repair" className="btn btn-primary">Service &amp; repair</Link>
-            <Link href="/quotations" className="btn btn-light">Get a quotation</Link>
+          <div className="service-actions">
+            <Link href="/services-repair" className="btn btn-primary">
+              {translate("Service & repair")}
+            </Link>
+            <Link href="/quotations" className="btn btn-light">
+              {translate("Get a quotation")}
+            </Link>
           </div>
         </div>
       </section>
 
-      {brandImages.length ? (
-        <section className="storefront-brands-section">
+      {brandLogos.length ? (
+        <section className="section home-section brand-section">
           <div className="container">
-            <SectionHeader eyebrow="Brands we stand behind" title="Made to work hard" />
-            <div className="brand-grid" aria-label="Our brands">
-              {brandImages.map((brand) => (
+            <div className="section-intro homepage-section-intro">
+              <div>
+                <p className="eyebrow">{translate("Brands we stand behind")}</p>
+                <h2>{translate("Made to work hard")}</h2>
+              </div>
+            </div>
+            <div className="brand-grid" aria-label={translate("Our brands")}>
+              {brandLogos.map((brand) => (
                 <Link
                   className="brand-wordmark"
                   href={`/products?brand=${encodeURIComponent(brand.entity_id || brand.alt_text || "")}`}
@@ -536,7 +461,7 @@ export default function HomePage() {
                 >
                   <ManagedImage
                     src={brand.public_url || FALLBACK_IMAGE_URL}
-                    alt={brand.alt_text || brand.entity_id || "Brand"}
+                    alt={brand.alt_text || brand.entity_id || translate("Brand")}
                     width={190}
                     height={72}
                   />
@@ -546,7 +471,6 @@ export default function HomePage() {
           </div>
         </section>
       ) : null}
-
-    </>
+    </div>
   );
 }

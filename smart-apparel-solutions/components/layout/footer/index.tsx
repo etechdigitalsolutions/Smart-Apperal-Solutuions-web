@@ -213,17 +213,6 @@ export default function Footer() {
               <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
             </Link>
           </div>
-            <div className="social-links" aria-label={translate("Social media links")}>
-              <Link href="https://www.facebook.com/smartapparelsolutions.lk/" target="_blank" rel="noreferrer" aria-label="Facebook">
-                <Image src="/images/social/facebook.png" alt="" width={18} height={18} />
-              </Link>
-              <Link href="https://www.youtube.com/@smartapparelsolutions3306" target="_blank" rel="noreferrer" aria-label="YouTube">
-                <Image src="/images/social/youtube.png" alt="" width={18} height={18} />
-              </Link>
-              <Link href="https://www.tiktok.com/@smart.apparel.solutions" target="_blank" rel="noreferrer" aria-label="TikTok">
-                <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
-              </Link>
-            </div>
           </div>
         </div>
 
