@@ -21,29 +21,18 @@ function ProductsCatalogueContent({
   initialCategory,
   initialTag,
   initialBrand,
-  initialSort,
-  initialMaxPrice,
-  initialDiscounted,
-  initialInstallments,
 }: {
   initialSearch: string;
   initialCategory: string;
   initialTag: string;
   initialBrand: string;
-  initialSort: string;
-  initialMaxPrice: number | null;
-  initialDiscounted: boolean;
-  initialInstallments: boolean;
 }) {
   const [query, setQuery] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
   const [brand, setBrand] = useState(initialBrand);
   const [availability, setAvailability] = useState("all");
-  const [sort, setSort] = useState(initialSort);
+  const [sort, setSort] = useState("featured");
   const [condition, setCondition] = useState("all");
-  const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
-  const [discountedOnly, setDiscountedOnly] = useState(initialDiscounted);
-  const [installmentsOnly, setInstallmentsOnly] = useState(initialInstallments);
   const { translate } = useLanguage();
   const tag = initialTag;
   const [apiProducts, setApiProducts] = useState<Product[]>([]);
@@ -96,26 +85,13 @@ const filteredProducts = useMemo(() => {
       condition === "all" ||
       product.condition === condition;
 
-    const matchesMaxPrice =
-      maxPrice === null || product.price < maxPrice;
-
-    const matchesDiscount =
-      !discountedOnly ||
-      (product.comparePrice ?? product.price) > product.price;
-
-    const matchesInstallments =
-      !installmentsOnly || Boolean(product.installment);
-
     return (
       matchesQuery &&
       matchesCategory &&
       matchesTag &&
       matchesBrand &&
       matchesAvailability &&
-      matchesCondition &&
-      matchesMaxPrice &&
-      matchesDiscount &&
-      matchesInstallments
+      matchesCondition
     );
   });
 
@@ -133,9 +109,6 @@ const filteredProducts = useMemo(() => {
   brand,
   category,
   condition,
-  discountedOnly,
-  installmentsOnly,
-  maxPrice,
   tag,
   query,
   sort,
@@ -174,9 +147,6 @@ const filteredProducts = useMemo(() => {
                 setAvailability("all");
                 setCondition("all");
                 setSort("featured");
-                setMaxPrice(null);
-                setDiscountedOnly(false);
-                setInstallmentsOnly(false);
               }}
             >
               {translate("Reset")}
@@ -315,13 +285,6 @@ function ProductsCatalogue() {
       initialCategory={searchParams.get("category") ?? ""}
       initialTag={searchParams.get("tag") ?? ""}
       initialBrand={searchParams.get("brand") ?? ""}
-      initialSort={searchParams.get("sort") === "newest" ? "newest" : "featured"}
-      initialMaxPrice={(() => {
-        const value = Number(searchParams.get("max_price"));
-        return Number.isFinite(value) && value > 0 ? value : null;
-      })()}
-      initialDiscounted={searchParams.get("discounted") === "true"}
-      initialInstallments={searchParams.get("installments") === "true"}
     />
   );
 }

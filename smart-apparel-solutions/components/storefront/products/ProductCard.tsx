@@ -74,27 +74,24 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
 
   return (
     <article className="product-card">
-      <Link
-        href={`/products/${product.slug}`}
-        className="product-card-main-link"
-        aria-label={`${translate("View")} ${product.name}`}
-      />
       <div className="product-media">
-        <ManagedImage
-          src={mediaImage}
-          alt={product.name}
-          fill
-          sizes="(max-width: 640px) 48vw, (max-width: 1024px) 24vw, 16vw"
-        />
-        {product.images[1] ? (
+        <Link href={`/products/${product.slug}`} aria-label={product.name}>
           <ManagedImage
-            src={product.images[1]}
-            alt=""
+            src={mediaImage}
+            alt={product.name}
             fill
-            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 24vw, 16vw"
-            className="product-image-alt"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           />
-        ) : null}
+          {product.images[1] ? (
+            <ManagedImage
+              src={product.images[1]}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              className="product-image-alt"
+            />
+          ) : null}
+        </Link>
 
         <div className="product-badges">
           {savings > 0 && (
@@ -254,7 +251,7 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
               : <><Plus size={15} /> {translate("Add to cart")}</>}
           </motion.button>
           <Link href={`/products/${product.slug}`} className="btn btn-small-outline btn-small">
-            {translate("View details")}
+            {translate("Read more")}
           </Link>
         </div>
       </div>

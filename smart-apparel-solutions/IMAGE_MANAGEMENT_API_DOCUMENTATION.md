@@ -1,353 +1,266 @@
-# Image Management API Reference
+# eTech SmartStock & Smart Apparel Solutions — Dynamic Image Management API Documentation
 
-This reference describes the image-related API contracts implemented by the Smart Apparel Solutions Next.js application. It covers shared public website images, customer profile avatars, private service-inquiry attachments, promotion/banner reads, storage behavior, and the frontend image helpers.
+**Audience:** Backend & Web Engineering Teams  
+**Source of Truth:**
+- `supabase/migrations/20261129000000_dynamic_image_management.sql`
+- `src/app/lib/api/services/websiteImageService.ts`
+- `src/app/components/ItemMasterManagement.tsx`
+- `src/app/components/WebOperationsManagement.tsx`
 
-> **Source of truth:** the current route handlers, shared storage/client services, types, and Supabase migrations listed under [Implementation references](#implementation-references). Older image documents or external backend examples may describe different behavior; endpoint behavior below follows this repository's current code.
+---
 
-## 1. Image systems at a glance
+## 1. Architecture & Trust Boundaries
 
-The application has two separate image-storage flows:
+Image management uses **Supabase Storage** for binary files and **`public.website_images`** for structured metadata, with **4 read-only SQL views** (`security_invoker = false`) serving public storefront queries.
 
-| Flow | Bucket | Visibility | Metadata | Main use |
-|---|---|---|---|---|
-| Managed website images | `website-images` | Public object URLs; metadata access is subject to database row-level security | `public.website_images` | Products, categories, brands, promotions, homepage content, blog images, and avatars |
-| Inquiry attachments | `inquiry-images` | Private; retrieved using short-lived signed URLs | `public.inquiry_images`, linked to `public.inquiries` | Customer service and repair inquiry photos |
+| Caller / Role | Credential Used | Allowed Image Operations |
+|---|---|---|
+| **Public Website Visitor** | `SUPABASE_ANON_KEY` (no user JWT) | Read-only `SELECT` on `web_active_banners`, `web_category_images`, `web_categories`, `web_catalogue`, and active/scheduled rows in `website_images`. Public CDN reads from `website-images` bucket. Zero writes. |
+| **Logged-in Customer** (`account_kind = 'customer'`) | Customer Supabase JWT (`@supabase/ssr` `HttpOnly` cookie) | Upload/replace/delete **own avatar** under `website-images/avatars/{auth.uid()}/...` (`category = 'user_avatar'`, `entity_type = 'user'`, `entity_id = auth_customer_id()`). Upload/read **own inquiry photos** under `inquiry-images/{auth.uid()}/...`. |
+| **POS Admin / Staff** (`account_kind = 'staff'`) | Staff Supabase JWT (`Authorization: Bearer <staff_jwt>`) | Full CRUD on `public.website_images` and `storage.objects` in `website-images`, `product-images`, and `inquiry-images` (including inactive or future-scheduled banners). |
 
-Managed-image upload writes the binary to Supabase Storage and then creates a metadata record. Inquiry upload writes private binaries and their metadata as part of `POST /api/inquiries`. The application uses the caller's Supabase JWT with the anon API key; image routes do not use a service-role key.
+> **Security Rule:** `SUPABASE_SERVICE_ROLE_KEY` is **never** required in frontend or Next.js image routes. All permissions are enforced by PostgreSQL RLS and Storage policies using `public.auth_account_kind()` and `public.auth_customer_id()`.
 
-## 2. Authentication and permissions
+---
 
-The API reads the Supabase session from the application's server-side auth client. Staff is identified by the JWT claim `app_metadata.account_kind === "staff"`. Customer avatar upload also resolves the authenticated user to the website customer account.
+## 2. Storage Buckets & Folder Conventions
 
-| Operation | Anonymous visitor | Authenticated customer | Staff |
+| Bucket | Visibility | Max File Size | Allowed MIME Types |
 |---|---|---|---|
-| List managed images with default filters | Active, public rows permitted by RLS | Same public rows plus rows permitted by owner policies | Public rows; can request `active=false` to include inactive/non-public rows |
-| Read one managed image | Only rows permitted by public RLS | Rows permitted by public/owner RLS | Rows permitted by staff RLS |
-| Upload managed image | No | Own `user_avatar` only | All supported categories |
-| Update managed-image metadata | No | No | Yes, whitelisted metadata only |
-| Replace managed-image binary | No | Own avatar only | Any accessible image |
-| Delete managed image | No | Own avatar only | Any accessible image |
-| Upload inquiry attachments | No | Own inquiry, via inquiry submission | Not supported through the customer submission flow |
-| Read inquiry attachments | No | Own inquiry only | Staff access |
-| Request inquiry signed URL | No | Only a path in own auth-user folder | Staff access |
-
-`GET /api/images/[id]` is a public-read route, not a bypass around RLS: an image that cannot be read with the caller's token (or anon key for an anonymous request) is reported as not found. Storage policies and database RLS remain the authorization boundary.
-
-## 3. Managed image contract
-
-### 3.1 Categories and associations
-
-The accepted `category` values are:
-
-`product`, `product_gallery`, `product_thumbnail`, `promotional`, `hero_banner`, `category`, `subcategory`, `brand`, `user_avatar`, `blog`, `homepage`, `misc`.
-
-Default/required association types used by the upload route:
-
-| Category | Required `entity_type` | `entity_id` required by route |
-|---|---|---|
-| `product`, `product_gallery`, `product_thumbnail` | `product` | Yes |
-| `category` | `category` | Yes |
-| `subcategory` | `subcategory` | Yes |
-| `brand` | `brand` | No |
-| `hero_banner`, `promotional` | `promotion` | No |
-| `user_avatar` | `user` | Customer's own customer ID is assigned by the server |
-| `blog` | `blog` | Yes |
-| `homepage` | `homepage` | Yes |
-| `misc` | None | No |
-
-Other recognized entity types accepted by the route are `product`, `category`, `subcategory`, `brand`, `user`, `promotion`, `blog`, `homepage`, and `inquiry`. If a category has a required entity type, a different supplied type is rejected. For customer avatar uploads, the server overrides the association with the caller's customer ID and `user`.
-
-### 3.2 Managed image record
-
-Responses contain an `ImageRecord` with the following fields:
-
-| Field | Type | Notes |
-|---|---|---|
-| `image_id` | string | Record identifier |
-| `bucket_name` | string | Normally `website-images` |
-| `storage_path` | string | Object path inside the bucket |
-| `file_name` | string | Stored object filename |
-| `mime_type` | string | Stored media type |
-| `file_size_bytes` | number | Uploaded file size in bytes |
-| `width`, `height` | number or `null` | Pixel dimensions when supplied |
-| `category` | `ImageCategory` | One of the values above |
-| `device_variant` | `all`, `desktop`, or `mobile` | Defaults to `all` |
-| `entity_type`, `entity_id` | string or `null` | Optional association |
-| `alt_text`, `caption`, `link_url` | string or `null` | Accessible/display/link metadata |
-| `display_order` | number | Non-negative integer; defaults to `0` |
-| `is_public`, `is_active` | boolean | Upload defaults to `true` for both |
-| `promo_start_at`, `promo_end_at` | string or `null` | Optional schedule timestamps |
-| `uploaded_by_auth_id` | string or `null` | Auth user ID |
-| `created_at`, `updated_at` | string | ISO timestamps |
-| `public_url` | string, optional | Derived from bucket + storage path; not a stored database column |
-
-### 3.3 File processing and storage paths
-
-- Server-accepted managed-image MIME types: `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/gif`.
-- Size must be between 1 byte and 5 MiB (5,242,880 bytes).
-- Browser upload helper rejects non-image/empty input, decodes the image, and normally re-encodes to WebP. The maximum longest edge is 1,600 pixels for `hero_banner`, `promotional`, and `homepage`; otherwise 1,200 pixels. It tries WebP quality levels 0.82, 0.72, 0.62, then 0.50 until the result is within the limit.
-- Animated GIFs are retained without re-encoding if no larger than 5 MiB. A sufficiently small, full-size WebP is also retained.
-- Direct API callers must send one of the server-accepted MIME types and meet the size limit; browser optimization is not an API guarantee.
-- Server-generated paths use category-specific prefixes: `products/{entityId}/`, `promotions/hero/`, `promotions/`, `categories/{entityId}/`, `categories/sub/{entityId}/`, `brands/`, `avatars/{authUserId}/`, `blog/`, `homepage/`, or `misc/`. Names include a timestamp and normalized slug; the extension is `.gif` for GIF and `.webp` otherwise.
-- Public URL format: `{Supabase URL}/storage/v1/object/public/website-images/{encoded storage_path}`.
-
-## 4. Managed image endpoints
-
-Application API base: same-origin `/api`. The application does not define an image API version prefix.
-
-### 4.1 `GET /api/images` — list/filter images
-
-**Authentication:** optional. `active=false` requires staff.
-
-| Query parameter | Meaning |
-|---|---|
-| `category` | Exact category filter |
-| `entity_type` | Exact entity-type filter |
-| `entity_id` | Exact entity-ID filter |
-| `active` | Omit or any value other than the literal `false`: return active and public rows. `false`: staff-only, no active/public query filter |
-| `page` | Page number; defaults to 1 and is clamped to at least 1 |
-| `per_page` | Page size; defaults to 50 and is clamped from 1 through 100 |
-
-Rows are ordered by `display_order` ascending, then `created_at` descending. Pagination uses offset/limit. The JSON result has `flag: true`, `success: true`, `data: ImageRecord[]`, and `pagination: { page, per_page, total }`. It also includes compatibility aliases `page`, `perPage`, and `total` at the top level. `public_url` is added to each returned record.
-
-Errors: `403` if a non-staff caller requests `active=false`; `503` if Supabase is not configured or the route cannot reach Supabase; upstream query errors preserve the upstream status.
-
-### 4.2 `GET /api/images/[id]` — read one image
-
-**Authentication:** optional; database visibility still applies.
-
-Success `200`: `{ "flag": true, "success": true, "data": ImageRecord }`.
-
-Errors: `404` when no visible record is found; `503` when Supabase is not configured; other lookup failures use the Supabase response status or `500`.
-
-### 4.3 `POST /api/images` — upload a managed image
-
-`POST /api/upload` is an alias that exports this same handler.
-
-**Authentication:** staff for all categories except `user_avatar`; an authenticated customer may upload their own `user_avatar`.
-
-**Content-Type:** `multipart/form-data`. Do not manually set a multipart boundary.
-
-| Form field | Required | Behavior |
-|---|---:|---|
-| `file` | Yes | Image file, accepted MIME and 1 byte–5 MiB |
-| `category` | Yes | One of the managed category values |
-| `entity_type` | No | Must be recognized and compatible with the category |
-| `entity_id` | Conditional | Required for product/product_gallery/product_thumbnail/category/subcategory/blog/homepage |
-| `alt_text` | No | Used as accessible text and path slug; filename is fallback for path naming |
-| `caption` | No | Optional display caption |
-| `link_url` | No | Optional click-through URL |
-| `device_variant` | No | `all`, `desktop`, or `mobile`; defaults to `all` |
-| `display_order` | No | Non-negative integer; defaults to `0` |
-| `is_public` | No | Only the literal string `"false"` disables public visibility |
-| `promo_start_at` | No | Parseable date string or empty |
-| `promo_end_at` | No | Parseable date string or empty; must be later than start when both are supplied |
-| `width`, `height` | No | Positive integer pixel dimensions, if supplied |
-
-Success `201`: `{ "flag": true, "success": true, "data": ImageRecord }`.
-
-The route uploads the binary before inserting the `website_images` record. If the metadata insert fails, it attempts to remove the newly uploaded object. If that cleanup also fails, the error message reports both failures. The `is_active` field is set to `true`; it is not an upload form field.
-
-Errors: `400` malformed multipart body or missing/invalid required input; `401` no authenticated session; `403` wrong role/category; `422` invalid category, association, format/size, device variant, display order, dimensions, or promotion dates; `503` Supabase unavailable/configuration missing; Supabase upload/insert errors return the upstream status when available, otherwise `500`.
-
-### 4.4 `PATCH /api/images/[id]` — update metadata
-
-**Authentication:** staff only. **Content-Type:** `application/json`.
-
-Allowed properties only:
-
-| Property | Accepted value |
-|---|---|
-| `alt_text`, `caption`, `link_url` | string or `null` |
-| `display_order` | non-negative safe integer |
-| `device_variant` | `all`, `desktop`, or `mobile` |
-| `is_active` | boolean |
-| `promo_start_at`, `promo_end_at` | parseable date string or `null` |
-
-Any other key is rejected. If both resulting promotion timestamps are present, end must be later than start. Metadata fields such as `category`, `entity_id`, `entity_type`, `is_public`, and storage properties cannot be changed through this endpoint.
-
-Success `200`: `{ "flag": true, "success": true, "data": ImageRecord }`.
-
-Errors: `401` unauthenticated; `403` non-staff; `404` missing image; `400` invalid JSON or disallowed field; `422` invalid property/date combination; Supabase errors preserve the upstream status where available.
-
-### 4.5 `PUT /api/images/[id]` — replace binary
-
-**Authentication:** staff or owner of an avatar. **Content-Type:** `multipart/form-data`.
-
-Form fields: required `file`; optional positive integer `width` and `height`. The existing image category and entity association are retained. The API validates the MIME type and file size, stores a new object, updates the existing record (same `image_id`), and then attempts to delete the old object.
-
-Success `200`: `{ "flag": true, "success": true, "data": ImageRecord }`. If the image record was updated but deletion of the old storage object failed, the response remains successful and includes a `warning` string.
-
-Errors: `401` unauthenticated; `403` not staff/owner; `404` missing record; `400` malformed multipart or absent file; `422` invalid file; upstream storage/metadata errors preserve status where available. If metadata update fails after the new upload, the route attempts to remove that new object; a cleanup failure is included in a `500` error.
-
-### 4.6 `DELETE /api/images/[id]` — delete managed image
-
-**Authentication:** staff or owner of an avatar.
-
-The route deletes the metadata record first and then deletes the object. If storage deletion fails, the response reports that metadata has already been deleted; this operation is not atomic.
-
-Success `200`: `{ "flag": true, "success": true, "data": { "deleted": true }, "message": "Image deleted." }`.
-
-Errors: `401` unauthenticated; `403` caller is neither staff nor the owner of the avatar; `404` missing record; storage/database errors return the relevant status when available.
-
-## 5. Private inquiry-image API
-
-Inquiry attachments are not managed-image records and are not stored in `website-images`. They use the private `inquiry-images` bucket and are associated with inquiry metadata.
-
-### 5.1 `POST /api/inquiries` — submit inquiry with images
-
-**Authentication:** verified customer account required. The request origin is checked when an `Origin` header is supplied.
-
-For regular inquiry submissions, send `multipart/form-data` with inquiry fields and zero or more repeated `images` fields. The route allows up to 5 images, each 1 byte–5 MiB, MIME types `image/jpeg`, `image/png`, or `image/webp`; the total request limit is 27 MiB when `Content-Length` is available. The Mahamu workshop JSON submission does not accept image fields.
-
-Each attachment is SHA-256 fingerprinted and stored at `{authUserId}/{sanitizedInquiryReference}/{hash}.{jpg|png|webp}`. Re-submitting the same image for the same inquiry reuses the existing path rather than inserting another attachment. The route inserts `inquiry_images` metadata after object upload and attempts compensating cleanup if a storage/metadata step fails. A failed attachment submission can leave the inquiry details intact; the API returns `502` and instructs the customer to retry attaching the images.
-
-On success, the response is `{ "success": true, "data": inquiry }`; `data.inquiry_images` contains attachment metadata such as `storage_path`, `mime_type`, and `size_bytes`. New inquiries return `201`; a submission that matches an existing inquiry reference returns `200`.
-
-Other image-relevant errors include `400` invalid attachment/file count/type/size or invalid form; `401` not signed in; `403` not a verified customer or rejected origin; `413` total request too large; `502` upstream persistence/upload/confirmation error; `503` Supabase not configured.
-
-### 5.2 `GET /api/images/signed-url?path=...` — obtain a private attachment URL
-
-**Authentication:** customer or staff session required.
-
-`path` must be a non-empty relative path with no leading slash, backslash, empty path segment, `.` segment, or `..` segment. A customer may request only a path whose first segment is that caller's auth user ID; staff may request any permitted path. The endpoint asks Supabase Storage to issue a signed URL with a 300-second expiry.
-
-Success `200`: `{ "flag": true, "success": true, "data": { "signed_url": "..." } }`.
-
-Errors: `400` invalid path; `401` no valid session; `403` customer path does not belong to caller; `500` signing/storage error; `503` Supabase not configured.
-
-The browser inquiry attachment UI requests signed URLs only when the attachment disclosure is opened. Do not persist these URLs as permanent image URLs.
-
-### 5.3 Inquiry reads
-
-`GET /api/inquiries` requires a customer or staff session and returns inquiry records with nested `inquiry_images` metadata. It does not expose a public image URL. The client must use `GET /api/images/signed-url` for each `storage_path`. Customer/staff row and object access is additionally restricted by Supabase RLS and Storage policies.
-
-## 6. Promotion and banner read API
-
-### `GET /api/promotions`
-
-Public endpoint returning active, public, currently scheduled `hero_banner` and `promotional` image records via the `web_active_banners` Supabase view.
-
-Success `200`:
-
-```json
-{
-  "flag": true,
-  "success": true,
-  "data": [
+| `website-images` | **Public** (CDN) | `5242880` bytes (5 MB) | `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/gif` |
+| `inquiry-images` | **Private** (Signed URLs only) | `5242880` bytes (5 MB) | `image/jpeg`, `image/png`, `image/webp` |
+
+### Storage Path & Filename Convention
+All uploaded images are normalized to **WebP** (except animated GIFs under 5 MB) and named using a timestamp + sanitized slug (from item name or alt text):
+
+| `category` (`image_category` enum) | `entity_type` | `entity_id` | Storage Path Format (`website-images`) |
+|---|---|---|---|
+| `product` | `'product'` | `item_id` (e.g. `'6'`) | `products/{item_id}/{timestamp}_{item-name-slug}.webp` |
+| `product_gallery` | `'product'` | `item_id` | `products/{item_id}/{timestamp}_{item-name-slug}-gallery-{n}.webp` |
+| `product_thumbnail` | `'product'` | `item_id` | `products/{item_id}/{timestamp}_{slug}.webp` |
+| `hero_banner` | `'promotion'` | optional | `promotions/hero/{timestamp}_{alt-slug}.webp` |
+| `promotional` | `'promotion'` | optional | `promotions/{timestamp}_{alt-slug}.webp` |
+| `category` | `'category'` | `category_id` | `categories/{category_id}/{timestamp}_{slug}.webp` |
+| `subcategory` | `'subcategory'` | `sub_category_id` | `categories/sub/{sub_category_id}/{timestamp}_{slug}.webp` |
+| `brand` | `'brand'` | brand slug/ID | `brands/{timestamp}_{slug}.webp` |
+| `user_avatar` | `'user'` | `website_customer_id` (UUID) | `avatars/{auth.uid()}/{timestamp}_{slug}.webp` |
+| `blog` | `'blog'` | post slug/ID | `blog/{timestamp}_{slug}.webp` |
+| `homepage` | `'homepage'` | section key | `homepage/{timestamp}_{slug}.webp` |
+| `misc` | `null` | `null` | `misc/{timestamp}_{slug}.webp` |
+
+### Public CDN URL Formula
+```text
+{SUPABASE_URL}/storage/v1/object/public/website-images/{storage_path}
+```
+Example:
+```text
+https://<project-ref>.supabase.co/storage/v1/object/public/website-images/products/6/1795943004186_worlden-wd-13-auto-t-shirt-bottom-hem-sewing-machine.webp
+```
+
+---
+
+## 3. Client/Server Compression & Validation Rules
+
+1. **Accepted Input:** Any `image/*` file (e.g., JPEG, PNG, WebP, AVIF, large camera photos).
+2. **Automatic WebP Optimization (implemented in `websiteImageService.ts`):**
+   - Max dimension: `1600px` for `hero_banner`, `promotional`, `homepage`; `1200px` for `product`, `category`, `brand`, etc.
+   - Encoded to `image/webp` at quality `0.82` (stepping down to `0.72` → `0.62` → `0.50` if needed).
+   - Final payload must be `1 <= file_size_bytes <= 5242880` (5 MB).
+3. **Backend API Validation (if proxied through Next.js `/api/images` or `/api/upload`):**
+   - Verify MIME type against the bucket allowlist (`jpeg`, `png`, `webp`, `avif`, `gif`).
+   - Reject files `> 5 MB` with HTTP `422` / `400`.
+   - Never trust client-supplied `storage_path` — always generate the path server-side from `auth.uid()` (for customers) or validated `category` + `entity_id` (for staff).
+
+---
+
+## 4. Database Schema (`public.website_images` & Views)
+
+### Table: `public.website_images`
+
+| Column | Type | Nullable | Default / Notes |
+|---|---|---|---|
+| `image_id` | `uuid` | NO | `gen_random_uuid()` (PK) |
+| `bucket_name` | `text` | NO | `'website-images'` |
+| `storage_path` | `text` | NO | Unique object path inside bucket |
+| `file_name` | `text` | NO | Normalized filename (e.g. `item-name.webp`) |
+| `mime_type` | `text` | NO | e.g. `image/webp` |
+| `file_size_bytes` | `integer` | NO | `1 .. 5242880` |
+| `width` | `integer` | YES | Natural pixel width (`> 0`) |
+| `height` | `integer` | YES | Natural pixel height (`> 0`) |
+| `category` | `public.image_category` | NO | Enum of 12 categories |
+| `device_variant` | `text` | NO | `'all' \| 'desktop' \| 'mobile'` (default `'all'`) |
+| `entity_type` | `text` | YES | `'product' \| 'category' \| 'subcategory' \| 'brand' \| 'user' \| 'promotion' \| 'blog' \| 'homepage' \| 'inquiry'` |
+| `entity_id` | `text` | YES | `item_id`, `category_id`, or `website_customer_id` |
+| `alt_text` | `text` | YES | Accessible alt text |
+| `caption` | `text` | YES | Optional caption |
+| `link_url` | `text` | YES | Optional click-through URL (e.g. `/products/6`) |
+| `display_order` | `integer` | NO | `0` (ascending sort order) |
+| `is_public` | `boolean` | NO | `true` |
+| `is_active` | `boolean` | NO | `true` |
+| `promo_start_at` | `timestamptz` | YES | Optional banner schedule start |
+| `promo_end_at` | `timestamptz` | YES | Optional banner schedule end (`> promo_start_at`) |
+| `uploaded_by_auth_id` | `uuid` | YES | `auth.users(id)` (`ON DELETE SET NULL`) |
+| `created_at` | `timestamptz` | NO | `now()` |
+| `updated_at` | `timestamptz` | NO | `now()` (auto-updated by trigger) |
+
+### Public Storefront Views (`security_invoker = false`, `GRANT SELECT TO anon, authenticated`)
+
+1. **`public.web_active_banners`** — Active, currently-scheduled `hero_banner` and `promotional` banners ordered by `display_order ASC, created_at DESC`.
+2. **`public.web_category_images`** — Active `category` and `subcategory` images.
+3. **`public.web_categories`** — Active categories (`category_id`, `category_name`, `description`, `image_path`).
+4. **`public.web_catalogue`** — Active products with FIFO `batches.retail_price` (`price`), `available_qty`, primary `image_path`, and `gallery_paths` (`text[]`).
+
+---
+
+## 5. Retrieve (Read) API Endpoints
+
+### 5.1 Get Active Storefront Banners (Public)
++ **Supabase PostgREST:** `GET /rest/v1/web_active_banners?select=*`
++ **Next.js API Wrapper (recommended):** `GET /api/promotions` (or `GET /api/images?category=hero_banner`)
++ **Headers:**
+  ```http
+  apikey: <SUPABASE_ANON_KEY>
+  Authorization: Bearer <SUPABASE_ANON_KEY>
+  ```
++ **Response (`200 OK`):**
+  ```json
+  [
     {
-      "id": "hero_banner:campaign-id",
-      "name": "Promotion caption",
-      "desktop": "https://.../website-images/promotions/hero/...",
-      "mobile": "https://.../website-images/promotions/hero/...",
-      "alt": "Promotion alt text",
-      "href": "/products",
+      "image_id": "2c8d1f3a-...",
+      "bucket_name": "website-images",
+      "storage_path": "promotions/hero/1795943004186_eid-sale-banner.webp",
       "category": "hero_banner",
-      "display_order": 0
+      "device_variant": "desktop",
+      "alt_text": "Industrial Sewing Machine Sale",
+      "caption": "Up to 15% Off",
+      "link_url": "/products?category=1",
+      "display_order": 0,
+      "promo_start_at": null,
+      "promo_end_at": null,
+      "created_at": "2026-11-29T09:03:24Z"
     }
   ]
-}
-```
+  ```
 
-The route groups records by category plus campaign/entity/image ID. It chooses the desktop variant, then mobile, then the first record as the primary metadata source. A variant marked `all` is used as the fallback for both desktop and mobile. The API uses `caption`, then `alt_text`, then `"Promotion"` for `name`; `alt_text`, then caption, then `"Promotion"` for `alt`. Failed/malformed Supabase reads return `502`; missing Supabase configuration returns `503`.
+### 5.2 Get Product Catalogue with Primary & Gallery Images (Public)
++ **Supabase PostgREST:** `GET /rest/v1/web_catalogue?select=item_id,item_code,name,description,unit,category_id,category_name,price,available_qty,image_url,image_path,gallery_paths`
++ **Image Resolution Fallback Chain:**
+  1. `image_path` → `getPublicImageUrl(row.image_path)`
+  2. `row.image_url` (legacy fallback)
+  3. `/images/logo/smart-apperal-logo.png` (placeholder)
++ **Gallery:** Map `row.gallery_paths` (`string[]`) through `getPublicImageUrl(path)`.
 
-## 7. Image-consuming APIs and display behavior
+### 5.3 Get Categories with Cover Images (Public)
++ **Supabase PostgREST:** `GET /rest/v1/web_categories?select=category_id,category_name,description,image_path`
 
-These are not image upload/manage endpoints, but their responses or pages include image paths/URLs:
+### 5.4 Query Images by Filter (Public / Staff)
++ **Supabase PostgREST:** `GET /rest/v1/website_images?category=eq.brand&is_active=eq.true&order=display_order.asc`
++ **Recommended Next.js Route:** `GET /api/images?category=brand&entity_type=product&entity_id=6&page=1&per_page=50`
++ **Response (`200 OK`):**
+  ```json
+  {
+    "flag": true,
+    "data": [
+      {
+        "image_id": "8e12a...",
+        "storage_path": "brands/1795943004186_worlden.webp",
+        "public_url": "https://<project>.supabase.co/storage/v1/object/public/website-images/brands/1795943004186_worlden.webp",
+        "category": "brand",
+        "device_variant": "all",
+        "entity_type": "brand",
+        "entity_id": "worlden",
+        "alt_text": "WORLDEN",
+        "display_order": 0
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 50, "total": 1 }
+  }
+  ```
 
-| API / feature | Image behavior |
+### 5.5 Get Private Inquiry Image Signed URL (Owner or Staff Only)
++ **Next.js / Backend Endpoint:** `GET /api/images/signed-url?path=<storage_path>`
++ **Auth:** Customer JWT (must own `{auth.uid()}/...` folder) or Staff JWT.
++ **Backend Call:** `supabase.storage.from('inquiry-images').createSignedUrl(path, 300)` (5-minute TTL).
++ **Response (`200 OK`):**
+  ```json
+  {
+    "flag": true,
+    "data": { "signed_url": "https://<project>.supabase.co/storage/v1/object/sign/inquiry-images/..." }
+  }
+  ```
+
+---
+
+## 6. Save, Replace & Delete API Flows
+
+### 6.1 Upload & Save Image (`Staff` or `Customer Avatar/Inquiry`)
+Upload is a **2-step atomic pattern with orphan cleanup**:
+
+1. **Step 1 — Upload Binary to Storage:**
+   `POST /storage/v1/object/website-images/{storage_path}`
+   ```http
+   apikey: <SUPABASE_ANON_KEY>
+   Authorization: Bearer <USER_OR_STAFF_JWT>
+   Content-Type: image/webp
+   ```
+2. **Step 2 — Insert Metadata Row:**
+   `POST /rest/v1/website_images`
+   ```json
+   {
+     "bucket_name": "website-images",
+     "storage_path": "products/6/1795943004186_worlden-wd-13.webp",
+     "file_name": "worlden-wd-13.webp",
+     "mime_type": "image/webp",
+     "file_size_bytes": 24023,
+     "width": 1200,
+     "height": 900,
+     "category": "product",
+     "device_variant": "all",
+     "entity_type": "product",
+     "entity_id": "6",
+     "alt_text": "WORLDEN WD-13 Auto T-Shirt Bottom Hem Sewing Machine",
+     "display_order": 0,
+     "is_public": true,
+     "is_active": true,
+     "uploaded_by_auth_id": "<auth.uid()>"
+   }
+   ```
+3. **Orphan Cleanup on Failure:**
+   If Step 2 returns an error (`4xx`/`5xx`), immediately call:
+   `DELETE /storage/v1/object/website-images` with `{ "prefixes": ["{storage_path}"] }`.
+
+### 6.2 Update Image Metadata (Staff Only)
++ **Endpoint:** `PATCH /rest/v1/website_images?image_id=eq.{image_id}`
++ **Auth:** Staff JWT (`account_kind = 'staff'`).
++ **Allowed Fields:** `alt_text`, `caption`, `link_url`, `display_order`, `device_variant`, `is_active`, `promo_start_at`, `promo_end_at`.
+
+### 6.3 Replace Image Binary (Staff Only)
+1. Upload new WebP binary to new `storage_path`.
+2. `PATCH /rest/v1/website_images?image_id=eq.{image_id}` with new `storage_path`, `file_name`, `mime_type`, `file_size_bytes`, `width`, `height`.
+3. Remove the **previous** `storage_path` from `website-images` bucket.
+
+### 6.4 Delete Image (Staff or Customer Own Avatar)
+1. `DELETE /rest/v1/website_images?image_id=eq.{image_id}`
+2. Remove `storage_path` from `website-images` bucket.
+
+---
+
+## 7. Error Codes & Status Reference
+
+| HTTP Status | Cause |
 |---|---|
-| `GET /api/categories` | Resolves category image path through the public URL helper, then legacy URL, then the logo fallback |
-| Product catalogue/product APIs | `lib/catalog-product.ts` normalizes product primary/gallery image paths and legacy image URLs through the same URL resolver |
-| Homepage and blog pages | Use `GET /api/images` filtered by categories such as `homepage`, `brand`, or `blog` |
-| Product pages, cart, checkout, wishlist, and admin product views | Render product image URLs through `ManagedImage` |
-| Profile/account UI | Loads and manages the signed-in user's `user_avatar` record |
-| Admin banners and entity-image manager | Uses list/upload/replace/metadata update/delete endpoints |
+| `400` / `422` | Invalid MIME type, file > 5 MB, or `promo_end_at <= promo_start_at`. |
+| `401` | Missing or expired JWT when attempting an upload, update, or private signed URL request. |
+| `403` | RLS / Storage policy violation (e.g. `anon` trying to upload, or Customer A trying to upload a banner or overwrite Customer B's avatar). |
+| `404` | `image_id` or Storage object not found. |
+| `409` | Duplicate `storage_path` (`unique` constraint). |
 
-`getPublicImageUrl` accepts already absolute `http`, `https`, `data`, or `blob` URLs and root-relative paths without rewriting. Otherwise it constructs the public Supabase Storage URL. `resolveImageUrl` prefers a managed storage path, then a legacy URL, then `/images/logo/smart-apperal-logo.png`. `ManagedImage` also switches to that logo if image loading fails. Public website-image URLs are rendered unoptimized by Next Image; GIF, SVG, data, and blob images are likewise set unoptimized.
+---
 
-## 8. Client service behavior
+## 8. Verification Checklist for Backend & Web QA
 
-`services/imageService.ts` is the browser-facing managed-image client:
-
-- `listImages(filters)` maps camelCase options to the list endpoint query. Active/default lists are cached for 30 seconds and identical in-flight requests are coalesced. `active: false` is not cached.
-- `fetchPromotions()` similarly caches `/api/promotions` for 30 seconds.
-- `uploadImage(file, options)` optimizes the file in the browser, posts multipart form data, and invalidates list/promotion caches after success.
-- `getImageRecord`, `replaceImage`, `updateImage`, and `deleteImage` call the corresponding ID route and invalidate caches after successful mutation. `replaceImage` first fetches the existing record to choose its category's optimization limit.
-- Client methods throw `Error` when the response is not successful or lacks the expected data. API success bodies include both `flag` and `success`; the client checks `success`.
-
-`services/inquiryService.ts` submits inquiry photos as repeated multipart `images` fields and loads private URLs through the signed-URL API.
-
-## 9. Storage and database policies
-
-| Bucket | Public | MIME types | Limit |
-|---|---:|---|---:|
-| `website-images` | Yes | JPEG, PNG, WebP, AVIF, GIF | 5 MiB |
-| `inquiry-images` | No | JPEG, PNG, WebP | 5 MiB per object |
-
-The `website_images` table contains the managed-image metadata represented by `ImageRecord`. Public queries are filtered to active/public records by the route and RLS. Staff policies permit full staff management; customer policies scope avatar metadata to the caller's auth ID and customer ID. Storage object policies permit public reads of `website-images`, staff management, and customers to manage only their own avatar folder.
-
-Inquiry metadata RLS is scoped through parent inquiry ownership, with staff access. Private inquiry Storage policies restrict customers to their own auth-user folder and allow staff access. The signed URL route adds path validation and an owner-prefix check before requesting a five-minute signature.
-
-Do not treat a public storage URL as private merely because a database row is inactive or non-public. Bucket objects in `website-images` are publicly readable; `is_public` controls metadata/query visibility, not URL-level access control.
-
-## 10. Error envelope and operational notes
-
-Most managed-image and signed-URL errors use:
-
-```json
-{ "flag": false, "success": false, "message": "Human-readable error." }
-```
-
-Inquiry route errors use `{ "success": false, "message": "..." }` (no `flag`). Promotion route errors also include an empty `data` array. Use the individual endpoint sections for status codes; statuses include `400`, `401`, `403`, `404`, `413`, `422`, `500`, `502`, and `503`.
-
-There is no image-specific retry, timeout, circuit-breaker, or OpenAPI contract implemented in this repository. Supabase errors are surfaced by the route where possible; uploads/replacements/deletes have explicit compensating cleanup attempts but are not transactional across database and object storage.
-
-## 11. Main request flows
-
-<!-- mermaid-checked: every participant uses `participant Id as "Label"`, no \n in aliases/messages/notes, every alt/opt/loop closed by end, no `:` inside any alias -->
-~~~mermaid
-sequenceDiagram
-    participant Browser as "Staff or Customer Browser"
-    participant App as "Next.js Image API"
-    participant Auth as "Supabase Auth"
-    participant Storage as "Supabase Storage"
-    participant Records as "Supabase PostgREST"
-
-    Browser->>App: POST /api/images multipart file and metadata
-    App->>Auth: Resolve session, user and role
-    Auth-->>App: User and access token
-    App->>Storage: Store object in website-images
-    Storage-->>App: Object upload result
-    App->>Records: Insert website_images metadata
-    alt Metadata insert succeeds
-        Records-->>App: ImageRecord
-        App-->>Browser: 201 ImageRecord with public_url
-    else Metadata insert fails
-        Records-->>App: Database error
-        App->>Storage: Delete newly uploaded object
-        Storage-->>App: Cleanup result
-        App-->>Browser: Error response
-    end
-    Browser->>App: POST /api/inquiries with attachment files
-    App->>Auth: Verify customer session
-    Auth-->>App: Customer identity and access token
-    App->>Storage: Upload private inquiry image
-    Storage-->>App: Private object path
-    App->>Records: Insert inquiry_images metadata
-    Records-->>App: Attachment record
-    Browser->>App: GET /api/images/signed-url with path
-    App->>Auth: Verify owner or staff access
-    Auth-->>App: Authorized identity
-    App->>Storage: Create signed URL for 300 seconds
-    Storage-->>App: Signed URL
-    App-->>Browser: 200 signed_url
-~~~
-
-## 12. Implementation references
-
-- Routes: `app/api/images/route.ts`, `app/api/images/[id]/route.ts`, `app/api/images/signed-url/route.ts`, `app/api/upload/route.ts`, `app/api/promotions/route.ts`, `app/api/inquiries/route.ts`
-- Client and storage helpers: `services/imageService.ts`, `services/inquiryService.ts`, `lib/supabase-storage.ts`, `lib/image-url.ts`
-- Types and UI: `types/images.ts`, `components/admin/ImageUploader.tsx`, `components/admin/EntityImageManager.tsx`, `components/ui/ManagedImage.tsx`, `components/inquiries/InquiryAttachments.tsx`
-- Database/storage migrations: `supabase/migrations/20261128000000_dynamic_image_management.sql`, `supabase/migrations/20261129000000_dynamic_image_management.sql`, `supabase/migrations/20261208215500_service_repair_inquiries.sql`
-- Setup context: `docs/SUPABASE_STORAGE_SETUP.md`
+1. **Public Read (`anon`):** `GET /rest/v1/web_active_banners` and `GET /rest/v1/web_catalogue` return `200 OK` with `image_path` / `gallery_paths`.
+2. **Anon Write Block:** `POST /storage/v1/object/website-images/...` or `POST /rest/v1/website_images` with only `ANON_KEY` returns `401` / `403`.
+3. **Customer Avatar Isolation:** Customer A can upload to `avatars/{A_uid}/...`, but fails with `403` if targeting `avatars/{B_uid}/...` or `products/...`.
+4. **Staff Upload & Scheduling:** Staff uploads a banner with future `promo_start_at`; `web_active_banners` hides it until `promo_start_at`, shows it during the window, and hides it after `promo_end_at`.
+5. **Orphan Prevention:** Deleting or replacing an image removes the old binary from Supabase Storage.
