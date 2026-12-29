@@ -218,7 +218,7 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
         ) : (
           <div className="product-stock is-in_stock">
             <span className="stock-dot" aria-hidden="true" />
-            {translate("In stock")} · {product.stock} {translate("available")}
+            {translate("In stock")}
           </div>
         )}
 
