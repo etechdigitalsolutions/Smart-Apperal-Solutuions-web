@@ -6,7 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
-import { Flower2, PackageOpen, Scissors, Shirt, Sparkles } from "lucide-react";
+import { ChevronRight, Flower2, PackageOpen, Scissors, Shirt, Sparkles } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
@@ -17,6 +17,7 @@ import FeaturedDealsBanner from "@/components/storefront/home/FeaturedDealsBanne
 import ProductCarousel from "@/components/storefront/home/ProductCarousel";
 import CategoryTile from "@/components/storefront/home/CategoryTile";
 import "@/styles/homepage-reference.css";
+
 
 type FeaturedCampaign = {
   campaign_id: string;
@@ -335,55 +336,25 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="dashboard-grid">
+          <div className="run-grid">
             {[
-              {
-                title: "Browse Equipment",
-                href: "/products",
-                image: "/images/dashboard-cards/browse-equipment.png",
-              },
-              {
-                title: "New Arrivals",
-                href: "/products?sort=newest",
-                icon: PackageOpen,
-              },
-              {
-                title: "Services & Repair",
-                href: "/services-repair",
-                image: "/images/dashboard-cards/services-repair.png",
-              },
-              {
-                title: "Installment Plans",
-                href: "/installments",
-                image: "/images/dashboard-cards/installment-plans.png",
-              },
-              {
-                title: "Track Your Order",
-                href: "/track-order",
-                image: "/images/dashboard-cards/track-order.png",
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.title}
-                  href={card.href}
-                  className={`dashboard-card${card.icon ? " dashboard-card-new" : ""}`}
-                  style={card.image ? { backgroundImage: `url('${card.image}')` } : undefined}
-                >
-                  <span className="dashboard-card-content">
-                    <h3>{translate(card.title)}</h3>
-                  </span>
-                  {Icon ? (
-                    <span className="dashboard-card-symbol" aria-hidden="true">
-                      <Icon size={48} strokeWidth={1.3} />
-                      <small>NEW</small>
-                    </span>
-                  ) : null}
-                  <span className="dashboard-card-arrow" aria-hidden="true">›</span>
-                </Link>
-              );
-            })}
+              { title: "Get Quotation", href: "/quotations", image: "get-quotation" },
+              { title: "Services & Repair", href: "/services-repair", image: "services-repair" },
+              { title: "Installment Plans", href: "/installments", image: "installment-plans" },
+              { title: "Track Your Order", href: "/track-order", image: "track-order" },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="run-card"
+                style={{ backgroundImage: `url('/images/dashboard-cards/${card.image}.png')` }}
+              >
+                <h3>{translate(card.title)}</h3>
+                <span className="run-card-arrow" aria-hidden="true">
+                  <ChevronRight size={18} strokeWidth={3} />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
