@@ -510,25 +510,6 @@ body:has(.homepage-reference) .nav-item-link a {
   object-fit: contain !important;
 }
 
-.homepage-reference .home-hero-image::after {
-  background: linear-gradient(0deg, rgba(12, 32, 59, 0.92), rgba(12, 32, 59, 0) 58%);
-}
-
-.homepage-reference .hero-image-note {
-  right: 18px;
-  bottom: 15px;
-  left: 18px;
-  color: #fff;
-}
-
-.homepage-reference .hero-image-note span {
-  font-size: 9px;
-}
-
-.homepage-reference .hero-image-note strong {
-  font-size: 12px;
-}
-
 .homepage-reference .home-hero-placeholder {
   display: flex;
   align-items: center;
