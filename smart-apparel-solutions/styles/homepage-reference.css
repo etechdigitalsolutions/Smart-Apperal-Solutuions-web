@@ -139,7 +139,7 @@ body:has(.homepage-reference) .nav-item-link a {
 .homepage-reference .banner-track {
   position: relative;
   width: 100%;
-  aspect-ratio: 820 / 312;
+  aspect-ratio: 1561 / 685; /* use your image's real width / height */
   height: auto;
 }
 
@@ -1589,11 +1589,7 @@ body:has(.homepage-reference) .footer-bottom {
 /* centre the slide dots */
 .homepage-reference .banner-dots { transform: none; }
 
-/* limit the banner's size on large screens */
-.homepage-reference .banner-track {
-  max-width: 1440px;
-  margin-inline: auto;
-}
+
 
 /* ===== Ready for the next run ===== */
 .homepage-reference .run-grid {
