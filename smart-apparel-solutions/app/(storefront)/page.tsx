@@ -6,7 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
-import { ChevronRight, Flower2, PackageOpen, Scissors, Shirt, Sparkles } from "lucide-react";
+import { ChevronRight, PackageOpen } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
@@ -28,36 +28,34 @@ type FeaturedCampaign = {
   is_published: boolean;
 };
 
+
 const applications = [
   {
     title: "Cutting & Preparation",
     copy: "Tools that keep every cut accurate and efficient.",
     tag: "cutting",
-    terms: ["cutting", "cutters"],
-    icon: Scissors,
+    image: "/images/homepage-categories/cutting-preparation.jpg",
   },
   {
     title: "Sewing & Construction",
     copy: "Single needle, overlock and interlock systems.",
     tag: "sewing-machines",
-    terms: ["sewing", "overlock", "interlock"],
-    icon: Shirt,
+    image: "/images/homepage-categories/sewing-construction.jpg",
   },
   {
     title: "Embroidery & Detail",
     copy: "Bring precision and personality to every piece.",
     tag: "embroidery",
-    terms: ["embroidery"],
-    icon: Flower2,
+    image: "/images/homepage-categories/embroidery-detail.jpg",
   },
   {
     title: "Finishing & Pressing",
     copy: "A polished finish for every production line.",
     tag: "ironing-finishing",
-    terms: ["ironing", "pressing", "finishing"],
-    icon: Sparkles,
+    image: "/images/homepage-categories/finishing-pressing.jpg",
   },
 ];
+
 
 const toCategorySlug = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -72,7 +70,6 @@ export default function HomePage() {
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [liveCategories, setLiveCategories] = useState<Category[]>([]);
   const [promotions, setPromotions] = useState<ManagedPromotion[]>([]);
-  const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
   const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
   const [featuredCampaign, setFeaturedCampaign] = useState<FeaturedCampaign | null>(null);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
@@ -135,15 +132,7 @@ export default function HomePage() {
           console.error(error instanceof Error ? error.message : "Unable to load promotions.");
         }
       });
-    listImages({ category: "homepage", perPage: 100 })
-      .then((items) => {
-        if (active) setHomepageImages(items);
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          console.error(error instanceof Error ? error.message : "Unable to load homepage images.");
-        }
-      });
+    
     listImages({ category: "brand", perPage: 100 })
       .then((items) => {
         if (active) setBrandImages(items);
@@ -270,54 +259,31 @@ export default function HomePage() {
             </div>
             <p>{translate("Start with the work you do. We'll help you find equipment that earns its place on the floor.")}</p>
           </div>
-          <div className="application-grid">
-            {applications.map((application, index) => {
-              const Icon = application.icon;
-              const applicationTerms = application.terms.map(toCategorySlug);
-              const matchingProduct = liveProducts.find((product) => {
-                const searchable = toCategorySlug(
-                  [product.category, product.name, ...product.tags].join(" "),
-                );
-                return applicationTerms.some((term) => searchable.includes(term));
-              });
-              const managedImage = homepageImages.find(
-                (image) => image.entity_id === String(index + 1) || image.entity_id === application.tag,
-              )?.public_url;
-              const image = managedImage || matchingProduct?.images[0] || FALLBACK_IMAGE_URL;
+          
+          <div className="fit-grid">
+          {applications.map((application) => (
+            <Link
+              key={application.tag}
+              href={`/products?category=${application.tag}`}
+              className="fit-card"
+            >
+              <span className="fit-media">
+                <ManagedImage
+                  src={application.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 760px) 50vw, 25vw"
+                  className="fit-image"
+                />
+              </span>
+              <span className="fit-body">
+                <h3>{translate(application.title)}</h3>
+                <p>{translate(application.copy)}</p>
+              </span>
+            </Link>
+          ))}
+        </div>
 
-              return (
-                <Link
-                  key={application.tag}
-                  href={`/products?category=${application.tag}`}
-                  className="application-card"
-                >
-                  <ManagedImage
-                    src={image}
-                    alt=""
-                    fill
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                    className="application-image"
-                  />
-
-                  <span className="application-overlay" />
-
-                  <span className="application-topline">
-                    <span className="application-number">0{index + 1}</span>
-                    <span className="application-icon">
-                      <Icon size={21} strokeWidth={1.7} />
-                    </span>
-                  </span>
-
-                  <span className="application-content">
-                    <h3>{translate(application.title)}</h3>
-                    <p>{translate(application.copy)}</p>
-                  </span>
-
-                  <span className="card-arrow">↗</span>
-                </Link>
-              );
-            })}
-          </div>
         </div>
       </section>
 
