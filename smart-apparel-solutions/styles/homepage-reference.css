@@ -1728,3 +1728,11 @@ body:has(.homepage-reference) .footer-bottom {
   .homepage-reference .fit-body h3 { font-size: 12px; }
   .homepage-reference .fit-body p { font-size: 11px; }
 }
+
+body:has(.homepage-reference) .language-select select {
+  height: 28px;
+  min-height: 28px;
+  font-size: 10px;
+  padding-inline: 5px;
+  border-radius: 6px;
+}
