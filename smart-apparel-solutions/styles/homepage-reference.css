@@ -198,8 +198,13 @@ body:has(.homepage-reference) .nav-item-link a {
 
 .homepage-reference .featured-deals-banner {
   width: min(calc(100% - 48px), 1180px);
-  margin: 38px auto 16px;
+  aspect-ratio: 1400 / 344;
+  margin: 24px auto 12px;
   border-radius: 13px;
+  background-image: url("/images/featured-products-banner.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
 }
 
 .homepage-reference .storefront-product-section {
@@ -1274,11 +1279,14 @@ body:has(.homepage-reference) .footer-bottom {
 
 
 
-  .homepage-reference .featured-deals-banner {
-    width: calc(100% - 28px);
-    margin-top: 22px;
-    border-radius: 10px;
-  }
+.homepage-reference .featured-deals-banner {
+  width: calc(100% - 28px);
+  margin-top: 16px;
+  border-radius: 10px;
+}
+.homepage-reference .featured-deals-banner {
+  margin-bottom: 8px;
+}
 
   .homepage-reference .product-carousel-item {
     flex-basis: calc((100% - 14px) / 2);
