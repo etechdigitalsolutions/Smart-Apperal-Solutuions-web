@@ -415,10 +415,13 @@ body:has(.homepage-reference) .nav-item-link a {
 
 .homepage-reference .home-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   align-items: center;
-  gap: clamp(28px, 5vw, 72px);
+  gap: clamp(24px, 3vw, 48px);
   min-height: 320px;
+}
+.homepage-reference .hero-lede-break {
+  display: block;
 }
 
 .homepage-reference .home-hero-copy {
@@ -1222,6 +1225,18 @@ body:has(.homepage-reference) .footer-bottom {
 }
 
 @media (max-width: 760px) {
+  .homepage-reference .home-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.homepage-reference .home-hero-copy {
+  display: none;
+}
+
+.homepage-reference .home-hero-image {
+  width: 100%;
+}
   body:has(.homepage-reference) .container {
     width: min(calc(100% - 28px), 1180px);
   }

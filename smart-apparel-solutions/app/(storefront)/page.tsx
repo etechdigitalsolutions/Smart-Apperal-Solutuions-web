@@ -224,7 +224,9 @@ export default function HomePage() {
             </h1>
 
             <p className="hero-lede">
-              {translate("Industrial sewing, cutting and finishing equipment selected for the people who keep Sri Lanka's apparel industry moving.")}
+              {translate("Industrial sewing, cutting and finishing equipment selected")}
+              <br className="hero-lede-break" />
+              {translate("for the people who keep Sri Lanka's apparel industry moving.")}
             </p>
 
             <div className="hero-actions">
@@ -236,10 +238,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="hero-proof">
-              <span>01</span>
-              {translate("Trusted machines for serious makers")}
-            </p>
+            
           </div>
           {heroSlides.length ? (
             <HeroSlideshow slides={heroSlides} />
