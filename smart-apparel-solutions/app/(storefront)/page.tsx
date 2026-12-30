@@ -188,10 +188,7 @@ export default function HomePage() {
     <div className="homepage-reference">
       <BannerSlideshow promotions={promotions} />
 
-      {campaignAvailable && (featuredProducts.length > 0 || featuredLoading) ? (
-        <FeaturedDealsBanner campaign={featuredCampaign} />
-      ) : null}
-
+      
       {featuredProducts.length > 0 || featuredLoading ? (
         <ProductCarousel
           title="Promotional picks"

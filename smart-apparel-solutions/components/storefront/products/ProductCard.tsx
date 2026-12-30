@@ -163,7 +163,7 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
                 <span className="product-countdown-unit" key={unit.label}>
                   <small>{translate(unit.label)}</small>
                   <strong>{unit.value}</strong>
-                  {index < 3 ? <span className="product-countdown-separator" aria-hidden="true">:</span> : null}
+                  {index < 3 ? <span className="product-countdown-separator" aria-hidden="true"></span> : null}
                 </span>
               ))}
             </div>
