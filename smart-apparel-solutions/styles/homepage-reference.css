@@ -138,7 +138,9 @@ body:has(.homepage-reference) .nav-item-link a {
 
 .homepage-reference .banner-track {
   position: relative;
-  height: clamp(210px, 25vw, 365px);
+  width: 100%;
+  aspect-ratio: 820 / 312;
+  height: auto;
 }
 
 .homepage-reference .banner-slide {
@@ -164,7 +166,7 @@ body:has(.homepage-reference) .nav-item-link a {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -1255,9 +1257,7 @@ body:has(.homepage-reference) .footer-bottom {
     display: none;
   }
 
-  .homepage-reference .banner-track {
-    height: clamp(180px, 44vw, 270px);
-  }
+
 
   .homepage-reference .featured-deals-banner {
     width: calc(100% - 28px);
@@ -1392,9 +1392,7 @@ body:has(.homepage-reference) .footer-bottom {
     padding: 5px;
   }
 
-  .homepage-reference .banner-track {
-    height: 185px;
-  }
+
 
   .homepage-reference .storefront-section-header h2 {
     font-size: 21px;
@@ -1475,4 +1473,12 @@ body:has(.homepage-reference) .footer-bottom {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* centre the slide dots */
+.homepage-reference .banner-dots { transform: none; }
+
+/* limit the banner's size on large screens */
+.homepage-reference .banner-track {
+  max-width: 1440px;
+  margin-inline: auto;
 }
