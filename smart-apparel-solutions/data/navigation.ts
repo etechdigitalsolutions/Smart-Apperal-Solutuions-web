@@ -45,16 +45,19 @@ export const navigation: NavItem[] = [
     slug: "mahamu",
     href: "/mahamu",
   },
-  {
-    label: "Services & Support",
-    slug: "services-support",
-    href: "/services-repair",
-    children: [
-      { label: "Services & Repair", slug: "services-repair", href: "/services-repair" },
-      { label: "Track Order", slug: "track-order", href: "/track-order" },
-      { label: "Apply for Credit Account", slug: "apply-for-credit-account", href: "/account/credit-application" },
-    ],
-  },
+ 
+{
+  label: "Services & Support",
+  slug: "services-support",
+  href: "/services-repair",
+  children: [
+    { label: "Services & Repair", slug: "services-repair", href: "/services-repair" },
+    { label: "Track Order", slug: "track-order", href: "/track-order" },
+    { label: "Apply for Credit Account", slug: "apply-for-credit-account", href: "/account/credit-application" },
+    { label: "Get a Quotation", slug: "get-quotation", href: "/quotations" },
+  ],
+},
+
   {
     label: "Company",
     slug: "company",

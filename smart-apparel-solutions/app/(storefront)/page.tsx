@@ -359,26 +359,6 @@ export default function HomePage() {
         </div>
       ) : null}
 
-      <section className="section service-callout">
-        <div className="container service-callout-inner">
-          <div>
-            <p className="eyebrow">{translate("More than a machine")}</p>
-            <h2>{translate("Keep production moving.")}</h2>
-            <p>
-              {translate("Need a recommendation, installation, or a part that keeps a familiar machine running? Our team knows the work behind the work.")}
-            </p>
-          </div>
-          <div className="service-actions">
-            <Link href="/services-repair" className="btn btn-primary">
-              {translate("Service & repair")}
-            </Link>
-            <Link href="/quotations" className="btn btn-light">
-              {translate("Get a quotation")}
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {brandLogos.length ? (
         <section className="section home-section brand-section">
           <div className="container">
