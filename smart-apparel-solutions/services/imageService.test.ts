@@ -115,7 +115,7 @@ describe("mapHomepageGalleryImages", () => {
 });
 
 describe("fetchHomepageGalleryImages", () => {
-  it("requests featured product card images", async () => {
+  it("requests workshop hero images", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ success: true, data: [] }), {
         headers: { "Content-Type": "application/json" },
@@ -126,7 +126,7 @@ describe("fetchHomepageGalleryImages", () => {
     await fetchHomepageGalleryImages();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/api/images?category=featured_product_card&per_page=100",
+      "/api/images?category=workshop_hero&per_page=100",
     );
   });
 });

@@ -14,7 +14,7 @@ const inFlightLists = new Map<string, Promise<ImageRecord[]>>();
 let cacheGeneration = 0;
 
 export type ImageFilters = {
-  category?: ImageCategory | "featured_product_card";
+  category?: ImageCategory | "featured_product_card" | "workshop_hero";
   entityType?: string;
   entityId?: string;
   active?: boolean;
@@ -125,7 +125,7 @@ export function mapHomepageGalleryImages(records: ImageRecord[]): HomepageGaller
 }
 
 export async function fetchHomepageGalleryImages(): Promise<HomepageGalleryImage[]> {
-  const records = await listImages({ category: "featured_product_card", perPage: 100 });
+  const records = await listImages({ category: "workshop_hero", perPage: 100 });
   return mapHomepageGalleryImages(records);
 }
 
