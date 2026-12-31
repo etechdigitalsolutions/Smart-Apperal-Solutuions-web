@@ -63,10 +63,6 @@ export default function CartItem({ item }: CartItemProps) {
               <Link href={`/products/${product.slug}`}>{product.name}</Link>
             </h3>
           </div>
-
-          <strong className="cart-item-price">
-            {formatCurrency(product.price, "LKR", language)}
-          </strong>
         </div>
 
         <div className="cart-item-meta">
