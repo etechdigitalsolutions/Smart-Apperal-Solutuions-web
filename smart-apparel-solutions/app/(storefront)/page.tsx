@@ -250,12 +250,14 @@ export default function HomePage() {
       <section className="section home-section homepage-fit-section">
         <div className="container">
           <div className="section-intro homepage-section-intro">
-            <div>
-              <p className="eyebrow">{translate("Find your fit")}</p>
-              <h2>{translate("What are you making?")}</h2>
-            </div>
-            <p>{translate("Start with the work you do. We'll help you find equipment that earns its place on the floor.")}</p>
+          <div>
+            <p className="eyebrow">{translate("Your workshop, simplified")}</p>
+            <h2>{translate("Ready for the next run?")}</h2>
+            <p className="dashboard-description">
+              {translate("Everything you need to keep your production moving, all in one place.")}
+            </p>
           </div>
+        </div>
           
           <div className="fit-grid">
           {applications.map((application) => (
@@ -298,22 +300,50 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="run-grid">
+          <div className="fit-grid">
             {[
-              { title: "Get Quotation", href: "/quotations", image: "get-quotation" },
-              { title: "Services & Repair", href: "/services-repair", image: "services-repair" },
-              { title: "Installment Plans", href: "/installments", image: "installment-plans" },
-              { title: "Track Your Order", href: "/track-order", image: "track-order" },
+              {
+                title: "Get Quotation",
+                copy: "Request custom pricing for bulk or workshop orders.",
+                href: "/quotations",
+                image: "/images/dashboard-cards/get-quotation.png",
+              },
+              {
+                title: "Services & Repair",
+                copy: "Expert maintenance and genuine spare parts support.",
+                href: "/services-repair",
+                image: "/images/dashboard-cards/services-repair.png",
+              },
+              {
+                title: "Installment Plans",
+                copy: "Flexible monthly payment options for your business.",
+                href: "/installments",
+                image: "/images/dashboard-cards/installment-plans.png",
+              },
+              {
+                title: "Track Your Order",
+                copy: "Real-time delivery updates from warehouse to floor.",
+                href: "/track-order",
+                image: "/images/dashboard-cards/track-order.png",
+              },
             ].map((card) => (
               <Link
                 key={card.href}
                 href={card.href}
-                className="run-card"
-                style={{ backgroundImage: `url('/images/dashboard-cards/${card.image}.png')` }}
+                className="fit-card"
               >
-                <h3>{translate(card.title)}</h3>
-                <span className="run-card-arrow" aria-hidden="true">
-                  <ChevronRight size={18} strokeWidth={3} />
+                <span className="fit-media">
+                  <ManagedImage
+                    src={card.image}
+                    alt={card.title}
+                    fill
+                    sizes="(max-width: 760px) 50vw, 25vw"
+                    className="fit-image"
+                  />
+                </span>
+                <span className="fit-body">
+                  <h3>{translate(card.title)}</h3>
+                  <p>{translate(card.copy)}</p>
                 </span>
               </Link>
             ))}
@@ -325,14 +355,14 @@ export default function HomePage() {
       <section className="section home-section homepage-category-section">
         <div className="container">
           <div className="section-intro homepage-section-intro">
-            <div>
-              <p className="eyebrow">{translate("The right tools, together")}</p>
-              <h2>{translate("Build your line")}</h2>
-            </div>
+          <div>
+            <p className="eyebrow">{translate("The right tools, together")}</p>
+            <h2>{translate("Build your line")}</h2>
             <p>
               {translate("From first stitch to final press, explore the equipment families that make a complete workshop.")}
             </p>
           </div>
+        </div>
           <div className="category-tile-grid">
             {collections.map((category) => {
               return (

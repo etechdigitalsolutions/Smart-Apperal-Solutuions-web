@@ -1997,3 +1997,59 @@ body:has(.homepage-reference) .language-select select {
   padding-inline: 5px;
   border-radius: 6px;
 }
+
+/* Descriptions directly underneath homepage section headings */
+.homepage-reference .homepage-section-intro {
+  align-items: flex-start;
+}
+.homepage-reference .homepage-section-intro > div > p:not(.eyebrow) {
+  max-width: 420px;
+  margin: 7px 0 0;
+  color: #747f91;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.homepage-reference .homepage-section-intro > div > .dashboard-description {
+  max-width: 420px;
+}
+
+/* Keep homepage descriptions directly below their headings */
+.homepage-reference .homepage-section-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.homepage-reference .homepage-section-intro > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.homepage-reference .homepage-section-intro > div p,
+.homepage-reference .homepage-section-intro > p {
+  max-width: 520px;
+  margin: 0;
+  color: #747f91;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.homepage-reference .what-sew-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+}
+
+.homepage-reference .what-sew-heading p {
+  max-width: 520px;
+  margin: 0;
+  color: #707b8c;
+  font-size: 11px;
+  line-height: 1.6;
+}
