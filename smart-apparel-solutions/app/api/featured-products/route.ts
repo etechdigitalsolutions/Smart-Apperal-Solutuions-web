@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, isSupabaseConfigured, supabaseFetch } from "@/lib/supabase-server";
 import { mapProduct } from "@/lib/catalog-product";
+import { getFeaturedProductPriceFields, type FeaturedPricingRow } from "@/lib/featured-product-pricing";
 import type { Product } from "@/types";
 
 type Campaign = {
@@ -12,7 +13,7 @@ type Campaign = {
   is_published: boolean;
 };
 
-type ItemRow = { campaign_id: string; item_id: string; display_order: number };
+type ItemRow = { campaign_id: string; item_id: string; display_order: number } & FeaturedPricingRow;
 
 class FeaturedProductsSchemaUnavailable extends Error {
   constructor() {
@@ -90,7 +91,7 @@ async function getCampaign(accessToken?: string, staff = false) {
 
 async function getItems(campaignId: string, accessToken?: string) {
   const response = await supabaseFetch(
-    `/featured_product_items?select=*&campaign_id=eq.${campaignId}&order=display_order.asc,item_id.asc`,
+    `/featured_product_items?select=campaign_id,item_id,display_order,original_price,promo_price&campaign_id=eq.${campaignId}&order=display_order.asc,item_id.asc`,
     {},
     accessToken,
   );
@@ -110,7 +111,12 @@ async function getProducts(items: ItemRow[]): Promise<Product[]> {
   const products: Product[] = [];
   for (const item of items.slice(0, 12)) {
     const product = byId.get(item.item_id);
-    if (product) products.push(product);
+    if (product) {
+      products.push({
+        ...product,
+        ...getFeaturedProductPriceFields(product.price, item),
+      });
+    }
   }
   return products;
 }

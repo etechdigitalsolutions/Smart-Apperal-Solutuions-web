@@ -127,7 +127,11 @@ export default function ProductCarousel({
             ? Array.from({ length: 6 }, (_, index) => <ProductSkeleton key={index} />)
             : visibleProducts.map((product) => (
                 <div className="product-carousel-item" key={product.id}>
-                  <ProductCard product={product} promotionEndsAt={promotionEndsAt} />
+                  <ProductCard
+                    product={product}
+                    promotionEndsAt={promotionEndsAt}
+                    promotionalPriceFormat
+                  />
                 </div>
               ))}
         </div>

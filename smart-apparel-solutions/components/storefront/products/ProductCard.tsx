@@ -19,6 +19,7 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   promotionEndsAt?: string;
+  promotionalPriceFormat?: boolean;
 };
 
 function getRemainingTime(end: number, now: number) {
@@ -31,7 +32,11 @@ function getRemainingTime(end: number, now: number) {
   };
 }
 
-export default function ProductCard({ product, promotionEndsAt }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  promotionEndsAt,
+  promotionalPriceFormat = false,
+}: ProductCardProps) {
   const { showToast } = useToast();
   const mediaImage = product.images[0] || "/images/logo/smart-apperal-logo.png";
   const isUnavailable =
@@ -59,6 +64,8 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
   const discountPercent = savings > 0 && product.comparePrice
     ? Math.round((savings / product.comparePrice) * 100)
     : 0;
+  const formatPrice = (amount: number) =>
+    formatCurrency(amount, promotionalPriceFormat ? "Rs." : "LKR", language);
 
   const labelBadges = product.badges.filter((b) => !b.includes("%") && b !== "Out of Stock");
   const promotionEnd = promotionEndsAt ? Date.parse(promotionEndsAt) : Number.NaN;
@@ -96,7 +103,7 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
         <div className="product-badges">
           {savings > 0 && (
             <span className="badge-off">
-              <Tag size={14} /> {discountPercent}% off · Save {formatCurrency(savings, "LKR", language)}
+              <Tag size={14} /> {discountPercent}% off · Save {formatPrice(savings)}
             </span>
           )}
           {labelBadges.map((badge) => (
@@ -171,9 +178,9 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
         <h3>{product.name}</h3>
 
         <div className="product-pricing">
-          <strong>{formatCurrency(product.price, "LKR", language)}</strong>
+          <strong>{formatPrice(product.price)}</strong>
           {product.comparePrice && product.comparePrice > product.price ? <span className="strike">
-            {formatCurrency(product.comparePrice, "LKR", language)}
+            {formatPrice(product.comparePrice)}
           </span> : null}
         </div>
 

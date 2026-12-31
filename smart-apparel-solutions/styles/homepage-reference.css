@@ -2215,6 +2215,11 @@ body:has(.homepage-reference) .language-select select {
     margin-bottom: 10px;
   }
 
+  .homepage-reference .product-carousel-track {
+    margin-top: -22px;
+    padding-top: 22px;
+  }
+
   .homepage-reference .banner-img {
     width: 100%;
     height: 100%;
