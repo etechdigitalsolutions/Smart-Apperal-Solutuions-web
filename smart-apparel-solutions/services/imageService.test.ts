@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { selectHomepageGalleryImages } from "@/services/imageService";
-import type { HomepageGalleryImage } from "@/types/images";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  fetchHomepageGalleryImages,
+  mapHomepageGalleryImages,
+  selectHomepageGalleryImages,
+} from "@/services/imageService";
+import type { HomepageGalleryImage, ImageRecord } from "@/types/images";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const galleryImage = (
   overrides: Partial<HomepageGalleryImage> = {},
@@ -68,5 +76,57 @@ describe("selectHomepageGalleryImages", () => {
       selectHomepageGalleryImages(records, false, Date.parse("2026-06-01T00:00:00Z"))
         .map((item) => item.image_id),
     ).toEqual(["first", "second-image", "later"]);
+  });
+});
+
+describe("mapHomepageGalleryImages", () => {
+  it("uses the public URL resolved by the image API", () => {
+    const record = {
+      image_id: "gallery-image",
+      bucket_name: "website-images",
+      storage_path: "products/gallery.webp",
+      file_name: "gallery.webp",
+      mime_type: "image/webp",
+      file_size_bytes: 1200,
+      width: 1200,
+      height: 900,
+      category: "product_gallery",
+      device_variant: "all",
+      entity_type: "product",
+      entity_id: null,
+      alt_text: null,
+      caption: null,
+      link_url: null,
+      display_order: 0,
+      is_public: true,
+      is_active: true,
+      promo_start_at: null,
+      promo_end_at: null,
+      uploaded_by_auth_id: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+      public_url: "https://images.example.test/products/gallery.webp",
+    } satisfies ImageRecord;
+
+    expect(mapHomepageGalleryImages([record])).toMatchObject([
+      { image_id: "gallery-image", public_url: record.public_url },
+    ]);
+  });
+});
+
+describe("fetchHomepageGalleryImages", () => {
+  it("requests featured product card images", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ success: true, data: [] }), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchHomepageGalleryImages();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/images?category=featured_product_card&per_page=100",
+    );
   });
 });

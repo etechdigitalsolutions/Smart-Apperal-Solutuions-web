@@ -7,6 +7,7 @@ import {
   useMemo,
   useReducer,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -39,6 +40,10 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | undefined>(
   undefined
 );
+
+const subscribeToNothing = () => () => {};
+const getClientMountSnapshot = () => true;
+const getServerMountSnapshot = () => false;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(
@@ -183,11 +188,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
 export function useCart() {
   const context = useContext(CartContext);
+  const isMounted = useSyncExternalStore(
+    subscribeToNothing,
+    getClientMountSnapshot,
+    getServerMountSnapshot,
+  );
 
   if (!context) {
     throw new Error(
       "useCart must be used inside a CartProvider"
     );
+  }
+
+  if (!isMounted) {
+    return {
+      ...context,
+      items: initialCartState.items,
+      itemCount: 0,
+      subtotal: 0,
+    };
   }
 
   return context;

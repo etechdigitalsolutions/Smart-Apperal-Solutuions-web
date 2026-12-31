@@ -1,6 +1,5 @@
 "use client";
 
-import { FALLBACK_IMAGE_URL, getPublicImageUrl } from "@/lib/image-url";
 import type {
   DeviceVariant,
   HomepageGalleryImage,
@@ -15,7 +14,7 @@ const inFlightLists = new Map<string, Promise<ImageRecord[]>>();
 let cacheGeneration = 0;
 
 export type ImageFilters = {
-  category?: ImageCategory;
+  category?: ImageCategory | "featured_product_card";
   entityType?: string;
   entityId?: string;
   active?: boolean;
@@ -101,31 +100,33 @@ export function selectHomepageGalleryImages(
     );
 }
 
+export function mapHomepageGalleryImages(records: ImageRecord[]): HomepageGalleryImage[] {
+  return records.flatMap((record) => {
+    if (!record.storage_path.trim() || !record.public_url) return [];
+    return [{
+      image_id: record.image_id,
+      storage_path: record.storage_path,
+      file_name: record.file_name,
+      alt_text: record.alt_text,
+      caption: record.caption,
+      link_url: record.link_url,
+      entity_type: record.entity_type,
+      entity_id: record.entity_id,
+      display_order: record.display_order,
+      width: record.width,
+      height: record.height,
+      device_variant: record.device_variant,
+      promo_start_at: record.promo_start_at,
+      promo_end_at: record.promo_end_at,
+      created_at: record.created_at,
+      public_url: record.public_url,
+    }];
+  });
+}
+
 export async function fetchHomepageGalleryImages(): Promise<HomepageGalleryImage[]> {
-    const records = await listImages({ category: "product_gallery", perPage: 100 });
-    return records.flatMap((record) => {
-      if (!record.storage_path.trim()) return [];
-      const publicUrl = getPublicImageUrl(record.storage_path);
-      if (publicUrl === FALLBACK_IMAGE_URL) return [];
-      return [{
-        image_id: record.image_id,
-        storage_path: record.storage_path,
-        file_name: record.file_name,
-        alt_text: record.alt_text,
-        caption: record.caption,
-        link_url: record.link_url,
-        entity_type: record.entity_type,
-        entity_id: record.entity_id,
-        display_order: record.display_order,
-        width: record.width,
-        height: record.height,
-        device_variant: record.device_variant,
-        promo_start_at: record.promo_start_at,
-        promo_end_at: record.promo_end_at,
-        created_at: record.created_at,
-        public_url: publicUrl,
-      }];
-    });
+  const records = await listImages({ category: "featured_product_card", perPage: 100 });
+  return mapHomepageGalleryImages(records);
 }
 
 let promotionsCache: { expiresAt: number; data: ManagedPromotionsResult } | null = null;

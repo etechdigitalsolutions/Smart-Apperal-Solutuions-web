@@ -6,11 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
-<<<<<<< HEAD
 import { ChevronRight } from "lucide-react";
-=======
-import { ChevronRight, Flower2, Scissors, Shirt, Sparkles } from "lucide-react";
->>>>>>> c740d519029a1b7d9c949fceecd3f5ab4f574fb6
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import {
