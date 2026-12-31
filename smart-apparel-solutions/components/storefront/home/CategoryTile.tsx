@@ -1,5 +1,5 @@
+
 import Link from "next/link";
-import { ArrowUpRight, Image as ImageIcon } from "lucide-react";
 import ManagedImage from "@/components/ui/ManagedImage";
 import type { Category } from "@/types";
 
@@ -8,29 +8,46 @@ type Props = {
   productCount: number;
 };
 
-export default function CategoryTile({ category, productCount }: Props) {
+const studioCategoryImages: Record<string, string> = {
+  accessories: "/images/studio-categories/accessories.jpg",
+  apparel: "/images/studio-categories/apparel.jpg",
+  "automated-machines": "/images/studio-categories/automated-machines.jpg",
+  "button-attach-machines": "/images/studio-categories/button-attach-machines.jpg",
+  "cloth-cutting-machines": "/images/studio-categories/cloth-cutting-machines.jpg",
+};
+
+const studioCategoryTitles: Record<string, string> = {
+  accessories: "Accessories",
+  apparel: "Apparel",
+  "automated-machines": "Automated Machines",
+  "button-attach-machines": "Button Attach Machines",
+  "cloth-cutting-machines": "Cloth Cutting Machines",
+};
+
+export default function CategoryTile({ category }: Props) {
+  const key = category.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const image = studioCategoryImages[key] || category.image;
+  const title = studioCategoryTitles[key] || category.name;
+
   return (
     <Link
       href={`/products?category=${encodeURIComponent(category.slug)}`}
       className="category-tile"
     >
       <span className="category-tile-media">
-        {category.image ? (
+        {image && (
           <ManagedImage
-            src={category.image}
-            alt=""
+            src={image}
+            alt={title}
             fill
-            sizes="(max-width: 640px) 42vw, 180px"
+            sizes="(max-width: 640px) 50vw, 20vw"
+            className="category-tile-image"
           />
-        ) : (
-          <ImageIcon size={30} strokeWidth={1.5} aria-hidden="true" />
         )}
       </span>
       <span className="category-tile-copy">
-        <strong>{category.name}</strong>
-        <small>{productCount} products</small>
+        <strong>{title}</strong>
       </span>
-      <ArrowUpRight size={16} aria-hidden="true" />
     </Link>
   );
 }

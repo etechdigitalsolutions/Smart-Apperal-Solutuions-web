@@ -257,10 +257,10 @@ export default function HomePage() {
         <div className="container">
           <div className="section-intro homepage-section-intro">
           <div>
-            <p className="eyebrow">{translate("Your workshop, simplified")}</p>
-            <h2>{translate("Ready for the next run?")}</h2>
+            <p className="eyebrow">{translate("Find your fit")}</p>
+            <h2>{translate("What are you making?")}</h2>
             <p className="dashboard-description">
-              {translate("Everything you need to keep your production moving, all in one place.")}
+              {translate("Start with the work you do. We'll help you find equipment that earns its place on the floor.")}
             </p>
           </div>
         </div>

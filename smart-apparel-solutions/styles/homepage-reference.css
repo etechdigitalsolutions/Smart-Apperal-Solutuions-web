@@ -2331,3 +2331,144 @@ body:has(.homepage-reference) .language-select select {
     font-size: 7px;
   }
 }
+
+
+.homepage-reference .category-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--home-border);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--home-text);
+  box-shadow: 0 2px 7px rgba(12, 32, 59, 0.035);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.homepage-reference .category-tile:hover {
+  border-color: #c5d1ef;
+  box-shadow: 0 6px 16px rgba(12, 32, 59, 0.08);
+  transform: none;
+}
+
+.homepage-reference .category-tile-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: #f2f4f8;
+}
+
+.homepage-reference .category-tile-image {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.homepage-reference .category-tile-copy {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  padding: 10px 12px;
+}
+
+.homepage-reference .category-tile-copy strong {
+  color: var(--home-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.homepage-reference .category-tile-copy small,
+.homepage-reference .category-tile > svg {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .homepage-reference .category-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .homepage-reference .category-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .homepage-reference .category-tile-copy {
+    min-height: 46px;
+    padding: 9px;
+  }
+
+  .homepage-reference .category-tile-copy strong {
+    font-size: 11px;
+  }
+}
+/* Build your line - full bleed category images */
+.homepage-reference .category-tile {
+  display: flex !important;
+  flex-direction: column;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.homepage-reference .category-tile-media {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 190px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 11px 11px 0 0;
+  background: #f2f4f8;
+}
+
+.homepage-reference .category-tile-media img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+.homepage-reference .category-tile-copy {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  padding: 10px 14px !important;
+}
+
+.homepage-reference .category-tile:hover {
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  .homepage-reference .category-tile-media {
+    height: 150px !important;
+  }
+}
+/* ===== Mobile: poster fills the hero card ===== */
+@media (max-width: 760px) {
+  .homepage-reference .home-hero-image {
+    aspect-ratio: 4 / 5; /* matches a tall poster */
+  }
+
+  .homepage-reference .home-hero-image img {
+    padding: 0;
+    object-fit: contain !important; /* never crops */
+  }
+}
