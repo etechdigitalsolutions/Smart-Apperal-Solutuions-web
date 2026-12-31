@@ -2053,3 +2053,183 @@ body:has(.homepage-reference) .language-select select {
   font-size: 11px;
   line-height: 1.6;
 }
+
+/* ===== Fit product image, same card size ===== */
+.homepage-reference .product-carousel-item .product-media {
+  background: #fff; /* blends with the white photo background */
+}
+
+.homepage-reference .product-carousel-item .product-media > a {
+  position: relative;
+  aspect-ratio: 1.55 / 1; /* original height */
+}
+
+.homepage-reference .product-carousel-item .product-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 4px 8px 48px; /* bottom space = timer */
+  object-fit: contain;
+  object-position: center;
+}
+
+/* slimmer timer, so the photo gets more room */
+.homepage-reference .product-carousel-item .product-card-countdown {
+  padding: 6px 4px 5px;
+  background: #2450d8;
+}
+
+.homepage-reference .product-carousel-item .product-countdown-unit {
+  gap: 2px;
+}
+
+.homepage-reference .product-carousel-item .product-countdown-unit strong {
+  width: 28px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.homepage-reference .product-carousel-item .product-countdown-unit:not(:last-of-type)::after {
+  bottom: 5px;
+}
+
+/* smaller badge, so it covers less of the photo */
+.homepage-reference .product-carousel-item .product-badges .badge {
+  margin: 0;
+  padding: 3px 7px;
+  font-size: 8px;
+}
+
+/* narrow cards: the label sits above the timer, so leave more space */
+@container (max-width: 230px) {
+  .homepage-reference .product-carousel-item .product-media img {
+    padding-bottom: 58px;
+  }
+}
+/* ===== Mobile: compact one-row countdown ===== */
+@container (max-width: 230px) {
+  .homepage-reference .product-carousel-item .product-card-countdown {
+    flex-wrap: nowrap;
+    gap: 7px;
+    padding: 3px 2px;
+  }
+
+  /* hide "Offer Ends In" and the badge to make room */
+  .homepage-reference .product-carousel-item .product-card-countdown .product-countdown-label,
+  .homepage-reference .product-carousel-item .product-badges {
+    display: none;
+  }
+
+  .homepage-reference .product-carousel-item .product-card-countdown .product-countdown-unit {
+    min-width: 22px;
+    gap: 1px;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit small {
+    font-size: 6.5px;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit strong {
+    width: 22px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit:not(:last-of-type)::after {
+    right: -5px;
+    bottom: 3px;
+  }
+
+  .homepage-reference .product-carousel-item .product-media img {
+    padding: 3px 3px 34px; /* photo sits above the timer */
+  }
+}
+@media (max-width: 640px) {
+  .homepage-reference .product-carousel-item .product-media > a {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .homepage-reference .product-carousel-item .product-card-countdown {
+    top: calc(7px + (100cqw - 14px) / 1.2);
+  }
+}
+/* ===== Wider homepage on desktop ===== */
+@media (min-width: 1025px) {
+  body:has(.homepage-reference) .container,
+  .homepage-reference .what-sew-container,
+  .homepage-reference .featured-deals-banner {
+    width: calc(100% - 64px);
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+
+  body:has(.homepage-reference) .container {
+    padding-inline: 0;
+  }
+
+  /* stop these cards getting too tall as they widen */
+  .homepage-reference .run-card {
+    aspect-ratio: 1 / 1;
+  }
+}
+/* ===== Hero banner: fit the screen, no cropping ===== */
+@media (min-width: 761px) {
+  .homepage-reference .banner-track {
+    aspect-ratio: 1561 / 685;
+    max-height: calc(100svh - 158px); /* 158px = header height */
+  }
+
+  .homepage-reference .banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* whole image, never cropped */
+  }
+
+  /* keep the dots off the website address */
+  .homepage-reference .banner-dots {
+    bottom: 11%;
+  }
+}
+/* ===== Banner: full width, same height ===== */
+@media (min-width: 761px) {
+  .homepage-reference .banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+}
+
+/* ===== Mobile: bigger hero card, less grey space ===== */
+@media (max-width: 760px) {
+  .homepage-reference .home-hero {
+    padding: 12px 0;
+  }
+
+  .homepage-reference .home-hero .container {
+    width: calc(100% - 24px);
+    padding-inline: 0;
+  }
+
+  .homepage-reference .home-hero-grid {
+    min-height: 0;
+  }
+
+  .homepage-reference .home-hero-image {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 1 / 1; /* taller card */
+    border-radius: 14px;
+  }
+
+  .homepage-reference .home-hero-image img {
+    padding: 8px 8px 72px; /* bigger photo, space for the text */
+    object-fit: contain !important;
+  }
+
+  /* shorter dark fade, so the product stays clear */
+  .homepage-reference .home-hero-image::after {
+    background: linear-gradient(0deg, rgba(12, 32, 59, 0.92), rgba(12, 32, 59, 0) 40%);
+  }
+}
