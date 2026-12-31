@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Montserrat } from "next/font/google";
 import { CartProvider } from "@/hooks/useCart";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
@@ -15,10 +16,9 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import { ToastProvider } from "@/context/ToastContext";
 import FormValidationMessages from "@/components/ui/FormValidationMessages"; // new
 
-const inter = localFont({
-  src: "./fonts/inter-latin.woff2",
-  weight: "100 900",
-  variable: "--font-sans",
+const montserrat = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sans", // same name Inter used
   display: "swap",
 });
 
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable}`}>
+      <body className={`${montserrat.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable}`}>
         <FormValidationMessages /> {/* new */}
         <LanguageProvider>
           <AuthProvider>
