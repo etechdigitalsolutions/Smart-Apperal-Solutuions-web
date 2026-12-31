@@ -9822,8 +9822,7 @@ body .auth-field-input {
   display: block;
   width: 100%;
   height: 360px;
-  object-fit: contain;
-  background: #f8fafc;
+  object-fit: cover;
 }
 
 .services-update-content {
