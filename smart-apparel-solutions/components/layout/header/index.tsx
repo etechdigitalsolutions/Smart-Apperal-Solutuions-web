@@ -142,7 +142,10 @@ export default function Header() {
     <header id="top" className={`site-header${isHidden ? " is-hidden" : ""}`}>
       <div className="announcement-bar">
         <div className="container announcement-inner">
-          <span>{translate(config.announcement)}</span>
+          <span>
+            {translate(config.announcement).replace("071 206 1850", "")}
+            <span className="announcement-phone whitespace-nowrap">071 206 1850</span>
+          </span>
           <Link href={config.whatsappUrl} target="_blank" rel="noreferrer">
             <span className="header-whatsapp-link">
             <Image

@@ -1450,7 +1450,12 @@ body:has(.homepage-reference) .footer-bottom {
   }
 
   body:has(.homepage-reference) .footer-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body:has(.homepage-reference) .footer-brand-column,
+  body:has(.homepage-reference) .footer-contact-column {
+    grid-column: 1 / -1;
   }
 
   body:has(.homepage-reference) .footer-bottom {
@@ -2251,5 +2256,72 @@ body:has(.homepage-reference) .language-select select {
   /* shorter dark fade, so the product stays clear */
   .homepage-reference .home-hero-image::after {
     background: linear-gradient(0deg, rgba(12, 32, 59, 0.92), rgba(12, 32, 59, 0) 40%);
+  }
+}
+
+@media (max-width: 640px) {
+  .homepage-reference .product-carousel-item .product-media img {
+    padding: 8px;
+  }
+
+  .homepage-reference .product-carousel-item .product-card-countdown {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    transform: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 3px;
+    margin: 0 7px;
+    padding: 4px 5px;
+    border-radius: 0;
+    background: #2450d8;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .homepage-reference .product-carousel-item .product-card-countdown .product-countdown-label {
+    display: block;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    font-size: 7px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .homepage-reference .product-card-countdown > :has(> .product-countdown-unit) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 1px;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit small {
+    font-size: 6px;
+    white-space: nowrap;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit strong {
+    width: 20px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 9px;
+  }
+
+  .homepage-reference .product-carousel-item .product-countdown-unit:not(:last-of-type)::after {
+    content: "|";
+    right: -2px;
+    bottom: 3px;
+    font-size: 7px;
   }
 }

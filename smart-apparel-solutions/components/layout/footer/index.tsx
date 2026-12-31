@@ -212,14 +212,6 @@ export default function Footer() {
             >
               <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
             </Link>
-          </div>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <p>{translate("© 2026 Smart Apparel Solutions. All rights reserved.")}</p>
-
-          <div className="footer-bottom-actions">
             <Link
               href={config.whatsappUrl}
               target="_blank"
@@ -230,7 +222,14 @@ export default function Footer() {
             >
               <Image src="/images/social/whatsapp.png" alt="" width={22} height={22} />
             </Link>
+          </div>
+          </div>
+        </div>
 
+        <div className="footer-bottom">
+          <p>{translate("© 2026 Smart Apparel Solutions. All rights reserved.")}</p>
+
+          <div className="footer-bottom-actions">
             <Link href="#top" className="back-to-top" aria-label={translate("Back to top")} title={translate("Back to top")}>
               <ArrowUp size={20} strokeWidth={2.5} aria-hidden="true" />
             </Link>

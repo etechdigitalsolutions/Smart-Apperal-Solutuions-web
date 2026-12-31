@@ -146,29 +146,29 @@ export default function ProductCard({ product, promotionEndsAt }: ProductCardPro
         </motion.button>
       </div>
 
+      {Number.isFinite(promotionEnd) ? (
+        <div className="product-card-countdown" role="timer" aria-live="off">
+          <span className="product-countdown-label">{translate("Offer Ends In")}</span>
+          <div className="product-countdown-units">
+            {([
+              { label: "Days", value: remainingTime ? String(remainingTime.days) : "--" },
+              { label: "Hr", value: remainingTime ? String(remainingTime.hours).padStart(2, "0") : "--" },
+              { label: "Min", value: remainingTime ? String(remainingTime.minutes).padStart(2, "0") : "--" },
+              { label: "Sec", value: remainingTime ? String(remainingTime.seconds).padStart(2, "0") : "--" },
+            ] as const).map((unit, index) => (
+              <span className="product-countdown-unit" key={unit.label}>
+                <small>{translate(unit.label)}</small>
+                <strong>{unit.value}</strong>
+                {index < 3 ? <span className="product-countdown-separator" aria-hidden="true"></span> : null}
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="product-body">
         <p className="product-brand">{product.brand}</p>
         <h3>{product.name}</h3>
-
-        {Number.isFinite(promotionEnd) ? (
-          <div className="product-card-countdown" role="timer" aria-live="off">
-            <span className="product-countdown-label">{translate("Offer Ends In")}</span>
-            <div className="product-countdown-units">
-              {([
-                { label: "Days", value: remainingTime ? String(remainingTime.days) : "--" },
-                { label: "Hr", value: remainingTime ? String(remainingTime.hours).padStart(2, "0") : "--" },
-                { label: "Min", value: remainingTime ? String(remainingTime.minutes).padStart(2, "0") : "--" },
-                { label: "Sec", value: remainingTime ? String(remainingTime.seconds).padStart(2, "0") : "--" },
-              ] as const).map((unit, index) => (
-                <span className="product-countdown-unit" key={unit.label}>
-                  <small>{translate(unit.label)}</small>
-                  <strong>{unit.value}</strong>
-                  {index < 3 ? <span className="product-countdown-separator" aria-hidden="true"></span> : null}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
 
         <div className="product-pricing">
           <strong>{formatCurrency(product.price, "LKR", language)}</strong>
