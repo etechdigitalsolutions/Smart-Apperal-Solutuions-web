@@ -1994,3 +1994,10 @@ body:has(.homepage-reference) .footer-bottom {
   .homepage-reference .product-carousel-item .product-countdown-unit strong { width: 26px; height: 24px; font-size: 12px; }
 }
 
+body:has(.homepage-reference) .language-select select {
+  height: 28px;
+  min-height: 28px;
+  font-size: 10px;
+  padding-inline: 5px;
+  border-radius: 6px;
+}
