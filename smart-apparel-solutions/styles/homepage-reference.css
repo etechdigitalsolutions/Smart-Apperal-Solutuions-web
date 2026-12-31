@@ -2289,6 +2289,25 @@ body:has(.homepage-reference) .language-select select {
 }
 /* ===== Mobile: bigger hero card, less grey space ===== */
 @media (max-width: 760px) {
+  .homepage-reference .banner-track {
+    aspect-ratio: auto;
+    height: auto;
+  }
+
+  .homepage-reference .banner-slide.is-active {
+    position: relative;
+    inset: auto;
+  }
+
+  .homepage-reference .banner-slide > a {
+    height: auto;
+  }
+
+  .homepage-reference .banner-img {
+    height: auto;
+    object-fit: initial;
+  }
+
   .homepage-reference .home-hero {
     padding: 12px 0;
   }
