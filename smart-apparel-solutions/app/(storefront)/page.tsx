@@ -6,7 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
-import { ChevronRight, PackageOpen } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
 import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
@@ -145,14 +145,11 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
-  const heroProducts = (featuredProducts.length ? featuredProducts : liveProducts)
-    .filter((product) => product.images[0])
-    .slice(0, 3);
-  const heroSlides = heroProducts.map((product, index) => ({
-    image: product.images[0],
-    alt: product.name,
-    eyebrow: index === 0 ? "Selected for your workshop" : "Available now",
-    title: product.name,
+  const heroSlides = [1, 2, 3].map((number) => ({
+    image: `/images/hero/hero-${number}.jpg`,
+    alt: `Smart Apparel Solutions banner ${number}`,
+    eyebrow: "",
+    title: "",
   }));
   const collections = useMemo(
     () => liveCategories
@@ -230,14 +227,7 @@ export default function HomePage() {
 
             
           </div>
-          {heroSlides.length ? (
-            <HeroSlideshow slides={heroSlides} />
-          ) : (
-            <div className="home-hero-image home-hero-placeholder" aria-label={translate("Workshop equipment")}>
-              <PackageOpen size={58} strokeWidth={1.2} aria-hidden="true" />
-              <span>{translate("Equipment for your workshop")}</span>
-            </div>
-          )}
+          <HeroSlideshow slides={heroSlides} />
         </div>
       </section>
 

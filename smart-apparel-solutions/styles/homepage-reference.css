@@ -1728,3 +1728,42 @@ body:has(.homepage-reference) .footer-bottom {
   .homepage-reference .fit-body h3 { font-size: 12px; }
   .homepage-reference .fit-body p { font-size: 11px; }
 }
+/* ===== Hero slider: full image, no crop ===== */
+.homepage-reference .home-hero-image {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9; /* change to your images' width / height */
+}
+
+.homepage-reference .home-hero-image img {
+  padding: 0;
+  object-fit: contain !important;
+}
+
+/* remove the dark fade and caption covering the image */
+.homepage-reference .home-hero-image::after,
+.homepage-reference .hero-image-note {
+  display: none;
+}
+/* ===== Hero slider: image fills the card ===== */
+.homepage-reference .home-hero-image {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.homepage-reference .home-hero-image img {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0;
+  object-fit: cover !important;
+  object-position: center;
+}
+
+/* no dark fade or caption over the image */
+.homepage-reference .home-hero-image::after,
+.homepage-reference .hero-image-note {
+  display: none;
+}
