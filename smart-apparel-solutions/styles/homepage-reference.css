@@ -2199,17 +2199,27 @@ body:has(.homepage-reference) .language-select select {
     aspect-ratio: 1 / 1;
   }
 }
-/* ===== Hero banner: fit the screen, no cropping ===== */
+/* ===== Desktop full-bleed hero banner ===== */
 @media (min-width: 761px) {
   .homepage-reference .banner-track {
-    aspect-ratio: 1561 / 685;
-    max-height: calc(100svh - 158px); /* 158px = header height */
+    aspect-ratio: auto;
+    height: clamp(260px, 20.83vw, 400px);
+    max-height: none;
+  }
+
+  .homepage-reference .storefront-product-section {
+    padding-top: 8px;
+  }
+
+  .homepage-reference .storefront-carousel-heading {
+    margin-bottom: 10px;
   }
 
   .homepage-reference .banner-img {
     width: 100%;
     height: 100%;
-    object-fit: contain; /* whole image, never cropped */
+    object-fit: cover;
+    object-position: center;
   }
 
   /* keep the dots off the website address */
@@ -2217,15 +2227,6 @@ body:has(.homepage-reference) .language-select select {
     bottom: 11%;
   }
 }
-/* ===== Banner: full width, same height ===== */
-@media (min-width: 761px) {
-  .homepage-reference .banner-img {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-  }
-}
-
 /* ===== Mobile: bigger hero card, less grey space ===== */
 @media (max-width: 760px) {
   .homepage-reference .home-hero {
