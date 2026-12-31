@@ -202,7 +202,7 @@ export default function CheckoutForm({
   const [billing, setBilling] = useState<AddressData>(EMPTY_ADDRESS); // only used if "same as shipping" is off
   const [sameBilling, setSameBilling] = useState(true);
 
-  const [payment, setPayment] = useState(CARD_PAYMENT);
+  const [payment, setPayment] = useState("Direct bank transfer");
   const [showNote, setShowNote] = useState(false);
   const [notes, setNotes] = useState("");
 
@@ -210,12 +210,10 @@ export default function CheckoutForm({
   const cashLabel = isPickup ? "Cash on pickup" : "Cash on delivery";
 
   const paymentOptions = [
-    CARD_PAYMENT,
-    "Direct bank transfer",
-    "Cheque payments",
-    cashLabel,
-    "Koko",
-  ];
+  "Direct bank transfer",
+  "Cheque payments",
+  cashLabel,
+];
 
   function setDelivery(next: DeliveryMethod) {
     onDeliveryChange(next);
