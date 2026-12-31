@@ -19,7 +19,7 @@ import type { Product } from "@/types";
 type ProductCardProps = {
   product: Product;
   promotionEndsAt?: string;
-  promotionalPriceFormat?: boolean;
+  promotionalPricing?: boolean;
 };
 
 function getRemainingTime(end: number, now: number) {
@@ -35,7 +35,7 @@ function getRemainingTime(end: number, now: number) {
 export default function ProductCard({
   product,
   promotionEndsAt,
-  promotionalPriceFormat = false,
+  promotionalPricing = false,
 }: ProductCardProps) {
   const { showToast } = useToast();
   const mediaImage = product.images[0] || "/images/logo/smart-apperal-logo.png";
@@ -65,7 +65,7 @@ export default function ProductCard({
     ? Math.round((savings / product.comparePrice) * 100)
     : 0;
   const formatPrice = (amount: number) =>
-    formatCurrency(amount, promotionalPriceFormat ? "Rs." : "LKR", language);
+    formatCurrency(amount, promotionalPricing ? "Rs." : "LKR", language);
 
   const labelBadges = product.badges.filter((b) => !b.includes("%") && b !== "Out of Stock");
   const promotionEnd = promotionEndsAt ? Date.parse(promotionEndsAt) : Number.NaN;
@@ -80,7 +80,7 @@ export default function ProductCard({
   }, [promotionEnd]);
 
   return (
-    <article className="product-card">
+    <article className={`product-card${promotionalPricing ? " is-promotional" : ""}`}>
       <div className="product-media">
         <Link href={`/products/${product.slug}`} aria-label={product.name}>
           <ManagedImage
@@ -101,7 +101,7 @@ export default function ProductCard({
         </Link>
 
         <div className="product-badges">
-          {savings > 0 && (
+          {savings > 0 && !promotionalPricing && (
             <span className="badge-off">
               <Tag size={14} /> {discountPercent}% off · Save {formatPrice(savings)}
             </span>
@@ -177,11 +177,30 @@ export default function ProductCard({
         <p className="product-brand">{product.brand}</p>
         <h3>{product.name}</h3>
 
-        <div className="product-pricing">
-          <strong>{formatPrice(product.price)}</strong>
-          {product.comparePrice && product.comparePrice > product.price ? <span className="strike">
-            {formatPrice(product.comparePrice)}
-          </span> : null}
+        <div className={`product-pricing${promotionalPricing ? " is-promotional" : ""}`}>
+          {promotionalPricing ? (
+            <>
+              <div className="promotional-price-values">
+                {product.comparePrice && product.comparePrice > product.price ? (
+                  <span className="strike">{formatPrice(product.comparePrice)}</span>
+                ) : null}
+                <strong>{formatPrice(product.price)}</strong>
+              </div>
+              {savings > 0 ? (
+                <div className="promotional-price-savings">
+                  <span>{translate("SAVE")}</span>
+                  <strong>{formatPrice(savings)}</strong>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <strong>{formatPrice(product.price)}</strong>
+              {product.comparePrice && product.comparePrice > product.price ? (
+                <span className="strike">{formatPrice(product.comparePrice)}</span>
+              ) : null}
+            </>
+          )}
         </div>
 
         {product.installment ? (

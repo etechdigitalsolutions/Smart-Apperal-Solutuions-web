@@ -130,7 +130,7 @@ export default function ProductCarousel({
                   <ProductCard
                     product={product}
                     promotionEndsAt={promotionEndsAt}
-                    promotionalPriceFormat
+                    promotionalPricing
                   />
                 </div>
               ))}

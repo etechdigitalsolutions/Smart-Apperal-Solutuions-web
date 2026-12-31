@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, isSupabaseConfigured, supabaseFetch } from "@/lib/supabase-server";
 import { mapProduct } from "@/lib/catalog-product";
 import { getFeaturedProductPriceFields, type FeaturedPricingRow } from "@/lib/featured-product-pricing";
+import { getPublicUrl } from "@/lib/supabase-storage";
 import type { Product } from "@/types";
+import type { ImageRecord } from "@/types/images";
 
 type Campaign = {
   campaign_id: string;
@@ -13,7 +15,19 @@ type Campaign = {
   is_published: boolean;
 };
 
-type ItemRow = { campaign_id: string; item_id: string; display_order: number } & FeaturedPricingRow;
+type FeaturedProductItem = {
+  item_id: string;
+  display_order: number;
+  card_image_id?: string | null;
+  website_images?: Pick<ImageRecord, "storage_path" | "is_active"> | null;
+} & FeaturedPricingRow;
+
+type ItemRow = FeaturedProductItem & { campaign_id: string };
+
+type CampaignWithItems = Campaign & {
+  updated_at: string;
+  featured_product_items: FeaturedProductItem[];
+};
 
 class FeaturedProductsSchemaUnavailable extends Error {
   constructor() {
@@ -89,6 +103,20 @@ async function getCampaign(accessToken?: string, staff = false) {
   return rows[0] ?? null;
 }
 
+async function getCampaignWithItems(accessToken?: string, staff = false) {
+  const select =
+    "campaign_id,title,subtitle,promo_start_at,promo_end_at,is_published,updated_at,featured_product_items(item_id,display_order,original_price,promo_price,card_image_id,website_images:card_image_id(image_id,storage_path,alt_text,caption,link_url,width,height,device_variant,is_active))";
+  const publishedFilter = staff ? "" : "&is_published=eq.true";
+  const response = await supabaseFetch(
+    `/featured_product_campaigns?select=${select}${publishedFilter}&order=updated_at.desc&limit=1`,
+    {},
+    accessToken,
+  );
+  await ensureSupabaseSuccess(response, "Unable to load the featured products campaign.");
+  const rows = await response.json() as CampaignWithItems[];
+  return rows[0] ?? null;
+}
+
 async function getItems(campaignId: string, accessToken?: string) {
   const response = await supabaseFetch(
     `/featured_product_items?select=campaign_id,item_id,display_order,original_price,promo_price&campaign_id=eq.${campaignId}&order=display_order.asc,item_id.asc`,
@@ -99,9 +127,12 @@ async function getItems(campaignId: string, accessToken?: string) {
   return await response.json() as ItemRow[];
 }
 
-async function getProducts(items: ItemRow[]): Promise<Product[]> {
+async function getProducts(items: FeaturedProductItem[]): Promise<Product[]> {
   if (!items.length) return [];
-  const ids = items.slice(0, 12).map((item) => item.item_id);
+  const featuredItems = [...items]
+    .sort((left, right) => left.display_order - right.display_order)
+    .slice(0, 12);
+  const ids = featuredItems.map((item) => item.item_id);
   const response = await supabaseFetch(
     `/web_catalogue?select=*&limit=200&item_id=in.(${ids.map(encodeURIComponent).join(",")})`,
   );
@@ -109,11 +140,21 @@ async function getProducts(items: ItemRow[]): Promise<Product[]> {
   const rows = await response.json() as Record<string, unknown>[];
   const byId = new Map(rows.map((row) => [String(row.item_id ?? row.id ?? ""), mapProduct(row)]));
   const products: Product[] = [];
-  for (const item of items.slice(0, 12)) {
+  for (const item of featuredItems) {
     const product = byId.get(item.item_id);
     if (product) {
+      const cardImage = item.website_images;
+      const cardImageUrl = cardImage?.is_active && cardImage.storage_path.trim()
+        ? getPublicUrl(cardImage.storage_path)
+        : null;
+      const productWithImage = cardImageUrl
+        ? {
+            ...product,
+            images: [cardImageUrl, ...product.images.filter((image) => image !== cardImageUrl)],
+          }
+        : product;
       products.push({
-        ...product,
+        ...productWithImage,
         ...getFeaturedProductPriceFields(product.price, item),
       });
     }
@@ -125,16 +166,16 @@ export async function GET() {
   if (!isSupabaseConfigured()) return err("Supabase is not configured.", 503);
   try {
     const staff = await getStaffCaller();
-    const campaign = await getCampaign(staff?.token, Boolean(staff));
+    const campaign = await getCampaignWithItems(staff?.token, Boolean(staff));
     if (!campaign) return NextResponse.json({
       success: true,
       data: { campaign: null, products: [], configured: true },
     });
-    const items = await getItems(campaign.campaign_id, staff?.token);
-    const products = await getProducts(items);
+    const { featured_product_items, ...campaignDetails } = campaign;
+    const products = await getProducts(featured_product_items ?? []);
     return NextResponse.json({
       success: true,
-      data: { campaign, products, configured: true },
+      data: { campaign: campaignDetails, products, configured: true },
     });
   } catch (error) {
     if (error instanceof FeaturedProductsSchemaUnavailable) {
