@@ -1,6 +1,12 @@
 "use client";
 
-import type { DeviceVariant, ImageCategory, ImageRecord } from "@/types/images";
+import type {
+  DeviceVariant,
+  HomepageGalleryImage,
+  ImageCategory,
+  ImageRecord,
+  PublicHeroBannerRecord,
+} from "@/types/images";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const listCache = new Map<string, { expiresAt: number; records: ImageRecord[] }>();
@@ -8,7 +14,7 @@ const inFlightLists = new Map<string, Promise<ImageRecord[]>>();
 let cacheGeneration = 0;
 
 export type ImageFilters = {
-  category?: ImageCategory;
+  category?: ImageCategory | "featured_product_card";
   entityType?: string;
   entityId?: string;
   active?: boolean;
@@ -53,8 +59,78 @@ export type ManagedPromotion = {
   display_order: number;
 };
 
-let promotionsCache: { expiresAt: number; data: ManagedPromotion[] } | null = null;
-let promotionsRequest: Promise<ManagedPromotion[]> | null = null;
+export type ManagedPromotionsResult = {
+  promotions: ManagedPromotion[];
+  banners: PublicHeroBannerRecord[];
+};
+
+export function selectHomepageGalleryImages(
+  records: HomepageGalleryImage[],
+  isMobile: boolean,
+  now = Date.now(),
+): HomepageGalleryImage[] {
+  const device = isMobile ? "mobile" : "desktop";
+  const eligible = records.filter((record) => {
+    const startsAt = record.promo_start_at ? Date.parse(record.promo_start_at) : null;
+    const endsAt = record.promo_end_at ? Date.parse(record.promo_end_at) : null;
+    return (
+      (startsAt === null || (Number.isFinite(startsAt) && startsAt <= now)) &&
+      (endsAt === null || (Number.isFinite(endsAt) && endsAt >= now))
+    );
+  });
+  const groups = new Map<string, HomepageGalleryImage[]>();
+
+  for (const record of eligible) {
+    const groupId = record.entity_id
+      ? `product:${record.entity_id}:${record.display_order}`
+      : `image:${record.image_id}`;
+    groups.set(groupId, [...(groups.get(groupId) ?? []), record]);
+  }
+
+  return [...groups.values()]
+    .flatMap((variants) => {
+      const deviceSpecific = variants.filter((variant) => variant.device_variant === device);
+      return deviceSpecific.length
+        ? deviceSpecific
+        : variants.filter((variant) => variant.device_variant === "all");
+    })
+    .sort((left, right) =>
+      left.display_order - right.display_order ||
+      right.created_at.localeCompare(left.created_at),
+    );
+}
+
+export function mapHomepageGalleryImages(records: ImageRecord[]): HomepageGalleryImage[] {
+  return records.flatMap((record) => {
+    if (!record.storage_path.trim() || !record.public_url) return [];
+    return [{
+      image_id: record.image_id,
+      storage_path: record.storage_path,
+      file_name: record.file_name,
+      alt_text: record.alt_text,
+      caption: record.caption,
+      link_url: record.link_url,
+      entity_type: record.entity_type,
+      entity_id: record.entity_id,
+      display_order: record.display_order,
+      width: record.width,
+      height: record.height,
+      device_variant: record.device_variant,
+      promo_start_at: record.promo_start_at,
+      promo_end_at: record.promo_end_at,
+      created_at: record.created_at,
+      public_url: record.public_url,
+    }];
+  });
+}
+
+export async function fetchHomepageGalleryImages(): Promise<HomepageGalleryImage[]> {
+  const records = await listImages({ category: "featured_product_card", perPage: 100 });
+  return mapHomepageGalleryImages(records);
+}
+
+let promotionsCache: { expiresAt: number; data: ManagedPromotionsResult } | null = null;
+let promotionsRequest: Promise<ManagedPromotionsResult> | null = null;
 
 function invalidateLists() {
   cacheGeneration += 1;
@@ -179,7 +255,7 @@ export async function listImages(filters: ImageFilters = {}): Promise<ImageRecor
   return sharedRequest;
 }
 
-export async function fetchPromotions(): Promise<ManagedPromotion[]> {
+export async function fetchPromotions(): Promise<ManagedPromotionsResult> {
   if (promotionsCache && promotionsCache.expiresAt > Date.now()) {
     return promotionsCache.data;
   }
@@ -187,7 +263,20 @@ export async function fetchPromotions(): Promise<ManagedPromotion[]> {
 
   const generation = cacheGeneration;
   const request = fetch("/api/promotions")
-    .then((response) => readResult<ManagedPromotion[]>(response))
+    .then(async (response) => {
+      const result = await response.json() as ImageApiResult<ManagedPromotion[]> & {
+        banners?: PublicHeroBannerRecord[];
+      };
+      if (
+        !response.ok ||
+        !result.success ||
+        !Array.isArray(result.data) ||
+        !Array.isArray(result.banners)
+      ) {
+        throw new Error(result.message || `Image request failed (${response.status}).`);
+      }
+      return { promotions: result.data, banners: result.banners };
+    })
     .then((data) => {
       if (generation === cacheGeneration) {
         promotionsCache = { data, expiresAt: Date.now() + 30_000 };

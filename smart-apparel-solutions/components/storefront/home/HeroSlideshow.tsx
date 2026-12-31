@@ -2,17 +2,24 @@
 
 import { useEffect, useState } from "react";
 import ManagedImage from "@/components/ui/ManagedImage";
+import { useIsMobileViewport } from "@/hooks/useIsMobileViewport";
+import { selectHomepageGalleryImages } from "@/services/imageService";
+import type { HomepageGalleryImage } from "@/types/images";
 
-type HeroSlide = {
-  image: string;
-  alt: string;
-  eyebrow: string;
-  title: string;
-};
-
-export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
+export default function HeroSlideshow({
+  images,
+  loading,
+}: {
+  images: HomepageGalleryImage[];
+  loading: boolean;
+}) {
+  const isMobile = useIsMobileViewport();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [failedImageIds, setFailedImageIds] = useState<Set<string>>(() => new Set());
+  const slides = selectHomepageGalleryImages(images, isMobile)
+    .filter((banner) => !failedImageIds.has(banner.image_id));
+  const selectedIndex = slides.length ? activeIndex % slides.length : 0;
 
   useEffect(() => {
     if (isPaused || slides.length < 2) return;
@@ -24,11 +31,14 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
     return () => window.clearInterval(intervalId);
   }, [isPaused, slides.length]);
 
-  const activeSlide = slides[activeIndex];
+  if (!loading && !slides.length) return null;
 
   return (
     <div
       className="home-hero-image"
+      role="region"
+      aria-label="Hero banner slideshow"
+      aria-busy={loading && !slides.length}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -36,27 +46,26 @@ export default function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
     >
       {slides.map((slide, index) => (
         <ManagedImage
-          key={`slide-img-${index}`}
-          src={slide.image}
-          alt={slide.alt}
+          key={slide.image_id}
+          src={slide.public_url}
+          alt={slide.alt_text || "Promotional banner"}
           fill
           priority={index === 0}
           sizes="(max-width: 900px) 100vw, 60vw"
-          className={`hero-slide-image${index === activeIndex ? " is-active" : ""}`}
+          className={`hero-slide-image${index === selectedIndex ? " is-active" : ""}`}
+          onImageError={() => {
+            setFailedImageIds((current) => new Set(current).add(slide.image_id));
+          }}
         />
       ))}
-      <div className="hero-image-note" aria-live="polite">
-        <span>{String(activeIndex + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
-        <strong>{activeSlide.eyebrow}<br />{activeSlide.title}</strong>
-      </div>
       <div className="hero-slide-controls" aria-label="Hero slideshow controls">
         {slides.map((slide, index) => (
           <button
-            key={`slide-btn-${index}`}
+            key={slide.image_id}
             type="button"
-            className={index === activeIndex ? "is-active" : ""}
-            aria-label={`Show slide ${index + 1}: ${slide.title}`}
-            aria-pressed={index === activeIndex}
+            className={index === selectedIndex ? "is-active" : ""}
+            aria-label={`Show banner ${index + 1}`}
+            aria-pressed={index === selectedIndex}
             onClick={() => setActiveIndex(index)}
           />
         ))}
