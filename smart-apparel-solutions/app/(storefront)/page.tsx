@@ -6,12 +6,21 @@ import { useLanguage } from "@/context/LanguageContext";
 import HeroSlideshow from "@/components/storefront/home/HeroSlideshow";
 import BannerSlideshow from "@/components/storefront/home/BannerSlideshow";
 import WhatDoYouSew from "@/components/storefront/home/WhatDoYouSew";
+<<<<<<< HEAD
 import { ChevronRight } from "lucide-react";
+=======
+import { ChevronRight, Flower2, Scissors, Shirt, Sparkles } from "lucide-react";
+>>>>>>> c740d519029a1b7d9c949fceecd3f5ab4f574fb6
 import { fetchCategories, fetchProducts } from "@/lib/api/catalog";
 import { FALLBACK_IMAGE_URL } from "@/lib/image-url";
-import { fetchPromotions, listImages, type ManagedPromotion } from "@/services/imageService";
+import {
+  fetchHomepageGalleryImages,
+  fetchPromotions,
+  listImages,
+  type ManagedPromotion,
+} from "@/services/imageService";
 import type { Category, Product } from "@/types";
-import type { ImageRecord } from "@/types/images";
+import type { HomepageGalleryImage, ImageRecord } from "@/types/images";
 import ManagedImage from "@/components/ui/ManagedImage";
 import FeaturedDealsBanner from "@/components/storefront/home/FeaturedDealsBanner";
 import ProductCarousel from "@/components/storefront/home/ProductCarousel";
@@ -70,6 +79,9 @@ export default function HomePage() {
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [liveCategories, setLiveCategories] = useState<Category[]>([]);
   const [promotions, setPromotions] = useState<ManagedPromotion[]>([]);
+  const [heroGalleryImages, setHeroGalleryImages] = useState<HomepageGalleryImage[]>([]);
+  const [heroGalleryLoading, setHeroGalleryLoading] = useState(true);
+  const [homepageImages, setHomepageImages] = useState<ImageRecord[]>([]);
   const [brandImages, setBrandImages] = useState<ImageRecord[]>([]);
   const [featuredCampaign, setFeaturedCampaign] = useState<FeaturedCampaign | null>(null);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
@@ -123,9 +135,23 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
+    fetchHomepageGalleryImages()
+      .then((items) => {
+        if (active) setHeroGalleryImages(items);
+      })
+      .catch((error: unknown) => {
+        if (active && process.env.NODE_ENV !== "production") {
+          console.error("[home] Unable to load product gallery images.", error);
+        }
+      })
+      .finally(() => {
+        if (active) setHeroGalleryLoading(false);
+      });
     fetchPromotions()
       .then((items) => {
-        if (active) setPromotions(items);
+        if (active) {
+          setPromotions(items.promotions);
+        }
       })
       .catch((error: unknown) => {
         if (active) {
@@ -145,12 +171,6 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
-  const heroSlides = [1, 2, 3].map((number) => ({
-    image: `/images/hero/hero-${number}.jpg`,
-    alt: `Smart Apparel Solutions banner ${number}`,
-    eyebrow: "",
-    title: "",
-  }));
   const collections = useMemo(
     () => liveCategories
       .filter((category) => liveProducts.some((product) => productMatchesCategory(product, category)))
@@ -227,7 +247,7 @@ export default function HomePage() {
 
             
           </div>
-          <HeroSlideshow slides={heroSlides} />
+          <HeroSlideshow images={heroGalleryImages} loading={heroGalleryLoading} />
         </div>
       </section>
 

@@ -40,3 +40,47 @@ export type ImageRecord = {
   updated_at: string;
   public_url?: string;
 };
+
+export type HeroBannerRecord = Pick<
+  ImageRecord,
+  | "image_id"
+  | "storage_path"
+  | "file_name"
+  | "alt_text"
+  | "caption"
+  | "link_url"
+  | "entity_type"
+  | "entity_id"
+  | "display_order"
+  | "width"
+  | "height"
+  | "device_variant"
+  | "promo_start_at"
+  | "promo_end_at"
+  | "created_at"
+>;
+
+export type PublicHeroBannerRecord = HeroBannerRecord & {
+  public_url: string;
+};
+
+export type HomepageGalleryImage = Pick<
+  ImageRecord,
+  | "image_id"
+  | "storage_path"
+  | "file_name"
+  | "alt_text"
+  | "caption"
+  | "link_url"
+  | "entity_type"
+  | "entity_id"
+  | "display_order"
+  | "width"
+  | "height"
+  | "device_variant"
+  | "promo_start_at"
+  | "promo_end_at"
+  | "created_at"
+> & {
+  public_url: string;
+};
