@@ -38,16 +38,17 @@ export default function WishlistPage() {
   };
 
   async function handleRemoveFromWishlist(product: Product) {
-    const removed = await remove(product.id);
-    showToast(
-      translate(
-        removed
-          ? "Item removed from wishlist"
-          : "Unable to update wishlist. Please try again.",
-      ),
-      removed ? "success" : "error",
-    );
-  }
+  const removed = await remove(product.id);
+
+  showToast(
+    translate(
+      removed
+        ? "Item removed from wishlist"
+        : "Unable to update wishlist. Please try again.",
+    ),
+    removed ? "error" : "error",
+  );
+}
 
   useEffect(() => {
     let active = true;
