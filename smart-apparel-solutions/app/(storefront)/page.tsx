@@ -204,8 +204,8 @@ export default function HomePage() {
       
       {featuredProducts.length > 0 || featuredLoading ? (
         <ProductCarousel
-          title="Promotional picks"
-          eyebrow="Featured products"
+          title={translate("Promotional Picks")}
+          eyebrow={translate("Featured products")}
           products={featuredProducts}
           loading={featuredLoading}
           promotionEndsAt={campaignActive ? featuredCampaign?.promo_end_at ?? undefined : undefined}

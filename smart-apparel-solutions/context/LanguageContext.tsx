@@ -1147,6 +1147,21 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Removed from your wishlist": "ඔබගේ කැමැත්ත ලැයිස්තුවෙන් ඉවත් කරන ලදී",
 "Item added to your wishlist": "භාණ්ඩය ඔබගේ කැමැත්ත ලැයිස්තුවට එක් කරන ලදී",
 
+"Get a Quotation": "මිල ගණන් ඉල්ලීම",
+"Promotional Picks": "විශේෂ දීමනා",
+"Featured products": "විශේෂිත නිෂ්පාදන",
+
+"Offer Ends In": "දීමනාව අවසන් වීමට",
+"Days": "දින",
+"Hr": "පැය",
+"Min": "මිනිත්තු",
+"Sec": "තත්පර",
+
+"Get Quotation": "මිල ගණන් ලබාගන්න",
+"Request custom pricing for bulk or workshop orders.": "තොග හෝ වැඩමුළු ඇණවුම් සඳහා විශේෂ මිල ගණන් ඉල්ලන්න.",
+"Expert maintenance and genuine spare parts support.": "විශේෂඥ නඩත්තු සේවා සහ නියම අමතර කොටස් ලබාගන්න.",
+"Flexible monthly payment options for your business.": "ඔබේ ව්‍යාපාරය සඳහා නම්‍යශීලී මාසික ගෙවීමේ පහසුකම්.",
+"Real-time delivery updates from warehouse to floor.": "ගබඩාවේ සිට ඔබේ ස්ථානයට භාණ්ඩ ලැබෙන තෙක් තත්‍ය කාලීන යාවත්කාලීන ලබාගන්න.",
 
 },
   ta: {
@@ -2265,6 +2280,22 @@ const interfaceTranslations: Record<Language, Record<string, string>> = {
 "Removed from your wishlist": "உங்கள் விருப்பப் பட்டியலிலிருந்து அகற்றப்பட்டது",
 "Item added to your wishlist": "பொருள் உங்கள் விருப்பப் பட்டியலில் சேர்க்கப்பட்டது",
 
+"Get a Quotation": "விலைப்புள்ளியைப் பெறுங்கள்",
+
+"Featured products": "சிறப்பு தயாரிப்புகள்",
+"Promotional Picks": "சிறப்புச் சலுகைகள்",
+
+"Offer Ends In": "சலுகை முடிவடைய",
+"Days": "நாட்கள்",
+"Hr": "மணி",
+"Min": "நிமிடம்",
+"Sec": "விநாடி",
+
+"Get Quotation": "விலைப்புள்ளியைப் பெறுங்கள்",
+"Request custom pricing for bulk or workshop orders.": "மொத்த அல்லது பணிமனை ஆர்டர்களுக்கான சிறப்பு விலையைக் கோருங்கள்.",
+"Expert maintenance and genuine spare parts support.": "நிபுணத்துவ பராமரிப்பு மற்றும் அசல் உதிரிப்பாகங்களுக்கான உதவி.",
+"Flexible monthly payment options for your business.": "உங்கள் வணிகத்திற்கான நெகிழ்வான மாதாந்திர தவணைக் கட்டண வசதிகள்.",
+"Real-time delivery updates from warehouse to floor.": "கிடங்கிலிருந்து உங்கள் இடம் வரை விநியோகத்தின் நிகழ்நேர புதுப்பிப்புகளைப் பெறுங்கள்.",
 },
 };
 

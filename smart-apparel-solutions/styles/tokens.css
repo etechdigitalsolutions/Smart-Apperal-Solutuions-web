@@ -1,8 +1,8 @@
 /* Design system variables and tokens */
 
 :root {
-  --font-body: "Inter", "Noto Sans Sinhala", sans-serif;
-  --font-heading: "Inter", "Noto Sans Sinhala", sans-serif;
+--font-body: "Montserrat", "Noto Sans Sinhala", sans-serif;
+--font-heading: "Montserrat", "Noto Sans Sinhala", sans-serif;
 
   --color-bg: #f7faff;
   --color-surface: #ffffff;
