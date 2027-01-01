@@ -173,6 +173,10 @@ export default function HomePage() {
       .slice(0, 5),
     [liveCategories, liveProducts],
   );
+  const heroProductNames = useMemo(
+    () => Object.fromEntries(liveProducts.map((product) => [product.id, product.name])),
+    [liveProducts],
+  );
   const collectionCounts = useMemo(
     () => new Map(collections.map((category) => [
       category.slug,
@@ -186,15 +190,18 @@ export default function HomePage() {
   const campaignStart = featuredCampaign?.promo_start_at
     ? Date.parse(featuredCampaign.promo_start_at)
     : Number.NaN;
+  const hasValidCampaignStart =
+    featuredCampaign?.promo_start_at == null || Number.isFinite(campaignStart);
   const campaignAvailable = currentTime !== null && Boolean(
     featuredCampaign?.is_published &&
+    hasValidCampaignStart &&
     Number.isFinite(campaignEnd) &&
     campaignEnd > currentTime &&
     (!Number.isFinite(campaignStart) || campaignStart < campaignEnd),
   );
   const campaignActive = campaignAvailable &&
     currentTime !== null &&
-    (!Number.isFinite(campaignStart) || campaignStart <= currentTime);
+    (featuredCampaign?.promo_start_at == null || campaignStart <= currentTime);
   const brandLogos = brandImages.slice(0, 8);
 
   return (
@@ -202,11 +209,11 @@ export default function HomePage() {
       <BannerSlideshow promotions={promotions} />
 
       
-      {featuredProducts.length > 0 || featuredLoading ? (
+      {(featuredProducts.length > 0 && campaignActive) || featuredLoading ? (
         <ProductCarousel
           title="Promotional picks"
           eyebrow="Featured products"
-          products={featuredProducts}
+          products={campaignActive ? featuredProducts : []}
           loading={featuredLoading}
           promotionEndsAt={campaignActive ? featuredCampaign?.promo_end_at ?? undefined : undefined}
         />
@@ -240,7 +247,11 @@ export default function HomePage() {
 
             
           </div>
-          <HeroSlideshow images={heroGalleryImages} loading={heroGalleryLoading} />
+          <HeroSlideshow
+            images={heroGalleryImages}
+            loading={heroGalleryLoading}
+            productNames={heroProductNames}
+          />
         </div>
       </section>
 
@@ -249,7 +260,7 @@ export default function HomePage() {
           <span>{translate("Genuine brands")}</span>
           <span>{translate("Island-wide delivery")}</span>
           <span>{translate("Technician support")}</span>
-          <span>{translate("Koko 3× installments")}</span>
+          <span>{translate("Flexible installment plans")}</span>
         </div>
       </section>
 

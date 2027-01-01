@@ -516,10 +516,33 @@
 }
 
 .admin-content .entity-image-record {
+  grid-template-columns: 10rem minmax(12rem, 1fr) auto;
   padding: 0.85rem;
   border: 1px solid var(--admin-line);
   border-radius: 10px;
   background: #fff;
+}
+
+.admin-content .workshop-hero-upload-fields,
+.admin-content .workshop-hero-record-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+
+.admin-content .workshop-hero-record-fields {
+  grid-column: 1 / -1;
+}
+
+.admin-content .workshop-hero-upload-fields label,
+.admin-content .workshop-hero-record-fields label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.admin-content .workshop-hero-record-fields button {
+  justify-self: start;
 }
 
 .admin-content .admin-category-image {

@@ -4,6 +4,8 @@ export type ImageCategory =
   | "product_thumbnail"
   | "promotional"
   | "hero_banner"
+  | "featured_product_card"
+  | "workshop_hero"
   | "category"
   | "subcategory"
   | "brand"

@@ -19,7 +19,9 @@ export async function GET(
     return NextResponse.json({ success: false, message: "Unable to load product." }, { status: upstream.status });
   }
   const rows = (await upstream.json()) as Record<string, unknown>[];
-  const product = rows.map(mapProduct).find((item) => item.slug === slug);
+  const product = rows
+    .map(mapProduct)
+    .find((item) => item.slug === slug || item.id === slug);
   if (!product) {
     return NextResponse.json({ success: false, message: "Product not found." }, { status: 404 });
   }

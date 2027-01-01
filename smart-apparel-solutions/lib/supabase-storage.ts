@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import type { ImageCategory, ImageRecord } from "@/types/images";
 export type { ImageCategory, ImageRecord } from "@/types/images";
 
@@ -27,6 +28,8 @@ const IMAGE_CATEGORIES = new Set<ImageCategory>([
   "product_thumbnail",
   "promotional",
   "hero_banner",
+  "featured_product_card",
+  "workshop_hero",
   "category",
   "subcategory",
   "brand",
@@ -136,6 +139,11 @@ function storagePathFor(
     case "homepage":
       if (!entityId) throw new Error("Homepage image uploads require a section key.");
       return `homepage/${timestamp}_${name}${extension}`;
+    case "featured_product_card":
+      if (!entityId) throw new Error("Featured product card images require a product ID.");
+      return `featured-cards/${encodeURIComponent(entityId)}/${randomUUID()}${extension}`;
+    case "workshop_hero":
+      return `workshop-hero/${randomUUID()}${extension}`;
     case "misc":
       return `misc/${timestamp}_${name}${extension}`;
   }

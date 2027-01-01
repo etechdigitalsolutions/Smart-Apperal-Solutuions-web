@@ -7,8 +7,11 @@ describe("getFeaturedProductPriceFields", () => {
       original_price: "61999",
       promo_price: "44999",
     })).toEqual({
-      price: 44999,
-      comparePrice: 61999,
+      activePrice: 44999,
+      oldPrice: 61999,
+      hasDiscount: true,
+      savingsAmount: 17000,
+      discountPercent: 27,
     });
   });
 
@@ -17,8 +20,11 @@ describe("getFeaturedProductPriceFields", () => {
       original_price: 61999,
       promo_price: null,
     })).toEqual({
-      price: 54000,
-      comparePrice: undefined,
+      activePrice: 54000,
+      oldPrice: null,
+      hasDiscount: false,
+      savingsAmount: 0,
+      discountPercent: 0,
     });
   });
 
@@ -27,8 +33,24 @@ describe("getFeaturedProductPriceFields", () => {
       original_price: 44999,
       promo_price: 44999,
     })).toEqual({
-      price: 44999,
-      comparePrice: undefined,
+      activePrice: 44999,
+      oldPrice: null,
+      hasDiscount: false,
+      savingsAmount: 0,
+      discountPercent: 0,
+    });
+  });
+
+  it("uses the catalogue price and shows no savings when the listed old price is lower", () => {
+    expect(getFeaturedProductPriceFields(54000, {
+      original_price: 40000,
+      promo_price: 44999,
+    })).toEqual({
+      activePrice: 44999,
+      oldPrice: null,
+      hasDiscount: false,
+      savingsAmount: 0,
+      discountPercent: 0,
     });
   });
 });

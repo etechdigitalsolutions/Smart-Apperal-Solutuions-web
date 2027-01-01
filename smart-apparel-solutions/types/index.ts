@@ -17,6 +17,10 @@ export interface Product {
   price: number;
   comparePrice?: number;
   images: string[];
+  promotionalCardImage?: string | null;
+  promotionalCardImageAlt?: string | null;
+  promotionalCardImageLink?: string | null;
+  featuredCardImageId?: string | null;
   category: string;
   condition: "brand_new" | "used";
   tags: string[];
@@ -28,11 +32,30 @@ export interface Product {
   stock: number;
   sku: string;
   createdAt: string;
-  installment?: {
-    months: number;
-    perMonth: number;
-    provider: "Koko";
-  };
+}
+
+export interface PublicInstallmentTier {
+  months: number;
+  discount_percent: number;
+  discount_amount: number;
+  net_total: number;
+  down_payment: number;
+  financed_amount: number;
+  monthly_amount: number;
+}
+
+export interface PublicInstallmentProduct {
+  item_id: string;
+  item_code: string;
+  name: string;
+  category_name: string | null;
+  image_url: string | null;
+  available_qty: number;
+  retail_price: number;
+  max_months: number;
+  min_down_payment_percent: number;
+  display_order: number;
+  tiers: PublicInstallmentTier[];
 }
 
 export interface Brand {

@@ -77,6 +77,17 @@ describe("selectHomepageGalleryImages", () => {
         .map((item) => item.image_id),
     ).toEqual(["first", "second-image", "later"]);
   });
+
+  it("excludes a slide when its end time is reached", () => {
+    const end = Date.parse("2026-06-01T00:00:00Z");
+    expect(
+      selectHomepageGalleryImages(
+        [galleryImage({ promo_end_at: "2026-06-01T00:00:00Z" })],
+        false,
+        end,
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("mapHomepageGalleryImages", () => {

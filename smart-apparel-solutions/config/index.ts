@@ -12,7 +12,7 @@ const config = {
   email: "sales@smartapparelsolutions.lk",
   address: "248 Pamunuwa Road, Maharagama, Sri Lanka",
   announcement:
-    "Island-wide delivery · 3× installments with Koko · Call 071 206 1850",
+    "Island-wide delivery · Flexible installment plans · Call 071 206 1850",
   features: {
     blog: true,
     wishlist: true,

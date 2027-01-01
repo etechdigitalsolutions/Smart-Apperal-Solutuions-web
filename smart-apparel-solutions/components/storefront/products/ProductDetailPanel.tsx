@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,13 +11,22 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useToast } from "@/context/ToastContext";
 import { formatCurrency } from "@/lib/utils/helpers";
-import { formatKokoInstallment } from "@/lib/utils/koko";
+import { fetchInstallmentPlans } from "@/lib/api/installment-plans";
 import ManagedImage from "@/components/ui/ManagedImage";
-import type { Product } from "@/types";
+import type { Product, PublicInstallmentProduct } from "@/types";
 
 export default function ProductDetailPanel({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState<{ productId: string; src: string } | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [selectedTerm, setSelectedTerm] = useState<{
+    productId: string;
+    months: number;
+  } | null>(null);
+  const [planResult, setPlanResult] = useState<{
+    productId: string;
+    plan: PublicInstallmentProduct | null;
+    error: string;
+  } | null>(null);
   const { addItem } = useCart();
   const { showToast } = useToast();
   const { language, translate } = useLanguage();
@@ -29,6 +38,46 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
   const activeImage = selectedImage?.productId === product.id
     ? selectedImage.src
     : product.images[0] || "/images/logo/smart-apperal-logo.png";
+  const currentPlanResult =
+    planResult?.productId === product.id ? planResult : null;
+  const installmentPlan = currentPlanResult?.plan ?? null;
+  const installmentTiers = installmentPlan
+    ? [...installmentPlan.tiers].sort((first, second) => first.months - second.months)
+    : [];
+  const selectedTier =
+    installmentTiers.find(
+      (tier) =>
+        selectedTerm?.productId === product.id &&
+        tier.months === selectedTerm.months,
+    ) ??
+    installmentTiers[0] ??
+    null;
+
+  useEffect(() => {
+    let active = true;
+    fetchInstallmentPlans()
+      .then((plans) => {
+        if (!active) return;
+        setPlanResult({
+          productId: product.id,
+          plan: plans.find((plan) => plan.item_id === product.id) ?? null,
+          error: "",
+        });
+      })
+      .catch(() => {
+        if (active) {
+          setPlanResult({
+            productId: product.id,
+            plan: null,
+            error: "Installment options are temporarily unavailable.",
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [product.id]);
 
   return (
     <main className="page-shell">
@@ -99,35 +148,75 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
             </div>
 
             
-            <div className="product-installment">
-              <span>{formatKokoInstallment(product.price)}</span>
+            {currentPlanResult?.error ? (
+              <p className="installment-state" role="alert">
+                {translate(currentPlanResult.error)}
+              </p>
+            ) : installmentTiers.length > 0 && installmentPlan ? (
+              <section className="product-plan-options" aria-labelledby="product-plan-heading">
+                <h2 id="product-plan-heading">{translate("Installment plans")}</h2>
+                <div className="product-plan-terms" role="group" aria-label={translate("Choose an installment term")}>
+                  {installmentTiers.map((tier) => (
+                    <button
+                      key={tier.months}
+                      type="button"
+                      className="product-plan-term"
+                      aria-pressed={selectedTier?.months === tier.months}
+                      onClick={() =>
+                        setSelectedTerm({ productId: product.id, months: tier.months })
+                      }
+                    >
+                      {tier.months} {translate("months")}
+                    </button>
+                  ))}
+                </div>
 
-              <a
-                href={`https://paykoko.com/customer-education?Amount=${(product.price / 3).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="koko-link"
-                aria-label={translate("Learn more about Koko installments")}
-              >
-                <Image
-                  src="/images/payments/koko-logo.png"
-                  alt="Koko"
-                  width={38}
-                  height={18}
-                  className="koko-logo"
-                />
-              </a>
-
-              <a
-                href={`https://paykoko.com/customer-education?Amount=${(product.price / 3).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="koko-link"
-                aria-label={translate("Koko payment information")}
-              >
-                <span className="koko-info-icon" aria-hidden="true">i</span>
-              </a>
-            </div>
+                {selectedTier ? (
+                  <div className="product-plan-summary" aria-live="polite">
+                    {selectedTier.discount_amount > 0 ? (
+                      <>
+                        <p>
+                          <span className="strike">
+                            {formatCurrency(installmentPlan.retail_price, "LKR", language)}
+                          </span>{" "}
+                          <strong>
+                            {formatCurrency(selectedTier.net_total, "LKR", language)}
+                          </strong>
+                        </p>
+                        <p>
+                          {translate("Save")}{" "}
+                          {formatCurrency(selectedTier.discount_amount, "LKR", language)}
+                        </p>
+                      </>
+                    ) : (
+                      <p>
+                        {translate("Plan total")}:{" "}
+                        <strong>
+                          {formatCurrency(selectedTier.net_total, "LKR", language)}
+                        </strong>
+                      </p>
+                    )}
+                    {selectedTier.down_payment > 0 ? (
+                      <p>
+                        {translate("Down payment")}:{" "}
+                        {formatCurrency(selectedTier.down_payment, "LKR", language)}
+                      </p>
+                    ) : null}
+                    <p>
+                      {translate("Monthly installment")}:{" "}
+                      <strong>
+                        {formatCurrency(selectedTier.monthly_amount, "LKR", language)}
+                      </strong>{" "}
+                      × {selectedTier.months} {translate("months")}
+                    </p>
+                  </div>
+                ) : null}
+              </section>
+            ) : !currentPlanResult ? (
+              <p className="installment-state" role="status">
+                {translate("Checking installment options...")}
+              </p>
+            ) : null}
 
             <div className={`product-stock ${product.stockStatus}`}>
               <span className={`stock-dot ${product.stockStatus}`} />

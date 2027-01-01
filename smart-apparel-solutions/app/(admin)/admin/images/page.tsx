@@ -6,6 +6,8 @@ const imageCategories: ImageCategory[] = [
   "product",
   "product_gallery",
   "product_thumbnail",
+  "featured_product_card",
+  "workshop_hero",
   "category",
   "subcategory",
   "brand",
@@ -33,10 +35,17 @@ export default async function AdminImagesPage({
   return (
     <AdminPanel
       title="Image management"
-      description="Manage product, category, brand, blog and homepage images through Supabase Storage."
+      description="Manage product, category, featured-card, workshop-hero and homepage images through Supabase Storage."
     >
       <EntityImageManager
-        initialEntityType={params.entity_type || "product"}
+        initialEntityType={
+          params.entity_type ||
+          (category === "featured_product_card"
+            ? "featured_product"
+            : category === "workshop_hero"
+              ? "workshop_hero"
+              : "product")
+        }
         initialEntityId={params.entity_id || ""}
         initialCategory={category}
       />

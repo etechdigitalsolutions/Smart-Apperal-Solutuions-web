@@ -29,6 +29,8 @@ const ENTITY_TYPES = new Set([
   "blog",
   "homepage",
   "inquiry",
+  "featured_product",
+  "workshop_hero",
 ]);
 
 function err(message: string, status = 400) {
@@ -62,6 +64,10 @@ function requiredEntityType(category: ImageCategory): string | null {
       return "blog";
     case "homepage":
       return "homepage";
+    case "featured_product_card":
+      return "featured_product";
+    case "workshop_hero":
+      return "workshop_hero";
     case "misc":
       return null;
   }
@@ -189,7 +195,8 @@ export async function POST(request: NextRequest) {
   if (
     (category === "product" || category === "product_gallery" ||
       category === "product_thumbnail" || category === "category" ||
-      category === "subcategory" || category === "blog" || category === "homepage") &&
+      category === "subcategory" || category === "blog" || category === "homepage" ||
+      category === "featured_product_card") &&
     !entityId
   ) return err(`${category} image uploads require an entity ID.`, 422);
   const entityIdValue = entityId || null;

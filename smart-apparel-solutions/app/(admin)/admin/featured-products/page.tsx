@@ -5,6 +5,7 @@ import { ArrowUp, ArrowDown, Search } from "lucide-react";
 import AdminPanel from "@/components/admin/AdminPanel";
 import ManagedImage from "@/components/ui/ManagedImage";
 import { fetchProducts } from "@/lib/api/catalog";
+import { uploadImage } from "@/services/imageService";
 import { formatCurrency } from "@/lib/utils/helpers";
 import type { Product } from "@/types";
 
@@ -43,6 +44,8 @@ function fromColomboDateTime(value: string): string | null {
 export default function FeaturedProductsAdminPage() {
   const [catalogue, setCatalogue] = useState<Product[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [cardImageIds, setCardImageIds] = useState<Record<string, string | null>>({});
+  const [cardImageUrls, setCardImageUrls] = useState<Record<string, string | null>>({});
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [featureConfigured, setFeatureConfigured] = useState(true);
   const [startAt, setStartAt] = useState("");
@@ -50,6 +53,7 @@ export default function FeaturedProductsAdminPage() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImageId, setUploadingImageId] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -76,6 +80,18 @@ export default function FeaturedProductsAdminPage() {
         setCampaign(featured.data.campaign);
         setFeatureConfigured(featured.data.configured);
         setSelectedIds(featured.data.products.map((product) => product.id));
+        setCardImageIds(Object.fromEntries(
+          featured.data.products.map((product) => [
+            product.id,
+            product.featuredCardImageId ?? null,
+          ]),
+        ));
+        setCardImageUrls(Object.fromEntries(
+          featured.data.products.map((product) => [
+            product.id,
+            product.promotionalCardImage ?? null,
+          ]),
+        ));
         setStartAt(toColomboDateTime(featured.data.campaign?.promo_start_at ?? null));
         setEndAt(toColomboDateTime(featured.data.campaign?.promo_end_at ?? null));
         if (!featured.data.configured) {
@@ -126,6 +142,30 @@ export default function FeaturedProductsAdminPage() {
     });
   }
 
+  async function uploadCardImage(product: Product, file: File | null) {
+    if (!file || uploadingImageId) return;
+    setUploadingImageId(product.id);
+    setError("");
+    setMessage("");
+    try {
+      const image = await uploadImage(file, {
+        category: "featured_product_card",
+        entityType: "featured_product",
+        entityId: product.id,
+        altText: product.name,
+        linkUrl: `/products/${product.id}`,
+        deviceVariant: "all",
+      });
+      setCardImageIds((current) => ({ ...current, [product.id]: image.image_id }));
+      setCardImageUrls((current) => ({ ...current, [product.id]: image.public_url ?? null }));
+      setMessage(`Card image uploaded for ${product.name}. Save the campaign to apply it.`);
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Unable to upload card image.");
+    } finally {
+      setUploadingImageId("");
+    }
+  }
+
   async function save(publish: boolean) {
     if (saving) return;
     setSaving(true);
@@ -138,6 +178,9 @@ export default function FeaturedProductsAdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           item_ids: selectedIds,
+          card_image_ids: Object.fromEntries(
+            selectedIds.map((itemId) => [itemId, cardImageIds[itemId] ?? null]),
+          ),
           promo_start_at: fromColomboDateTime(startAt),
           promo_end_at: fromColomboDateTime(endAt),
           publish,
@@ -147,6 +190,21 @@ export default function FeaturedProductsAdminPage() {
       if (!response.ok || !result.success) throw new Error(result.message || "Unable to save campaign.");
       const updated = result.data.campaign as Campaign;
       setCampaign(updated);
+      if (Array.isArray(result.data.products)) {
+        const updatedProducts = result.data.products as Product[];
+        setCardImageIds(Object.fromEntries(
+          updatedProducts.map((product) => [
+            product.id,
+            product.featuredCardImageId ?? null,
+          ]),
+        ));
+        setCardImageUrls(Object.fromEntries(
+          updatedProducts.map((product) => [
+            product.id,
+            product.promotionalCardImage ?? null,
+          ]),
+        ));
+      }
       setMessage(publish ? "Featured products published." : "Featured products draft saved.");
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Unable to save campaign.");
@@ -239,8 +297,36 @@ export default function FeaturedProductsAdminPage() {
                 <div className="featured-products-admin-selected">
                   {selected.map((product, index) => (
                     <article key={product.id}>
-                      <ManagedImage src={product.images[0]} alt="" width={52} height={52} />
+                      {cardImageUrls[product.id] ? (
+                        <ManagedImage
+                          src={cardImageUrls[product.id]}
+                          alt={product.promotionalCardImageAlt || ""}
+                          width={52}
+                          height={52}
+                        />
+                      ) : (
+                        <span className="featured-products-admin-no-card-image">
+                          No promo art
+                        </span>
+                      )}
                       <span><strong>{product.name}</strong><small>{index + 1}</small></span>
+                      <label className="btn btn-small-outline">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="image-uploader-input"
+                          onChange={(event) => {
+                            void uploadCardImage(product, event.target.files?.[0] ?? null);
+                            event.currentTarget.value = "";
+                          }}
+                          disabled={Boolean(uploadingImageId) || saving}
+                        />
+                        {uploadingImageId === product.id
+                          ? "Uploading..."
+                          : cardImageIds[product.id]
+                            ? "Replace card image"
+                            : "Upload card image"}
+                      </label>
                       <button type="button" onClick={() => moveProduct(index, -1)} disabled={index === 0} aria-label={`Move ${product.name} up`}><ArrowUp size={16} /></button>
                       <button type="button" onClick={() => moveProduct(index, 1)} disabled={index === selected.length - 1} aria-label={`Move ${product.name} down`}><ArrowDown size={16} /></button>
                       <button type="button" onClick={() => toggleProduct(product)} aria-label={`Remove ${product.name}`}>Remove</button>
@@ -249,8 +335,8 @@ export default function FeaturedProductsAdminPage() {
                 </div>
               ) : <p>No featured products selected.</p>}
               <div className="featured-products-admin-actions">
-                <button type="button" className="btn btn-outline" disabled={saving || !featureConfigured} onClick={() => void save(false)}>Save Draft</button>
-                <button type="button" className="btn btn-primary" disabled={saving || !featureConfigured} onClick={() => void save(true)}>Publish</button>
+                <button type="button" className="btn btn-outline" disabled={saving || Boolean(uploadingImageId) || !featureConfigured} onClick={() => void save(false)}>Save Draft</button>
+                <button type="button" className="btn btn-primary" disabled={saving || Boolean(uploadingImageId) || !featureConfigured} onClick={() => void save(true)}>Publish</button>
                 {campaign?.is_published ? (
                   <button type="button" className="btn btn-outline" disabled={saving || !featureConfigured} onClick={() => void unpublish()}>Unpublish</button>
                 ) : null}

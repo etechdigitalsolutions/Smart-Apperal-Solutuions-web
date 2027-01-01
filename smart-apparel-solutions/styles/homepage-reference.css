@@ -2546,3 +2546,63 @@ body:has(.homepage-reference) .language-select select {
     object-fit: contain !important; /* never crops */
   }
 }
+
+.homepage-reference .hero-slide-link {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+
+.homepage-reference .hero-slide-link.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.homepage-reference .hero-slide-content {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.15rem 1.25rem 3.25rem;
+  background: linear-gradient(0deg, rgba(12, 32, 59, 0.86), rgba(12, 32, 59, 0));
+  color: #fff;
+  pointer-events: none;
+}
+
+.homepage-reference .hero-slide-caption {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.homepage-reference .hero-slide-title {
+  max-width: 34ch;
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  line-height: 1.25;
+}
+
+.homepage-reference .hero-slide-counter {
+  position: absolute;
+  right: 1.25rem;
+  top: 1.25rem;
+  bottom: auto;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(12, 32, 59, 0.72);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .homepage-reference .hero-slide-content {
+    padding: 1rem 1rem 3rem;
+  }
+}

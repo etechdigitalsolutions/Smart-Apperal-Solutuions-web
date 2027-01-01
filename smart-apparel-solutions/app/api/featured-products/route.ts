@@ -19,7 +19,10 @@ type FeaturedProductItem = {
   item_id: string;
   display_order: number;
   card_image_id?: string | null;
-  website_images?: Pick<ImageRecord, "storage_path" | "is_active"> | null;
+  website_images?: Pick<
+    ImageRecord,
+    "storage_path" | "is_active" | "alt_text" | "link_url"
+  > | null;
 } & FeaturedPricingRow;
 
 type ItemRow = FeaturedProductItem & { campaign_id: string };
@@ -119,7 +122,7 @@ async function getCampaignWithItems(accessToken?: string, staff = false) {
 
 async function getItems(campaignId: string, accessToken?: string) {
   const response = await supabaseFetch(
-    `/featured_product_items?select=campaign_id,item_id,display_order,original_price,promo_price&campaign_id=eq.${campaignId}&order=display_order.asc,item_id.asc`,
+    `/featured_product_items?select=campaign_id,item_id,display_order,original_price,promo_price,card_image_id,website_images:card_image_id(image_id,storage_path,alt_text,link_url,is_active)&campaign_id=eq.${campaignId}&order=display_order.asc,item_id.asc`,
     {},
     accessToken,
   );
@@ -147,15 +150,15 @@ async function getProducts(items: FeaturedProductItem[]): Promise<Product[]> {
       const cardImageUrl = cardImage?.is_active && cardImage.storage_path.trim()
         ? getPublicUrl(cardImage.storage_path)
         : null;
-      const productWithImage = cardImageUrl
-        ? {
-            ...product,
-            images: [cardImageUrl, ...product.images.filter((image) => image !== cardImageUrl)],
-          }
-        : product;
+      const priceDisplay = getFeaturedProductPriceFields(product.price, item);
       products.push({
-        ...productWithImage,
-        ...getFeaturedProductPriceFields(product.price, item),
+        ...product,
+        price: priceDisplay.activePrice,
+        comparePrice: priceDisplay.oldPrice ?? undefined,
+        promotionalCardImage: cardImageUrl,
+        promotionalCardImageAlt: cardImage?.alt_text ?? null,
+        promotionalCardImageLink: cardImageUrl ? cardImage?.link_url ?? null : null,
+        featuredCardImageId: item.card_image_id ?? null,
       });
     }
   }
@@ -213,6 +216,22 @@ export async function PUT(request: NextRequest) {
   const itemIds = Array.isArray(body.item_ids)
     ? [...new Set(body.item_ids.map((value) => String(value)).filter(Boolean))].slice(0, 12)
     : [];
+  const cardImageIds: Record<string, string | null> = {};
+  if (body.card_image_ids !== undefined) {
+    if (
+      typeof body.card_image_ids !== "object" ||
+      body.card_image_ids === null ||
+      Array.isArray(body.card_image_ids)
+    ) {
+      return err("card_image_ids must be an object.", 422);
+    }
+    for (const [itemId, imageId] of Object.entries(body.card_image_ids)) {
+      if (imageId !== null && typeof imageId !== "string") {
+        return err("Card image IDs must be strings or null.", 422);
+      }
+      cardImageIds[itemId] = imageId;
+    }
+  }
   const publish = body.publish === true;
   const startAt = typeof body.promo_start_at === "string" && body.promo_start_at ? body.promo_start_at : null;
   const endAt = typeof body.promo_end_at === "string" && body.promo_end_at ? body.promo_end_at : null;
@@ -269,6 +288,10 @@ export async function PUT(request: NextRequest) {
     }
     if (!campaignId) throw new Error("Campaign could not be saved.");
 
+    const existingItems = await getItems(campaignId, staff.token);
+    const existingCardImageIds = new Map(
+      existingItems.map((item) => [item.item_id, item.card_image_id ?? null]),
+    );
     const deleteResponse = await supabaseFetch(
       `/featured_product_items?campaign_id=eq.${campaignId}`,
       { method: "DELETE" },
@@ -282,11 +305,19 @@ export async function PUT(request: NextRequest) {
         {
           method: "POST",
           headers: { Prefer: "return=representation" },
-          body: JSON.stringify(itemIds.map((itemId, index) => ({
-            campaign_id: campaignId,
-            item_id: itemId,
-            display_order: index,
-          }))),
+          body: JSON.stringify(
+            itemIds.map((itemId, index) => ({
+              campaign_id: campaignId,
+              item_id: itemId,
+              display_order: index,
+              card_image_id: Object.prototype.hasOwnProperty.call(
+                cardImageIds,
+                itemId,
+              )
+                ? cardImageIds[itemId]
+                : existingCardImageIds.get(itemId) ?? null,
+            })),
+          ),
         },
         staff.token,
       );

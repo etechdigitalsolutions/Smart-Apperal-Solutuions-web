@@ -3413,12 +3413,29 @@
 
 .featured-products-admin-selected article {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 32px 32px auto;
+  grid-template-columns: 52px minmax(0, 1fr) auto 32px 32px auto;
   align-items: center;
   gap: .45rem;
   padding: .45rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+}
+
+.featured-products-admin-no-card-image {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px dashed var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.featured-products-admin-selected article > label {
+  position: relative;
+  white-space: nowrap;
 }
 
 .featured-products-admin-selected article button {
@@ -3474,10 +3491,11 @@
   }
 
   .featured-products-admin-selected article {
-    grid-template-columns: 52px minmax(0, 1fr) 32px 32px;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
   }
 
-  .featured-products-admin-selected article button:last-child {
+  .featured-products-admin-selected article button:last-child,
+  .featured-products-admin-selected article > label {
     grid-column: 1 / -1;
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, Plus, Tag } from "lucide-react";
@@ -12,7 +11,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { formatCurrency } from "@/lib/utils/helpers";
-import { formatKokoInstallment } from "@/lib/utils/koko";
 import ManagedImage from "@/components/ui/ManagedImage";
 import type { Product } from "@/types";
 
@@ -38,7 +36,12 @@ export default function ProductCard({
   promotionalPricing = false,
 }: ProductCardProps) {
   const { showToast } = useToast();
-  const mediaImage = product.images[0] || "/images/logo/smart-apperal-logo.png";
+  const mediaImage = promotionalPricing
+    ? product.promotionalCardImage
+    : product.images[0] || "/images/logo/smart-apperal-logo.png";
+  const productHref = promotionalPricing
+    ? product.promotionalCardImageLink || `/products/${product.id}`
+    : `/products/${product.slug}`;
   const isUnavailable =
    product.stockStatus === "out_of_stock" ||
    product.stockStatus === "pre_order";
@@ -82,14 +85,20 @@ export default function ProductCard({
   return (
     <article className={`product-card${promotionalPricing ? " is-promotional" : ""}`}>
       <div className="product-media">
-        <Link href={`/products/${product.slug}`} aria-label={product.name}>
-          <ManagedImage
-            src={mediaImage}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-          />
-          {product.images[1] ? (
+        <Link href={productHref} aria-label={product.name}>
+          {mediaImage ? (
+            <ManagedImage
+              src={mediaImage}
+              alt={
+                promotionalPricing
+                  ? product.promotionalCardImageAlt || product.name
+                  : product.name
+              }
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            />
+          ) : null}
+          {!promotionalPricing && product.images[1] ? (
             <ManagedImage
               src={product.images[1]}
               alt=""
@@ -175,7 +184,9 @@ export default function ProductCard({
 
       <div className="product-body">
         <p className="product-brand">{product.brand}</p>
-        <h3>{product.name}</h3>
+        <h3>
+          <Link href={productHref}>{product.name}</Link>
+        </h3>
 
         <div className={`product-pricing${promotionalPricing ? " is-promotional" : ""}`}>
           {promotionalPricing ? (
@@ -188,7 +199,7 @@ export default function ProductCard({
               </div>
               {savings > 0 ? (
                 <div className="promotional-price-savings">
-                  <span>{translate("SAVE")}</span>
+                  <span>{discountPercent}% {translate("OFF")} · {translate("SAVE")}</span>
                   <strong>{formatPrice(savings)}</strong>
                 </div>
               ) : null}
@@ -202,39 +213,6 @@ export default function ProductCard({
             </>
           )}
         </div>
-
-        {product.installment ? (
-          <div className="product-installment">
-            <span>{formatKokoInstallment(product.price)}</span>
-
-            <a
-              href={`https://paykoko.com/customer-education?Amount=${(product.price / 3).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="koko-link"
-              aria-label="Learn more about Koko installments"
-            >
-              <Image
-                src="/images/payments/koko-logo.png"
-                alt="Koko"
-                width={38}
-                height={18}
-                className="koko-logo"
-              />
-            </a>
-
-            <a
-              href={`https://paykoko.com/customer-education?Amount=${(product.price / 3).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="koko-link"
-              aria-label="Koko payment information"
-            >
-              <span className="koko-info-icon" aria-hidden="true">i</span>
-            </a>
-          </div>
-        ) : null}
-
 
         {isUnavailable ? (
           <div className="product-stock is-unavailable">
@@ -276,7 +254,7 @@ export default function ProductCard({
               ? translate("Maximum stock reached")
               : <><Plus size={15} /> {translate("Add to cart")}</>}
           </motion.button>
-          <Link href={`/products/${product.slug}`} className="btn btn-small-outline btn-small">
+          <Link href={productHref} className="btn btn-small-outline btn-small">
             {translate("Read more")}
           </Link>
         </div>

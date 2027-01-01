@@ -14,7 +14,7 @@ const inFlightLists = new Map<string, Promise<ImageRecord[]>>();
 let cacheGeneration = 0;
 
 export type ImageFilters = {
-  category?: ImageCategory | "featured_product_card" | "workshop_hero";
+  category?: ImageCategory;
   entityType?: string;
   entityId?: string;
   active?: boolean;
@@ -75,7 +75,7 @@ export function selectHomepageGalleryImages(
     const endsAt = record.promo_end_at ? Date.parse(record.promo_end_at) : null;
     return (
       (startsAt === null || (Number.isFinite(startsAt) && startsAt <= now)) &&
-      (endsAt === null || (Number.isFinite(endsAt) && endsAt >= now))
+      (endsAt === null || (Number.isFinite(endsAt) && endsAt > now))
     );
   });
   const groups = new Map<string, HomepageGalleryImage[]>();

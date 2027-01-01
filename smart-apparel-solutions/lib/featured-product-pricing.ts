@@ -17,12 +17,22 @@ export function getFeaturedProductPriceFields(
 ) {
   const promoPrice = parsePositivePrice(item.promo_price);
   const originalPrice = parsePositivePrice(item.original_price);
+  const activePrice = promoPrice ?? cataloguePrice;
   const hasDiscount = promoPrice !== null &&
     originalPrice !== null &&
     originalPrice > promoPrice;
+  const oldPrice = hasDiscount ? originalPrice : null;
+  const savingsAmount = oldPrice === null ? 0 : oldPrice - activePrice;
+  const discountPercent =
+    oldPrice !== null && oldPrice > 0
+      ? Math.round((savingsAmount / oldPrice) * 100)
+      : 0;
 
   return {
-    price: promoPrice ?? cataloguePrice,
-    comparePrice: hasDiscount ? originalPrice : undefined,
+    activePrice,
+    oldPrice,
+    hasDiscount,
+    savingsAmount,
+    discountPercent,
   };
 }
