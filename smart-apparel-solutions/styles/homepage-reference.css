@@ -2546,3 +2546,4 @@ body:has(.homepage-reference) .language-select select {
     object-fit: contain !important; /* never crops */
   }
 }
+

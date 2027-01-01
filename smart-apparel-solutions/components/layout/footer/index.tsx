@@ -176,64 +176,71 @@ export default function Footer() {
               <p>{config.email}</p>
             </div>
 
-            <div className="social-links" aria-label="Social media links">
-            <Link
-              href="https://www.facebook.com/smartapparelsolutions.lk"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-            >
-              <Image src="/images/social/facebook.png" alt="" width={18} height={18} />
-            </Link>
+            <div className="footer-social-row">
+              <div className="social-links" aria-label="Social media links">
+                <Link
+                  href="https://www.facebook.com/smartapparelsolutions.lk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                >
+                  <Image src="/images/social/facebook.png" alt="" width={18} height={18} />
+                </Link>
 
-            <Link
-              href="https://youtube.com/@smartapparelsolutions3306?si=7KMyVY40jb5flqXx"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube"
-            >
-              <Image src="/images/social/youtube.png" alt="" width={18} height={18} />
-            </Link>
+                <Link
+                  href="https://youtube.com/@smartapparelsolutions3306?si=7KMyVY40jb5flqXx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YouTube"
+                >
+                  <Image src="/images/social/youtube.png" alt="" width={18} height={18} />
+                </Link>
 
-            <Link
-              href="https://www.instagram.com/smartapparelsolutions.lk?fqnt=YnJsdHRjMDh4ZDMx"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-            >
-              <Image src="/images/social/instagram.png" alt="" width={18} height={18} />
-            </Link>
+                <Link
+                  href="https://www.instagram.com/smartapparelsolutions.lk?fqnt=YnJsdHRjMDh4ZDMx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
+                  <Image src="/images/social/instagram.png" alt="" width={18} height={18} />
+                </Link>
 
-            <Link
-              href="https://www.tiktok.com/@smart.apparel.solutions"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="TikTok"
-            >
-              <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
-            </Link>
-            <Link
-              href={config.whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="footer-whatsapp"
-              aria-label={translate("Chat on WhatsApp")}
-              title={translate("Chat on WhatsApp")}
-            >
-              <Image src="/images/social/whatsapp.png" alt="" width={22} height={22} />
-            </Link>
-          </div>
+                <Link
+                  href="https://www.tiktok.com/@smart.apparel.solutions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TikTok"
+                >
+                  <Image src="/images/social/tiktok.svg" alt="" width={18} height={18} />
+                </Link>
+
+                <Link
+                  href={config.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-whatsapp"
+                  aria-label={translate("Chat on WhatsApp")}
+                  title={translate("Chat on WhatsApp")}
+                >
+                  <Image src="/images/social/whatsapp.png" alt="" width={22} height={22} />
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                className="back-to-top"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-label={translate("Back to top")}
+                title={translate("Back to top")}
+              >
+                <ArrowUp size={20} strokeWidth={2.5} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="footer-bottom">
           <p>{translate("© 2026 Smart Apparel Solutions. All rights reserved.")}</p>
-
-          <div className="footer-bottom-actions">
-            <Link href="#top" className="back-to-top" aria-label={translate("Back to top")} title={translate("Back to top")}>
-              <ArrowUp size={20} strokeWidth={2.5} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
       </div>
     </footer>
