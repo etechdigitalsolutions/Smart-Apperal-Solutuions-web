@@ -10,10 +10,12 @@ export function formatCurrency(
     maximumFractionDigits: 0,
   }).format(Math.round(safeAmount));
 
-  if (currency === "LKR") {
+  if (currency === "Rs." || currency === "LKR") {
     if (language === "si") return `රු. ${formatted}`;
-    if (language === "ta") return `LKR ${formatted}`;
-    return `LKR ${formatted}`;
+    if (language === "ta") return `ரூ. ${formatted}`;
+    return currency === "Rs."
+      ? `Rs. ${formatted}`
+      : `LKR ${formatted}`;
   }
 
   return `${currency} ${formatted}`;

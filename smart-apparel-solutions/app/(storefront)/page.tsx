@@ -167,12 +167,27 @@ export default function HomePage() {
     return () => { active = false; };
   }, []);
 
-  const collections = useMemo(
-    () => liveCategories
-      .filter((category) => liveProducts.some((product) => productMatchesCategory(product, category)))
-      .slice(0, 5),
-    [liveCategories, liveProducts],
-  );
+const homepageCategoryOrder = [
+  "accessories",
+  "apparel",
+  "automated-machines",
+  "button-attach-machines",
+  "cloth-cutting-machines",
+];
+
+const collections = useMemo(
+  () =>
+    homepageCategoryOrder
+      .map((key) =>
+        liveCategories.find(
+          (category) =>
+            toCategorySlug(category.name) === key ||
+            toCategorySlug(category.slug) === key,
+        ),
+      )
+      .filter((category): category is Category => category !== undefined),
+  [liveCategories],
+);
   const collectionCounts = useMemo(
     () => new Map(collections.map((category) => [
       category.slug,
@@ -204,8 +219,8 @@ export default function HomePage() {
       
       {featuredProducts.length > 0 || featuredLoading ? (
         <ProductCarousel
-          title="Promotional picks"
-          eyebrow="Featured products"
+          title={translate("Promotional Picks")}
+          eyebrow={translate("Featured products")}
           products={featuredProducts}
           loading={featuredLoading}
           promotionEndsAt={campaignActive ? featuredCampaign?.promo_end_at ?? undefined : undefined}

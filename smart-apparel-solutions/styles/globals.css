@@ -8164,9 +8164,6 @@ textarea:focus {
   transform: translateY(-3px);
 }
 
-.social-links > .footer-whatsapp {
-  margin-left: auto;
-}
 
 /* Footer bottom */
 
@@ -12079,4 +12076,22 @@ body .auth-field-input {
   .site-header .header-meta .header-action {
     padding: 5px;
   }
+}
+/* ===== Footer: social icons left, back-to-top right ===== */
+.footer-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 0.7rem;
+}
+
+.site-footer .footer-social-row .social-links {
+  width: auto;
+  margin-top: 0;
+}
+
+.footer-social-row .back-to-top {
+  flex-shrink: 0;
 }

@@ -141,7 +141,7 @@ export default function ProductCard({
                 ? "Item removed from wishlist"
                 : "Item added to your wishlist",
             ),
-            "success",
+            wasWishlisted ? "error" : "success",
           );
         }}>
           <AnimatePresence mode="wait" initial={false}>

@@ -248,7 +248,7 @@ export default function AddressesPage() {
       }
       showToast(
         translate("Address deleted successfully"),
-        "success",
+        "error",
       );
       setAddresses((current) =>
         current.filter((entry) => entry.address_id !== id),

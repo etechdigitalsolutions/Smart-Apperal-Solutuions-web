@@ -86,7 +86,7 @@ export default function ProductDetailPanel({ product }: { product: Product }) {
                         ? "Item removed from wishlist"
                         : "Item added to your wishlist"
                     ),
-                    "success"
+                    isWishlisted ? "error" : "success"
                   );
                 }}
               >
