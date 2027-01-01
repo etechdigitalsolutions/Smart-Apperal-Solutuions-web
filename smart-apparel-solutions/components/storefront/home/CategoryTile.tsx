@@ -25,9 +25,9 @@ const studioCategoryTitles: Record<string, string> = {
 };
 
 export default function CategoryTile({ category }: Props) {
-  const key = category.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  const image = studioCategoryImages[key] || category.image;
-  const title = studioCategoryTitles[key] || category.name;
+const key = category.slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const image = studioCategoryImages[key];
+const title = studioCategoryTitles[key];
 
   return (
     <Link
