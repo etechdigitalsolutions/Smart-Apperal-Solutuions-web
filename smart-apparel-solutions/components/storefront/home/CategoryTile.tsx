@@ -14,6 +14,7 @@ const studioCategoryImages: Record<string, string> = {
   "automated-machines": "/images/studio-categories/automated-machines.jpg",
   "button-attach-machines": "/images/studio-categories/button-attach-machines.jpg",
   "cloth-cutting-machines": "/images/studio-categories/cloth-cutting-machines.jpg",
+  "3-thread-overlock-machines": "/images/studio-categories/machine.jpeg",
 };
 
 const studioCategoryTitles: Record<string, string> = {
